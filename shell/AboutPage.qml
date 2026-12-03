@@ -3,11 +3,13 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 
-QsPage {
+ColumnLayout {
     id: page
 
-    codepoint: 0xF02FD // md-information-outline
-    title: qsTr("About")
+    property bool shown: false
+    Layout.fillWidth: true
+    spacing: Theme.spacingS
+    visible: shown
 
     readonly property var metadata: {
         try {

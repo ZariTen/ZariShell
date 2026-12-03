@@ -13,7 +13,7 @@ Scope {
     // -- State and derived properties ---------------------------------------
     readonly property bool open: ShellState.panel === "quicksettings"
     readonly property alias window: panel
-    property string page: "main"   // "main" | "wifi" | "bluetooth" | "sound" | "about"
+    property string page: "main"   // "main" | "wifi" | "bluetooth" | "sound"
     property bool hasBacklight: false
     property real brightness: 0
     readonly property var sink: Pipewire.defaultAudioSink
@@ -28,13 +28,6 @@ Scope {
         KeyboardLayout.refresh();
     }
 
-    function goBack() {
-        var previousPage = page;
-        page = "main";
-        if (previousPage === "about")
-            aboutButton.forceActiveFocus();
-    }
-
     onOpenChanged: if (open) {
         page = "main";
         refresh();
@@ -47,7 +40,7 @@ Scope {
         align: "right"
         cardWidth: Theme.widthPx(380)
         canGoBack: root.page !== "main"
-        onBack: root.goBack()
+        onBack: root.page = "main"
 
         ColumnLayout {
             id: mainPage
@@ -243,20 +236,6 @@ Scope {
                     color: Theme.textSurfaceVariant
                 }
             }
-
-            ActionButton {
-                id: aboutButton
-                Layout.alignment: Qt.AlignRight
-                text: qsTr("About")
-                activeFocusOnTab: true
-                active: activeFocus
-                Accessible.role: Accessible.Button
-                Accessible.name: text
-                Accessible.onPressAction: clicked(null)
-                Keys.onReturnPressed: clicked(null)
-                Keys.onSpacePressed: clicked(null)
-                onClicked: root.page = "about"
-            }
         }
 
         WifiPage {
@@ -276,11 +255,6 @@ Scope {
                 root.page = "main";
                 soundButton.forceActiveFocus();
             }
-        }
-
-        AboutPage {
-            shown: root.open && root.page === "about"
-            onBack: root.goBack()
         }
     }
 
