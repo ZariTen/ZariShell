@@ -15,6 +15,7 @@ Scope {
 
     // -- Public / derived state ---------------------------------------------
     readonly property bool open: ShellState.panel === "settings"
+    readonly property alias window: window
     readonly property string section: ShellState.settingsSection === "theme" ? "appearance"
         : ShellState.settingsSection === "motion" ? "text" : ShellState.settingsSection
     property bool fineTuningOpen: false
@@ -66,7 +67,8 @@ Scope {
         ] },
         { id: "privacy", title: qsTr("Privacy"), glyph: 0xF033E, rows: [
             { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true }
-        ] }
+        ] },
+        { id: "about", title: qsTr("About"), glyph: 0xF02FD, rows: [] }
     ]
 
     readonly property var currentSection: {
@@ -196,6 +198,13 @@ Scope {
                                 Layout.fillWidth: true
                                 implicitHeight: Math.max(Theme.px(36), navLabel.implicitHeight + Theme.spacingS * 2)
                                 active: root.currentSection.id === modelData.id
+                                activeFocusOnTab: true
+                                framed: activeFocus
+                                Accessible.role: Accessible.Button
+                                Accessible.name: modelData.title
+                                Accessible.onPressAction: clicked(null)
+                                Keys.onReturnPressed: clicked(null)
+                                Keys.onSpacePressed: clicked(null)
                                 onClicked: ShellState.settingsSection = modelData.id
 
                                 RowLayout {
@@ -281,6 +290,10 @@ Scope {
                                 id: rows
                                 width: flick.width
                                 spacing: Theme.spacingS
+
+                                AboutPage {
+                                    shown: root.open && root.currentSection.id === "about"
+                                }
 
                                 SettingsDisclosure {
                                     visible: root.currentSection.id === "appearance"

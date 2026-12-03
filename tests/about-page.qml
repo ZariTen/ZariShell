@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell
 
 ShellRoot {
-    QuickSettings { id: settings }
+    QuickSettings { id: quickSettings }
+    SettingsPanel { id: settings }
     property var about
     property int attempts: 0
 
@@ -41,19 +42,29 @@ ShellRoot {
         return null;
     }
 
-    Component.onCompleted: {
+    Timer {
+        interval: 100
+        running: true
+        onTriggered: checkNavigation()
+    }
+
+    function checkNavigation() {
         try {
-            var panel = settings.window;
-            var button = find(panel, item => item.text === "About" && item.clicked);
-            check(button, "Quick settings must offer an About button");
             ShellState.toggle("quicksettings");
-            check(button.visible, "About must be visible on the main page");
+            var cog = find(quickSettings.window, item => item.visible && item.codepoint === 0xF062E && item.clicked);
+            check(cog, "Quick Settings must still offer a shortcut to Settings");
+            cog.clicked(null);
+            check(settings.open && !quickSettings.open, "The shortcut must open Settings");
+            var button = sectionButton("About");
+            check(button, "Settings must offer a dedicated About section");
             button.Accessible.pressAction();
-            about = find(panel, item => item.title === "About" && item.shown);
-            check(about, "Activating About must show its page");
+            check(button.active, "Selecting About must highlight its navigation entry");
+            about = find(settings.window, item => item.visible && typeof item.resolvingCommit === "boolean");
+            check(about, "Selecting About must show its content");
             check(find(about, item => item.visible && item.text === "ZariShell"), "About must identify the shell");
             check(find(about, item => item.visible && item.text === "MIT"), "About must show the project license");
             check(find(about, item => item.visible && item.text === Theme.name), "About must show the active theme");
+            check(!find(settings.window, item => item.visible && item.text === "Restore defaults"), "About must not offer to reset settings");
             var version = Quickshell.env("ZARISHELL_TEST_VERSION");
             check(Boolean(find(about, item => item.visible && item.text === "Version")) === Boolean(version),
                   "Only show a version when one is supplied");
@@ -65,21 +76,19 @@ ShellRoot {
         }
     }
 
+    function sectionButton(title) {
+        return find(settings.window, item => item.visible && item.clicked && item.modelData?.title === title);
+    }
+
     function finish() {
         verifyCommit.stop();
         try {
-            var panel = settings.window;
-            var button = find(panel, item => item.text === "About" && item.clicked);
-            about.back();
-            check(!about.shown && button.visible, "Back must return to the controls");
-            button.clicked(null);
-            check(panel.canGoBack, "Escape must go back instead of closing the panel");
-            panel.back();
-            check(!about.shown && button.visible, "Escape must return to the controls");
-            button.clicked(null);
-            ShellState.close();
+            var appearance = sectionButton("Appearance");
+            check(appearance, "Other Settings sections must remain available");
+            appearance.clicked(null);
+            check(appearance.active && !about.visible, "Switching sections must hide the About content");
             ShellState.toggle("quicksettings");
-            check(!about.shown && button.visible, "Reopening must start at the main page");
+            check(!find(quickSettings.window, item => item.visible && item.text === "About"), "Quick Settings must not contain an About shortcut");
             console.log("PASS QML regression tests: About navigation and shell metadata");
         } catch (error) {
             fail(error.message);
