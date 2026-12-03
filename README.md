@@ -9,6 +9,9 @@ A themeable desktop shell for Hyprland, built with [Quickshell](https://quickshe
 
 Bundled themes: Modern (default), Aero, Ink, Liquid Glass, Metro and Signal.
 
+Quick Settings → **About** shows the active theme, license, and the shell's Git
+revision when available. A release version appears only when the build supplies one.
+
 ## Installation
 
 Add the flake input:

@@ -1,12 +1,16 @@
 # Package set; call with `pkgs.callPackage ./nix/packages.nix { }`.
-{ lib, runCommandLocal, writeShellScriptBin, hyprpicker, slurp, grim, wl-clipboard, libnotify, coreutils, gawk }:
+{ lib, runCommandLocal, writeShellScriptBin, hyprpicker, slurp, grim, wl-clipboard, libnotify, coreutils, gawk
+, shellRevision ? null, shellVersion ? null }:
 let
   src = lib.cleanSource ../.;
+  buildInfo = builtins.toJSON { commit = shellRevision; version = shellVersion; };
 in
 rec {
   # The desktop shell config dir (quickshell -p / programs.quickshell.configs).
   shell = runCommandLocal "zarishell-shell" { } ''
     cp -rL ${src}/shell $out
+    chmod u+w "$out"
+    printf '%s\n' ${lib.escapeShellArg buildInfo} > "$out/build-info.json"
   '';
 
   # Greeter config dir. Shared QML is symlinked to ../shell in the repo and
