@@ -76,6 +76,7 @@ Item {
             StyledText {
                 Layout.fillWidth: true
                 text: row.title
+                textFormat: Text.PlainText
                 font.weight: row.highlighted ? Font.Bold : Font.DemiBold
             }
             StyledText {

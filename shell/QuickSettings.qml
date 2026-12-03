@@ -6,16 +6,17 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Quick settings: keyboard layout (with more than one), Wi-Fi and Bluetooth
-// (tiles open their pickers), DND, volume, brightness, power.
+// (tiles open their pickers), DND, sound, brightness, power.
 Scope {
     id: root
 
     // -- State and derived properties ---------------------------------------
     readonly property bool open: ShellState.panel === "quicksettings"
-    property string page: "main"   // "main" | "wifi" | "bluetooth"
+    property string page: "main"   // "main" | "wifi" | "bluetooth" | "sound"
     property bool hasBacklight: false
     property real brightness: 0
     readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinkAudio: sink && sink.ready ? sink.audio : null
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btConnected: adapter ? adapter.devices.values.filter(device => device.connected) : []
 
@@ -158,30 +159,51 @@ Scope {
                 }
             }
 
-            // System volume
+            // System volume and the Sound picker (also available without an output).
             RowLayout {
                 Layout.fillWidth: true
-                visible: root.sink !== null && root.sink.audio !== null
                 spacing: Theme.spacingS
 
                 IconButton {
+                    visible: !!root.sinkAudio
                     codepoint: ShellState.sinkGlyph(root.sink)
-                    onClicked: root.sink.audio.muted = !root.sink.audio.muted
+                    onClicked: if (root.sinkAudio) root.sinkAudio.muted = !root.sinkAudio.muted
                 }
                 Slider {
+                    visible: !!root.sinkAudio
                     Layout.fillWidth: true
-                    value: root.sink && root.sink.audio && !root.sink.audio.muted ? Math.min(1, root.sink.audio.volume) : 0
+                    value: root.sinkAudio && !root.sinkAudio.muted ? Math.min(1, root.sinkAudio.volume) : 0
                     onMoved: ratio => {
-                        root.sink.audio.muted = false;
-                        root.sink.audio.volume = ratio;
+                        var audio = root.sinkAudio;
+                        if (!audio)
+                            return;
+                        audio.muted = false;
+                        audio.volume = ratio;
                     }
                 }
                 StyledText {
+                    visible: !!root.sinkAudio
                     Layout.preferredWidth: Theme.px(40)
                     horizontalAlignment: Text.AlignRight
-                    text: root.sink && root.sink.audio ? (root.sink.audio.muted ? qsTr("Muted") : Math.round(root.sink.audio.volume * 100) + "%") : ""
+                    text: root.sinkAudio ? (root.sinkAudio.muted ? qsTr("Muted") : Math.round(root.sinkAudio.volume * 100) + "%") : ""
                     font.pixelSize: Theme.fontSmall
                     color: Theme.textSurfaceVariant
+                }
+                Item {
+                    visible: !root.sinkAudio
+                    Layout.fillWidth: true
+                }
+                ActionButton {
+                    id: soundButton
+                    text: qsTr("Sound")
+                    activeFocusOnTab: true
+                    active: activeFocus
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
+                    Accessible.onPressAction: root.page = "sound"
+                    Keys.onReturnPressed: root.page = "sound"
+                    Keys.onSpacePressed: root.page = "sound"
+                    onClicked: root.page = "sound"
                 }
             }
 
@@ -223,6 +245,14 @@ Scope {
         BluetoothPage {
             shown: root.open && root.page === "bluetooth"
             onBack: root.page = "main"
+        }
+
+        SoundPage {
+            shown: root.open && root.page === "sound"
+            onBack: {
+                root.page = "main";
+                soundButton.forceActiveFocus();
+            }
         }
     }
 
