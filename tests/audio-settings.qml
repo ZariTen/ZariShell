@@ -3,13 +3,9 @@ import Quickshell
 import Quickshell.Services.Pipewire
 
 ShellRoot {
-    Window {
-        width: 380
-        height: 480
-        visible: true
-        Item { id: scene; anchors.fill: parent }
-    }
-    property var page
+    SoundPanel { id: sound }
+    QuickSettings { id: quickSettings }
+    property var page: sound.window.contentItem
     property var speaker
     property var microphone
     property int attempts: 0
@@ -28,6 +24,13 @@ ShellRoot {
         return null;
     }
 
+    function countVisibleSliders(item) {
+        if (!item.visible) return 0;
+        var count = typeof item.moved === "function" && item.interactive === true ? 1 : 0;
+        for (var child of item.children || []) count += countVisibleSliders(child);
+        return count;
+    }
+
     Timer {
         interval: 100
         running: true
@@ -37,22 +40,28 @@ ShellRoot {
                 check(++attempts < 80, "Timed out in audio test phase " + phase);
                 if (!Pipewire.ready || !Pipewire.defaultAudioSink || !Pipewire.defaultAudioSource)
                     return;
-                if (!page) {
-                    var quickSettings = Qt.createComponent(Qt.resolvedUrl("QuickSettings.qml"));
-                    check(quickSettings.status === Component.Ready, "Quick settings must load: " + quickSettings.errorString());
-                    var component = Qt.createComponent(Qt.resolvedUrl("SoundPage.qml"));
-                    check(component.status === Component.Ready, "Sound page must load: " + component.errorString());
-                    page = component.createObject(scene, { shown: true, width: 380 });
-                    check(page, "Sound page must open");
-                    page.height = Qt.binding(() => page.implicitHeight);
+                if (!speaker) {
+                    ShellState.toggle("quicksettings");
                     speaker = Pipewire.nodes.values.find(node => node.name.startsWith("speaker-") && node !== Pipewire.defaultAudioSink);
                     microphone = Pipewire.nodes.values.find(node => node.name.startsWith("mic-") && node !== Pipewire.defaultAudioSource);
                     check(speaker && microphone, "Expected an alternate test sink and source");
+                    return;
+                }
+                if (quickSettings.open) {
+                    var quickContent = quickSettings.window.contentItem;
+                    if (!find(quickContent, item => item.visible && item.text === "Quick settings"))
+                        return;
+                    check(countVisibleSliders(quickContent) === (quickSettings.hasBacklight ? 1 : 0),
+                          "Quick settings may show brightness but must not show output volume");
+                    ShellState.toggle("sound");
+                    return;
                 }
                 var output = find(page, item => item.title === speaker.name);
                 if (!output)
                     return;
                 if (phase === 0) {
+                    check(find(page, item => item.Accessible.name === "Output volume"),
+                          "The Sound panel must contain the output volume slider");
                     check(!output.highlighted, "Inactive speaker must not be highlighted");
                     output.clicked();
                     phase = 1;
@@ -101,12 +110,23 @@ ShellRoot {
                     phase = 6;
                     return;
                 }
-                if (Math.abs(microphone.audio.volume - 0.42) > 0.005 || Math.abs(slider.value - 0.42) > 0.005)
+                if (phase === 6) {
+                    if (Math.abs(microphone.audio.volume - 0.42) > 0.005 || Math.abs(slider.value - 0.42) > 0.005)
+                        return;
+                    check(microphone.audio.muted, "Changing microphone volume must not unmute it");
+                    if (!speaker.ready || !speaker.audio.volumes.length) return;
+                    var outputSlider = find(page, item => item.visible && item.Accessible.name === "Output volume");
+                    check(outputSlider, "Output volume must follow the selected speaker");
+                    outputSlider.moved(0.58);
+                    phase = 7;
                     return;
-                check(microphone.audio.muted, "Changing microphone volume must not unmute it");
-                console.log("PASS QML regression tests: switching defaults and adjusting microphone gain without unmuting");
+                }
+                if (Math.abs(speaker.audio.volume - 0.58) > 0.005 || speaker.audio.muted) return;
+                console.log("PASS QML regression tests: switching defaults and adjusting output and microphone volume");
             } catch(error) {
                 console.error("FAIL QML regression tests: " + error.message);
+                Qt.exit(1);
+                return;
             }
             Qt.quit();
         }

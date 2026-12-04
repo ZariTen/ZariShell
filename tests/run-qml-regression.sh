@@ -19,7 +19,12 @@ status=0
 output=$(timeout 20s quickshell --no-color -p "$work/shell" 2>&1) || status=$?
 printf '%s\n' "$output" | tee "$work/output.log"
 [[ "$status" == 0 ]] || exit 1
-case "$output" in
+# A headless Wayland compositor need not provide Hyprland IPC.
+diagnostics=$output
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    diagnostics=${diagnostics//$'  WARN: $HYPRLAND_INSTANCE_SIGNATURE is unset. Cannot connect to hyprland.'/}
+fi
+case "$diagnostics" in
     *FAIL*|*ERROR*|*WARN*) exit 1 ;;
 esac
 case "$output" in

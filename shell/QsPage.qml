@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Sub-page of the quick settings panel: back button, glyph, title and
+// Panel page: optional back button, glyph, title and
 // trailing header controls, then the page body. Fades in when shown; hidden
 // pages take no space, so the card resizes around the visible page.
 ColumnLayout {
@@ -10,6 +10,7 @@ ColumnLayout {
     property int codepoint: 0
     property string title: ""
     property bool shown: false
+    property bool showBack: true
     default property alias content: body.data
     property alias trailing: tail.data
     signal back
@@ -35,6 +36,7 @@ ColumnLayout {
         spacing: Theme.spacingS
 
         IconButton {
+            visible: page.showBack
             codepoint: 0xF0141 // md-chevron_left
             onClicked: page.back()
         }

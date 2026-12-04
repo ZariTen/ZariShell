@@ -13,6 +13,8 @@ import Quickshell.Widgets
 Scope {
     id: root
 
+    readonly property alias windows: bars.instances
+
     // -- Derived state ------------------------------------------------------
     property var sink: Pipewire.defaultAudioSink
     readonly property var player: ShellState.player
@@ -56,6 +58,7 @@ Scope {
 
     // -- Visual tree --------------------------------------------------------
     Variants {
+        id: bars
         model: Quickshell.screens
 
         PanelWindow {
@@ -375,19 +378,16 @@ Scope {
                         }
                     }
 
-                    // System: network, volume and battery in one button.
-                    // Opens quick settings; scroll adjusts the volume.
+                    // Network and battery open Quick settings.
                     Button {
                         implicitWidth: systemRow.implicitWidth + Theme.spacingS * 2
                         implicitHeight: Theme.px(26)
                         active: ShellState.panel === "quicksettings"
+                        passWheel: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Quick settings")
+                        Accessible.onPressAction: clicked(null)
                         onClicked: ShellState.toggle("quicksettings")
-                        onWheel: wheel => {
-                            if (root.sink && root.sink.audio) {
-                                var step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                                root.sink.audio.volume = Math.max(0, Math.min(1.5, root.sink.audio.volume + step));
-                            }
-                        }
 
                         RowLayout {
                             id: systemRow
@@ -397,11 +397,6 @@ Scope {
                             MdIcon {
                                 codepoint: root.networkIcon
                                 color: root.netDevice ? Theme.textSurface : Theme.outline
-                            }
-
-                            MdIcon {
-                                codepoint: root.volumeIcon
-                                color: root.sink && root.sink.audio && root.sink.audio.muted ? Theme.outline : Theme.textSurface
                             }
 
                             // Battery: icon only, plus the percentage when low or charging.
@@ -429,6 +424,25 @@ Scope {
                                     font.pixelSize: Theme.fontSmall
                                     color: battery.low ? Theme.textBarError : Theme.textSurface
                                 }
+                            }
+                        }
+                    }
+
+                    // Click for Sound; scroll to adjust output volume.
+                    IconButton {
+                        implicitWidth: Theme.px(26)
+                        active: ShellState.panel === "sound"
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Sound")
+                        Accessible.onPressAction: clicked(null)
+                        codepoint: root.volumeIcon
+                        icon.color: root.sink?.audio?.muted ? Theme.outline : Theme.textSurface
+                        onClicked: ShellState.toggle("sound")
+                        onWheel: wheel => {
+                            var audio = root.sink?.ready ? root.sink.audio : null;
+                            if (audio && wheel.angleDelta.y !== 0) {
+                                var step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+                                audio.volume = Math.max(0, Math.min(1.5, audio.volume + step));
                             }
                         }
                     }
