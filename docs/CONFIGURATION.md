@@ -94,8 +94,17 @@ Wi-Fi requires NetworkManager; audio uses PipeWire. The Home Manager module
 provides the shell's command-line helpers. If you override `runtimePackages`,
 keep the tools needed by your enabled features.
 
-Open **Quick settings → Sound** to select the default output and microphone
-and adjust microphone volume. Changing microphone volume does not unmute it.
+Click the bar's **speaker icon** to open Sound, adjust output and microphone
+volume, or select the default devices. Scroll over the speaker icon to adjust
+output volume without opening the panel. Changing microphone volume does not
+unmute it.
+
+To open Sound from the keyboard, add a Hyprland binding such as:
+
+```ini
+bind = SUPER, V, exec, quickshell -c shell ipc call panel toggle sound
+```
+
 The microphone popup follows mute changes on the default PipeWire input. To
 wire a microphone mute key, bind it to `quickshell -c shell ipc call media micMute`.
 

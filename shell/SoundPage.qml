@@ -7,6 +7,8 @@ QsPage {
     id: page
 
     readonly property var devices: Pipewire.nodes.values.filter(node => !node.isStream && node.audio)
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinkAudio: sink?.ready ? sink.audio : null
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var micAudio: source && source.ready ? source.audio : null
 
@@ -70,6 +72,48 @@ QsPage {
         font.weight: Font.DemiBold
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        visible: !!page.sinkAudio
+        spacing: Theme.spacingS
+
+        IconButton {
+            activeFocusOnTab: true
+            framed: activeFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: page.sinkAudio?.muted ? qsTr("Unmute output") : qsTr("Mute output")
+            Accessible.onPressAction: clicked(null)
+            Keys.onReturnPressed: clicked(null)
+            Keys.onEnterPressed: clicked(null)
+            Keys.onSpacePressed: clicked(null)
+            codepoint: ShellState.sinkGlyph(page.sink)
+            onClicked: if (page.sinkAudio) page.sinkAudio.muted = !page.sinkAudio.muted
+        }
+
+        Slider {
+            Layout.fillWidth: true
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Slider
+            Accessible.name: qsTr("Output volume")
+            value: page.sinkAudio && !page.sinkAudio.muted ? Math.min(1, page.sinkAudio.volume) : 0
+            onMoved: ratio => {
+                var audio = page.sinkAudio;
+                if (audio) {
+                    audio.muted = false;
+                    audio.volume = ratio;
+                }
+            }
+            Keys.onLeftPressed: if (value > 0) moved(Math.max(0, page.sinkAudio.volume - 0.05))
+            Keys.onRightPressed: if (value < 1) moved(Math.min(1, value + 0.05))
+        }
+
+        StyledText {
+            text: page.sinkAudio?.muted ? qsTr("Muted") : qsTr("%1%").arg(Math.round((page.sinkAudio?.volume ?? 0) * 100))
+            font.pixelSize: Theme.fontSmall
+            color: Theme.textSurfaceVariant
+        }
+    }
+
     StyledText {
         Layout.fillWidth: true
         visible: !outputs.visible
@@ -80,7 +124,7 @@ QsPage {
     DeviceList {
         id: outputs
         devices: page.devices.filter(node => node.isSink)
-        activeDevice: Pipewire.defaultAudioSink
+        activeDevice: page.sink
         glyph: 0xF04C3 // md-speaker
         onSelected: device => Pipewire.preferredDefaultAudioSink = device
     }
@@ -154,6 +198,6 @@ QsPage {
     }
 
     PwObjectTracker {
-        objects: page.shown && page.source ? [page.source] : []
+        objects: page.shown ? [page.sink, page.source].filter(node => node !== null) : []
     }
 }

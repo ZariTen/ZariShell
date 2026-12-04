@@ -3,21 +3,18 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
-import Quickshell.Services.Pipewire
 
 // Quick settings: keyboard layout (with more than one), Wi-Fi and Bluetooth
-// (tiles open their pickers), DND, sound, brightness, power.
+// (tiles open their pickers), DND, brightness, power.
 Scope {
     id: root
 
     // -- State and derived properties ---------------------------------------
     readonly property bool open: ShellState.panel === "quicksettings"
     readonly property alias window: panel
-    property string page: "main"   // "main" | "wifi" | "bluetooth" | "sound"
+    property string page: "main"   // "main" | "wifi" | "bluetooth"
     property bool hasBacklight: false
     property real brightness: 0
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var sinkAudio: sink && sink.ready ? sink.audio : null
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btConnected: adapter ? adapter.devices.values.filter(device => device.connected) : []
 
@@ -161,53 +158,6 @@ Scope {
                 }
             }
 
-            // System volume and the Sound picker (also available without an output).
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.spacingS
-
-                IconButton {
-                    visible: !!root.sinkAudio
-                    codepoint: ShellState.sinkGlyph(root.sink)
-                    onClicked: if (root.sinkAudio) root.sinkAudio.muted = !root.sinkAudio.muted
-                }
-                Slider {
-                    visible: !!root.sinkAudio
-                    Layout.fillWidth: true
-                    value: root.sinkAudio && !root.sinkAudio.muted ? Math.min(1, root.sinkAudio.volume) : 0
-                    onMoved: ratio => {
-                        var audio = root.sinkAudio;
-                        if (!audio)
-                            return;
-                        audio.muted = false;
-                        audio.volume = ratio;
-                    }
-                }
-                StyledText {
-                    visible: !!root.sinkAudio
-                    Layout.preferredWidth: Theme.px(40)
-                    horizontalAlignment: Text.AlignRight
-                    text: root.sinkAudio ? (root.sinkAudio.muted ? qsTr("Muted") : Math.round(root.sinkAudio.volume * 100) + "%") : ""
-                    font.pixelSize: Theme.fontSmall
-                    color: Theme.textSurfaceVariant
-                }
-                Item {
-                    visible: !root.sinkAudio
-                    Layout.fillWidth: true
-                }
-                ActionButton {
-                    id: soundButton
-                    text: qsTr("Sound")
-                    activeFocusOnTab: true
-                    active: activeFocus
-                    Accessible.role: Accessible.Button
-                    Accessible.name: text
-                    Accessible.onPressAction: root.page = "sound"
-                    Keys.onReturnPressed: root.page = "sound"
-                    Keys.onSpacePressed: root.page = "sound"
-                    onClicked: root.page = "sound"
-                }
-            }
 
             // Brightness (only with a backlight device)
             RowLayout {
@@ -248,21 +198,9 @@ Scope {
             shown: root.open && root.page === "bluetooth"
             onBack: root.page = "main"
         }
-
-        SoundPage {
-            shown: root.open && root.page === "sound"
-            onBack: {
-                root.page = "main";
-                soundButton.forceActiveFocus();
-            }
-        }
     }
 
     // -- Background objects -------------------------------------------------
-    PwObjectTracker {
-        objects: root.sink ? [root.sink] : []
-    }
-
     // brightnessctl -m: device,class,current,percent%,max
     Process {
         id: backlightQuery
