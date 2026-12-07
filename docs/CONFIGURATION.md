@@ -94,10 +94,11 @@ Wi-Fi requires NetworkManager; audio uses PipeWire. The Home Manager module
 provides the shell's command-line helpers. If you override `runtimePackages`,
 keep the tools needed by your enabled features.
 
-Click the bar's **speaker icon** to open Sound, adjust output and microphone
-volume, or select the default devices. Scroll over the speaker icon to adjust
-output volume without opening the panel. Changing microphone volume does not
-unmute it.
+Click the bar's **network or speaker icon** to open Quick Settings. The volume
+row adjusts or mutes the current output. Its arrow opens Sound to select the
+default devices or adjust microphone volume. Scroll over the bar's speaker
+icon to adjust output volume without opening the panel. Changing microphone
+volume does not unmute it.
 
 To open Sound from the keyboard, add a Hyprland binding such as:
 

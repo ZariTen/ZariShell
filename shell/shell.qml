@@ -15,7 +15,6 @@ ShellRoot {
     MediaKeys {}
     Lock {}
     QuickSettings {}
-    SoundPanel {}
     PowerMenu {}
     Calendar {}
     SysMon {}

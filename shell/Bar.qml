@@ -378,16 +378,35 @@ Scope {
                         }
                     }
 
-                    // Network and battery open Quick settings.
+                    // Network, battery and speaker share one Quick Settings target.
                     Button {
+                        id: systemButton
                         implicitWidth: systemRow.implicitWidth + Theme.spacingS * 2
                         implicitHeight: Theme.px(26)
                         active: ShellState.panel === "quicksettings"
                         passWheel: true
+                        activeFocusOnTab: true
+                        framed: activeFocus
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Quick settings")
                         Accessible.onPressAction: clicked(null)
+                        Keys.onReturnPressed: clicked(null)
+                        Keys.onEnterPressed: clicked(null)
+                        Keys.onSpacePressed: clicked(null)
                         onClicked: ShellState.toggle("quicksettings")
+                        onWheel: wheel => {
+                            var pos = speakerStatus.mapFromItem(systemButton, wheel.x, wheel.y);
+                            if (!speakerStatus.contains(pos) || wheel.angleDelta.y === 0)
+                                return;
+                            var audio = root.sink?.ready ? root.sink.audio : null;
+                            if (!audio)
+                                return;
+                            wheel.accepted = true;
+                            if (wheel.angleDelta.y < 0)
+                                audio.volume = Math.max(0, audio.volume - 0.05);
+                            else if (audio.volume < 1.5)
+                                audio.volume = Math.min(1.5, audio.volume + 0.05);
+                        }
 
                         RowLayout {
                             id: systemRow
@@ -395,6 +414,7 @@ Scope {
                             spacing: Theme.spacingXs
 
                             MdIcon {
+                                objectName: "networkStatus"
                                 codepoint: root.networkIcon
                                 color: root.netDevice ? Theme.textSurface : Theme.outline
                             }
@@ -425,24 +445,18 @@ Scope {
                                     color: battery.low ? Theme.textBarError : Theme.textSurface
                                 }
                             }
-                        }
-                    }
 
-                    // Click for Sound; scroll to adjust output volume.
-                    IconButton {
-                        implicitWidth: Theme.px(26)
-                        active: ShellState.panel === "sound"
-                        Accessible.role: Accessible.Button
-                        Accessible.name: qsTr("Sound")
-                        Accessible.onPressAction: clicked(null)
-                        codepoint: root.volumeIcon
-                        icon.color: root.sink?.audio?.muted ? Theme.outline : Theme.textSurface
-                        onClicked: ShellState.toggle("sound")
-                        onWheel: wheel => {
-                            var audio = root.sink?.ready ? root.sink.audio : null;
-                            if (audio && wheel.angleDelta.y !== 0) {
-                                var step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                                audio.volume = Math.max(0, Math.min(1.5, audio.volume + step));
+                            Item {
+                                id: speakerStatus
+                                objectName: "speakerStatus"
+                                implicitWidth: Theme.px(22)
+                                implicitHeight: systemButton.implicitHeight
+
+                                MdIcon {
+                                    anchors.centerIn: parent
+                                    codepoint: root.volumeIcon
+                                    color: root.sink?.audio?.muted ? Theme.outline : Theme.textSurface
+                                }
                             }
                         }
                     }

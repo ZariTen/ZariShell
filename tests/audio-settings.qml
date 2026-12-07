@@ -3,9 +3,10 @@ import Quickshell
 import Quickshell.Services.Pipewire
 
 ShellRoot {
-    SoundPanel { id: sound }
+    Bar { id: bar }
     QuickSettings { id: quickSettings }
-    property var page: sound.window.contentItem
+    property var page: quickSettings.window.contentItem
+    property int quickPhase: 0
     property var speaker
     property var microphone
     property int attempts: 0
@@ -24,13 +25,6 @@ ShellRoot {
         return null;
     }
 
-    function countVisibleSliders(item) {
-        if (!item.visible) return 0;
-        var count = typeof item.moved === "function" && item.interactive === true ? 1 : 0;
-        for (var child of item.children || []) count += countVisibleSliders(child);
-        return count;
-    }
-
     Timer {
         interval: 100
         running: true
@@ -41,19 +35,49 @@ ShellRoot {
                 if (!Pipewire.ready || !Pipewire.defaultAudioSink || !Pipewire.defaultAudioSource)
                     return;
                 if (!speaker) {
-                    ShellState.toggle("quicksettings");
+                    var barWindow = bar.windows[0];
+                    if (!barWindow) return;
+                    var quickButton = find(barWindow.contentItem, item => item.Accessible.name === "Quick settings");
+                    quickButton.Accessible.pressAction();
                     speaker = Pipewire.nodes.values.find(node => node.name.startsWith("speaker-") && node !== Pipewire.defaultAudioSink);
                     microphone = Pipewire.nodes.values.find(node => node.name.startsWith("mic-") && node !== Pipewire.defaultAudioSource);
                     check(speaker && microphone, "Expected an alternate test sink and source");
                     return;
                 }
-                if (quickSettings.open) {
-                    var quickContent = quickSettings.window.contentItem;
-                    if (!find(quickContent, item => item.visible && item.text === "Quick settings"))
+                if (quickPhase < 6) {
+                    var quickSlider = find(page, item => item.visible && item.Accessible.name === "Output volume");
+                    var initialSink = Pipewire.defaultAudioSink;
+                    if (!find(page, item => item.visible && item.text === "Quick settings") || !initialSink.ready)
                         return;
-                    check(countVisibleSliders(quickContent) === (quickSettings.hasBacklight ? 1 : 0),
-                          "Quick settings may show brightness but must not show output volume");
-                    ShellState.toggle("sound");
+                    check(quickSlider, "Quick Settings must expose an output volume slider");
+                    var audio = initialSink.audio;
+                    if (!audio.volumes.length) return;
+                    if (quickPhase === 0) {
+                        quickSlider.moved(0.37);
+                    } else if (quickPhase === 1) {
+                        if (Math.abs(audio.volume - 0.37) > 0.005 || audio.muted) return;
+                        var mute = find(page, item => item.visible && item.Accessible.name === "Mute output");
+                        check(mute, "Quick Settings must provide a mute button");
+                        mute.Accessible.pressAction();
+                    } else if (quickPhase === 2) {
+                        if (!audio.muted) return;
+                        var unmute = find(page, item => item.visible && item.Accessible.name === "Unmute output");
+                        check(unmute && quickSlider.value === 0, "Quick Settings must reflect the muted state");
+                        unmute.Accessible.pressAction();
+                    } else if (quickPhase === 3) {
+                        if (audio.muted) return;
+                        barWheel("networkStatus");
+                    } else if (quickPhase === 4) {
+                        check(Math.abs(audio.volume - 0.37) < 0.005, "Scrolling over the network icon must not adjust sound");
+                        barWheel("speakerStatus");
+                    } else {
+                        if (Math.abs(audio.volume - 0.42) > 0.005) return;
+                        check(quickSettings.open, "Speaker scrolling must not close Quick Settings");
+                        var details = find(page, item => item.visible && item.Accessible.name === "Sound details");
+                        check(details, "Quick Settings must expose Sound details");
+                        details.Accessible.pressAction();
+                    }
+                    quickPhase++;
                     return;
                 }
                 var output = find(page, item => item.title === speaker.name);
@@ -122,7 +146,7 @@ ShellRoot {
                     return;
                 }
                 if (Math.abs(speaker.audio.volume - 0.58) > 0.005 || speaker.audio.muted) return;
-                console.log("PASS QML regression tests: switching defaults and adjusting output and microphone volume");
+                console.log("PASS QML regression tests: quick volume, mute, speaker scroll, default devices and microphone volume");
             } catch(error) {
                 console.error("FAIL QML regression tests: " + error.message);
                 Qt.exit(1);
@@ -130,5 +154,13 @@ ShellRoot {
             }
             Qt.quit();
         }
+    }
+
+    function barWheel(statusName) {
+        var button = find(bar.windows[0].contentItem, item => item.Accessible.name === "Quick settings");
+        var status = find(button, item => item.objectName === statusName);
+        check(status, "Missing bar status: " + statusName);
+        var center = status.mapToItem(button, status.width / 2, status.height / 2);
+        button.wheel({ x: center.x, y: center.y, angleDelta: Qt.point(0, 120) });
     }
 }

@@ -3,20 +3,22 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 
 // Quick settings: keyboard layout (with more than one), Wi-Fi and Bluetooth
-// (tiles open their pickers), DND, brightness, power.
+// (tiles open their pickers), sound, DND, brightness, power.
 Scope {
     id: root
 
     // -- State and derived properties ---------------------------------------
     readonly property bool open: ShellState.panel === "quicksettings"
     readonly property alias window: panel
-    property string page: "main"   // "main" | "wifi" | "bluetooth"
+    readonly property string page: ShellState.quickSettingsPage
     property bool hasBacklight: false
     property real brightness: 0
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btConnected: adapter ? adapter.devices.values.filter(device => device.connected) : []
+    readonly property var sink: Pipewire.defaultAudioSink
 
     // -- Helper functions ---------------------------------------------------
     function refresh() {
@@ -25,10 +27,7 @@ Scope {
         KeyboardLayout.refresh();
     }
 
-    onOpenChanged: if (open) {
-        page = "main";
-        refresh();
-    }
+    onOpenChanged: if (open) refresh()
 
     // -- Visual tree --------------------------------------------------------
     DropPanel {
@@ -37,7 +36,7 @@ Scope {
         align: "right"
         cardWidth: Theme.widthPx(380)
         canGoBack: root.page !== "main"
-        onBack: root.page = "main"
+        onBack: ShellState.quickSettingsPage = "main"
 
         ColumnLayout {
             id: mainPage
@@ -94,6 +93,12 @@ Scope {
                 }
             }
 
+            OutputVolume {
+                sink: root.sink
+                showDetails: true
+                onDetails: ShellState.quickSettingsPage = "sound"
+            }
+
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
@@ -121,7 +126,7 @@ Scope {
                     }
                     active: wifi.radioOn
                     onClicked: wifi.setRadio()
-                    onExpand: root.page = "wifi"
+                    onExpand: ShellState.quickSettingsPage = "wifi"
                 }
 
                 ExpandTile {
@@ -139,7 +144,7 @@ Scope {
                     active: root.adapter !== null && root.adapter.enabled
                     enabled: root.adapter !== null
                     onClicked: root.adapter.enabled = !root.adapter.enabled
-                    onExpand: root.page = "bluetooth"
+                    onExpand: ShellState.quickSettingsPage = "bluetooth"
                 }
 
                 Tile {
@@ -191,16 +196,25 @@ Scope {
         WifiPage {
             id: wifi
             shown: root.open && root.page === "wifi"
-            onBack: root.page = "main"
+            onBack: ShellState.quickSettingsPage = "main"
         }
 
         BluetoothPage {
             shown: root.open && root.page === "bluetooth"
-            onBack: root.page = "main"
+            onBack: ShellState.quickSettingsPage = "main"
+        }
+
+        SoundPage {
+            shown: root.open && root.page === "sound"
+            onBack: ShellState.quickSettingsPage = "main"
         }
     }
 
     // -- Background objects -------------------------------------------------
+    PwObjectTracker {
+        objects: root.open && root.page === "main" && root.sink ? [root.sink] : []
+    }
+
     // brightnessctl -m: device,class,current,percent%,max
     Process {
         id: backlightQuery

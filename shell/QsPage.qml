@@ -37,6 +37,14 @@ ColumnLayout {
 
         IconButton {
             visible: page.showBack
+            activeFocusOnTab: true
+            framed: activeFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Back")
+            Accessible.onPressAction: clicked(null)
+            Keys.onReturnPressed: clicked(null)
+            Keys.onEnterPressed: clicked(null)
+            Keys.onSpacePressed: clicked(null)
             codepoint: 0xF0141 // md-chevron_left
             onClicked: page.back()
         }

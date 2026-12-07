@@ -7,6 +7,7 @@ import Quickshell.Services.Mpris
 QtObject {
     // -- Public state -------------------------------------------------------
     property string panel: ""
+    property string quickSettingsPage: "main" // "main" | "wifi" | "bluetooth" | "sound"
     property string settingsSection: "appearance"   // open page of the settings panel
     property real trayAnchorX: -1
     property var trayScreen: null
@@ -28,6 +29,18 @@ QtObject {
 
     // -- Helper functions ---------------------------------------------------
     function toggle(panelName) {
+        // Keep the public `panel toggle sound` shortcut working.
+        if (panelName === "sound") {
+            if (panel === "quicksettings" && quickSettingsPage === "sound") {
+                close();
+            } else {
+                quickSettingsPage = "sound";
+                panel = "quicksettings";
+            }
+            return;
+        }
+        if (panelName === "quicksettings" && panel !== panelName)
+            quickSettingsPage = "main";
         panel = panel === panelName ? "" : panelName;
     }
 
