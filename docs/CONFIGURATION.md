@@ -32,6 +32,7 @@ Sizes are in pixels before UI scaling. "Theme" means the active theme's value.
 | `barGap` | 8 | Floating gap slider: distance from screen edges, 0–24 px in settings. Applies to either floating bar style. |
 | `barOpacity` / `panelOpacity` | Theme | Background opacity, 0–1. |
 | `accent` | Theme | **Color palette**: unset uses the theme's fixed colors, `"wallpaper"` tints the shell from the current wallpaper, and `"#rrggbb"` sets a custom seed. |
+| `bingWallpaper` | false | Use Bing's daily image instead of the selected local wallpaper. |
 | `font` | Noto Sans | Font family, shared across themes. Install Noto Sans if it is missing; otherwise Qt uses a fallback. |
 | `fontSize` / `iconSize` | 13 / 16 | Base text and icon sizes. |
 | `animationSpeed` | 1 | Animation multiplier; 2 is twice as fast. |
@@ -51,6 +52,21 @@ On the Clipboard history screen, **Clear clipboard** empties the current
 clipboard and deletes all saved entries, even when a search is active.
 To clear saved history, standalone installations and custom `runtimePackages`
 need `flock` from `util-linux` alongside `cliphist` and `wl-clipboard`.
+
+## Daily wallpaper
+
+Open **Wallpapers** (`quickshell -c shell ipc call panel toggle wallpaper`)
+and turn on **Bing wallpaper of the day**. Turn it off to restore your last
+local wallpaper, or pick a local image to stop automatic updates.
+
+ZariShell checks Bing's regional archive at startup and when the local date
+changes. If the image isn't available, it keeps the cached or local wallpaper
+and retries every 15 minutes. The desktop and lock screen share one image.
+The download size accounts for all connected displays and their scaling, up to
+UHD. Changing displays can trigger a new download. The greeter is unchanged.
+
+Home Manager includes the required tools. Standalone installations and custom
+`runtimePackages` need Bash, coreutils, curl, jq and `djpeg` (libjpeg-turbo).
 
 ## Launcher calculator
 

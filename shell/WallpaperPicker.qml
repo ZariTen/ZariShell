@@ -10,6 +10,7 @@ Scope {
 
     // -- State --------------------------------------------------------------
     property var files: []
+    readonly property alias windows: panels.instances
 
     // -- Helper functions ---------------------------------------------------
     function refresh() {
@@ -17,13 +18,15 @@ Scope {
     }
 
     function select(wallpaperPath) {
-        Wallpaper.path = wallpaperPath;
+        Wallpaper.localPath = wallpaperPath;
+        Settings.reset("bingWallpaper");
         store.setText(wallpaperPath + "\n");
         ShellState.close();
     }
 
     // -- Visual tree --------------------------------------------------------
     Variants {
+        id: panels
         model: Quickshell.screens
 
         PanelWindow {
@@ -50,7 +53,7 @@ Scope {
 
             onFocusedHereChanged: {
                 if (focusedHere)
-                    grid.forceActiveFocus();
+                    (Wallpaper.bingEnabled ? bingSwitch : grid).forceActiveFocus();
             }
 
             Rectangle {
@@ -101,9 +104,74 @@ Scope {
                                 font.weight: Font.Bold
                             }
                             StyledText {
-                                text: (root.files.length === 1 ? qsTr("%1 image \u00b7 colors follow the wallpaper") : qsTr("%1 images \u00b7 colors follow the wallpaper")).arg(root.files.length)
+                                text: (root.files.length === 1 ? qsTr("%1 local image") : qsTr("%1 local images")).arg(root.files.length)
                                 font.pixelSize: Theme.fontSmall
                                 color: Theme.textSurfaceVariant
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Theme.px(6)
+                        Layout.rightMargin: Theme.px(6)
+                        spacing: Theme.spacingM
+
+                        Image {
+                            visible: Wallpaper.bingEnabled && Wallpaper.bingPath !== ""
+                            Layout.preferredWidth: Theme.px(72)
+                            Layout.preferredHeight: Theme.px(42)
+                            clip: true
+                            source: visible ? Theme.fileUrl(Wallpaper.bingPath) : ""
+                            sourceSize.width: 180
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectCrop
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            StyledText {
+                                id: bingLabel
+                                Layout.fillWidth: true
+                                text: qsTr("Bing wallpaper of the day")
+                                font.weight: Font.DemiBold
+                            }
+                            StyledText {
+                                Layout.fillWidth: true
+                                font.pixelSize: Theme.fontSmall
+                                color: Theme.textSurfaceVariant
+                                text: {
+                                    if (!Wallpaper.bingEnabled)
+                                        return qsTr("Automatically match your display and update at midnight");
+                                    if (Wallpaper.retryPending)
+                                        return qsTr("Today's image is unavailable. Will retry automatically.");
+                                    if (Wallpaper.downloading || !Wallpaper.bingPath)
+                                        return qsTr("Downloading today's image…");
+                                    return qsTr("%1 · Updates at midnight").arg(Wallpaper.bingResolution);
+                                }
+                            }
+                        }
+
+                        Switch {
+                            id: bingSwitch
+                            checked: Wallpaper.bingEnabled
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.name: bingLabel.text
+                            Accessible.checked: checked
+                            Accessible.onToggleAction: toggled()
+                            Keys.onReturnPressed: toggled()
+                            Keys.onEscapePressed: ShellState.close()
+                            KeyNavigation.down: grid
+                            onToggled: Settings.set("bingWallpaper", !checked)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: -Theme.spacingXs
+                                visible: bingSwitch.activeFocus
+                                color: "transparent"
+                                radius: Theme.radiusFull
+                                border.color: Theme.primaryIndicator
                             }
                         }
                     }
@@ -126,7 +194,7 @@ Scope {
                             id: tile
                             required property int index
                             required property string modelData
-                            readonly property bool selected: modelData === Wallpaper.path
+                            readonly property bool selected: !Wallpaper.bingEnabled && modelData === Wallpaper.path
                             readonly property bool hot: hover.containsMouse || GridView.isCurrentItem && grid.activeFocus
 
                             width: grid.cellWidth
@@ -202,7 +270,7 @@ Scope {
         onLoaded: {
             var savedPath = text().trim();
             if (savedPath !== "")
-                Wallpaper.path = savedPath;
+                Wallpaper.localPath = savedPath;
         }
     }
 
