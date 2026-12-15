@@ -363,6 +363,7 @@ Scope {
                         }
                     }
 
+                    PrivacyIndicators {}
                     CapsLockIndicator {}
 
                     // Keyboard layout (with more than one); click for the next.

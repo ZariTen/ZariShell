@@ -104,6 +104,21 @@ hl.layer_rule({ name = "shell", match = { namespace = "^shell-(bar|panel|notific
 Use `ignore_alpha = 0.2` for Liquid Glass. Keep surface opacity above this
 threshold so Hyprland blurs it.
 
+## Capture indicators
+
+The bar shows a monitor for screen or window capture, a camera for camera
+use, a microphone for input capture, and a waveform for system audio capture.
+Hover over an icon for the app names reported by PipeWire. The icons disappear
+when capture stops. Muting a microphone silences it but need not close an
+app's capture stream. Normal audio playback does not light up an indicator.
+
+ZariShell watches active PipeWire links, not the audio or video itself. It
+also listens for Hyprland screencast events for direct capture. These events
+do not identify the app or replay captures started before the shell. Direct
+ALSA or V4L2 access, browser-internal tab sharing and capture methods that
+bypass both signals may not appear. Video identification depends on source
+metadata; a missing icon is not a guarantee that nothing is recording.
+
 ## System setup
 
 Wi-Fi requires NetworkManager; audio uses PipeWire. The Home Manager module
