@@ -9,7 +9,7 @@ const context = vm.createContext({
     wifi: {radioOn: true, activeSsid: '', activeSignal: 0, wired: '', connecting: ''}
 });
 vm.runInContext('String.prototype.arg = function(value) { return this.replace(/%1/g, value); };', context);
-for (const name of ['wifiTileIcon', 'wifiTileSublabel']) {
+for (const name of ['wifiTileShowsEthernet', 'wifiTileIcon', 'wifiTileLabel', 'wifiTileSublabel']) {
     const match = source.match(new RegExp('^    function ' + name + '\\([^\\n]*\\) \\{[\\s\\S]*?^    \\}', 'm'));
     assert(match, name + ' must be a production helper in QuickSettings.qml');
     vm.runInContext(match[0], context);
@@ -17,22 +17,29 @@ for (const name of ['wifiTileIcon', 'wifiTileSublabel']) {
 
 function tile(state) {
     Object.assign(context.wifi, {radioOn: true, activeSsid: '', activeSignal: 0, wired: '', connecting: ''}, state);
-    return {icon: context.wifiTileIcon(), sublabel: context.wifiTileSublabel()};
+    return {
+        icon: context.wifiTileIcon(),
+        label: context.wifiTileLabel(),
+        sublabel: context.wifiTileSublabel()
+    };
 }
 
 assert.deepEqual(tile({wired: 'Wired connection 1'}), {
     icon: 0xF0200,
-    sublabel: 'Via Ethernet'
-}, 'An ethernet connection must use the ethernet symbol and say it is connected via ethernet');
+    label: 'Ethernet',
+    sublabel: 'Connected'
+}, 'An ethernet connection replaces the Wi-Fi tile with Ethernet Connected');
 assert.deepEqual(tile({radioOn: false, wired: 'Wired connection 1'}), {
     icon: 0xF0200,
-    sublabel: 'Off \u00b7 Ethernet'
-}, 'Wi-Fi off with ethernet still identifies the active wired connection');
+    label: 'Ethernet',
+    sublabel: 'Connected'
+}, 'Ethernet Connected remains visible when the Wi-Fi radio is off');
 assert.deepEqual(tile({activeSsid: 'Home', activeSignal: 80, wired: 'Wired connection 1'}), {
     icon: 0xF0900 + 80,
+    label: 'Wi-Fi',
     sublabel: 'Home'
 }, 'A connected Wi-Fi network takes precedence over ethernet');
-assert.deepEqual(tile({}), {icon: 0xF05A9, sublabel: 'Not connected'});
-assert.deepEqual(tile({radioOn: false}), {icon: 0xF05AA, sublabel: 'Off'});
-assert.deepEqual(tile({connecting: 'Cafe'}), {icon: 0xF05A9, sublabel: 'Connecting to Cafe\u2026'});
-console.log('PASS Wi-Fi tile shows ethernet symbol and explicit wired status');
+assert.deepEqual(tile({}), {icon: 0xF05A9, label: 'Wi-Fi', sublabel: 'Not connected'});
+assert.deepEqual(tile({radioOn: false}), {icon: 0xF05AA, label: 'Wi-Fi', sublabel: 'Off'});
+assert.deepEqual(tile({connecting: 'Cafe'}), {icon: 0xF05A9, label: 'Wi-Fi', sublabel: 'Connecting to Cafe\u2026'});
+console.log('PASS Wi-Fi tile becomes Ethernet Connected when wired');
