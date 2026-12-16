@@ -43,7 +43,7 @@ Sizes are in pixels before UI scaling. "Theme" means the active theme's value.
 | `clockFormat` / `dateFormat` / `longDateFormat` | `""` | Qt format patterns; empty uses the locale. Clocks update each minute. |
 | `notificationTimeout` | 5000 | Default popup duration in ms; 0 keeps it visible. Sender timeouts take precedence; critical popups stay visible. |
 | `notificationHistoryLimit` / `notificationPopupLimit` | 50 / 4 | History and popup caps; popup limit 0 hides popups. |
-| `diskMounts` | Root and home | Absolute paths to monitor; `[]` hides disk rows. |
+| `diskMounts` | Root and home | Absolute paths to monitor; mounted disks outside the system disk are added automatically; `[]` hides all disk rows. |
 | `useSystemdScope` | `"auto"` | Auto-detect systemd scopes; `false` bypasses them, `true` requires them. |
 | `clipboardHistory` | true | Enable collection and history access. Disabling does not delete stored entries. |
 | `wifiDevice` | `""` | Preferred Wi-Fi interface; empty selects automatically. |
@@ -124,6 +124,12 @@ metadata; a missing icon is not a guarantee that nothing is recording.
 Wi-Fi requires NetworkManager; audio uses PipeWire. The Home Manager module
 provides the shell's command-line helpers. If you override `runtimePackages`,
 keep the tools needed by your enabled features.
+
+The system monitor lists the configured `diskMounts` paths plus other mounted
+local disks (including removable drives), skipping extra mounts on the system
+disk and empty mount lists. Detecting those extra disks uses `lsblk`
+(util-linux) and `jq`, both in the default runtime packages and present on
+NixOS.
 
 Click the bar's **network or speaker icon** to open Quick Settings. The volume
 row adjusts or mutes the current output. Its arrow opens Sound to select the

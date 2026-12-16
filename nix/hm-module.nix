@@ -54,7 +54,7 @@ in
     runtimePackages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = with pkgs; [ bash brightnessctl cliphist wl-clipboard coreutils pciutils getent libqalculate util-linux curl jq libjpeg_turbo ];
-      description = "Programs the shell's Process {} calls need on the service PATH (pciutils names GPUs for the system monitor).";
+      description = "Programs the shell's Process {} calls need on the service PATH (pciutils names GPUs and util-linux plus jq find extra disks for the system monitor).";
     };
 
     extraPackages = lib.mkOption {
