@@ -164,15 +164,6 @@ Scope {
                             Keys.onEscapePressed: ShellState.close()
                             KeyNavigation.down: grid
                             onToggled: Settings.set("bingWallpaper", !checked)
-
-                            Rectangle {
-                                anchors.fill: parent
-                                anchors.margins: -Theme.spacingXs
-                                visible: bingSwitch.activeFocus
-                                color: "transparent"
-                                radius: Theme.radiusFull
-                                border.color: Theme.primaryIndicator
-                            }
                         }
                     }
 

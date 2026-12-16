@@ -26,6 +26,13 @@ ShellRoot {
                 Qt.exit(1);
                 return;
             }
+            // The theme's Switch look draws its own focus state; the picker must not wrap it in a second ring.
+            if (toggle.children.some(item => item.radius !== undefined && item.radius >= toggle.height / 2
+                    && item.border !== undefined && item.border.width > 0)) {
+                console.error("FAIL: The Bing switch must rely on the theme focus look, not an extra ring");
+                Qt.exit(1);
+                return;
+            }
             var original = Wallpaper.path;
             toggle.Accessible.toggleAction();
             if (!toggle.checked || !Settings.get("bingWallpaper", false)) {
