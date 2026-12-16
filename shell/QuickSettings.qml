@@ -21,6 +21,28 @@ Scope {
     readonly property var sink: Pipewire.defaultAudioSink
 
     // -- Helper functions ---------------------------------------------------
+    function wifiTileIcon() {
+        if (wifi.wired !== "" && wifi.activeSsid === "" && wifi.connecting === "")
+            return 0xF0200; // md-ethernet
+        if (!wifi.radioOn)
+            return 0xF05AA; // md-wifi_off
+        if (wifi.activeSsid !== "")
+            return ShellState.wifiGlyph(wifi.activeSignal / 100);
+        return 0xF05A9; // md-wifi
+    }
+
+    function wifiTileSublabel() {
+        if (wifi.connecting !== "")
+            return qsTr("Connecting to %1\u2026").arg(wifi.connecting);
+        if (wifi.activeSsid !== "")
+            return wifi.activeSsid;
+        if (wifi.wired !== "")
+            return wifi.radioOn ? qsTr("Via Ethernet") : qsTr("Off \u00b7 Ethernet");
+        if (wifi.radioOn)
+            return qsTr("Not connected");
+        return qsTr("Off");
+    }
+
     function refresh() {
         wifi.refresh(false);
         backlightQuery.running = true;
@@ -108,22 +130,9 @@ Scope {
 
                 // Tile body toggles the radio; the chevron opens the picker.
                 ExpandTile {
-                    codepoint: {
-                        if (!wifi.radioOn)
-                            return 0xF05AA;
-                        if (wifi.activeSsid !== "")
-                            return ShellState.wifiGlyph(wifi.activeSignal / 100);
-
-                        return 0xF05A9;
-                    }
+                    codepoint: root.wifiTileIcon()
                     label: qsTr("Wi-Fi")
-                    sublabel: {
-                        if (wifi.connecting !== "")
-                            return qsTr("Connecting to %1\u2026").arg(wifi.connecting);
-                        if (wifi.radioOn)
-                            return wifi.activeSsid || qsTr("Not connected");
-                        return wifi.wired !== "" ? qsTr("Off \u00b7 wired: %1").arg(wifi.wired) : qsTr("Off");
-                    }
+                    sublabel: root.wifiTileSublabel()
                     active: wifi.radioOn
                     onClicked: wifi.setRadio()
                     onExpand: ShellState.quickSettingsPage = "wifi"
