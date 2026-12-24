@@ -4,9 +4,18 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 
-QtObject {
+Singleton {
+    id: root
+
     // -- Public state -------------------------------------------------------
     property string panel: ""
+    property bool polkitActive: false
+    readonly property bool modalOpen: panel !== "" || polkitActive
+    // Suppresses input on non-focusable top layers (bar, toasts) while a modal
+    // panel is open and briefly as it releases keyboard focus, so Hyprland's
+    // refocusLastWindow() does not hit them and snap back to the workspace
+    // where the panel was first opened.
+    property bool modalInputGuard: false
     property string quickSettingsPage: "main" // "main" | "wifi" | "bluetooth" | "sound"
     property string settingsSection: "appearance"   // open page of the settings panel
     property real trayAnchorX: -1
@@ -22,6 +31,15 @@ QtObject {
                 return players[i];
         }
         return players.length > 0 ? players[0] : null;
+    }
+
+    onModalOpenChanged: {
+        if (modalOpen) {
+            modalGuardTimer.stop();
+            modalInputGuard = true;
+        } else if (modalInputGuard) {
+            modalGuardTimer.restart();
+        }
     }
 
     // -- Signals ------------------------------------------------------------
@@ -102,5 +120,15 @@ QtObject {
         if (decile < 1)
             return 0xF008E;
         return 0xF007A + decile - 1;
+    }
+
+    // -- Background objects -------------------------------------------------
+    Timer {
+        id: modalGuardTimer
+        interval: 100
+        onTriggered: {
+            if (!root.modalOpen)
+                root.modalInputGuard = false;
+        }
     }
 }

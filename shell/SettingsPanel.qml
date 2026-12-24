@@ -95,6 +95,8 @@ Scope {
         color: "transparent"
         aboveWindows: true
         exclusionMode: ExclusionMode.Ignore
+        mask: root.open ? null : emptyMask
+        readonly property Region emptyMask: Region {}
 
         anchors {
             top: true

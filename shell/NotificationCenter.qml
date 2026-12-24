@@ -28,6 +28,8 @@ Scope {
             color: "transparent"
             aboveWindows: true
             exclusionMode: ExclusionMode.Ignore
+            mask: focusedHere ? null : emptyMask
+            readonly property Region emptyMask: Region {}
 
             anchors {
                 top: true

@@ -72,8 +72,10 @@ Scope {
             implicitHeight: Theme.barSpace + Theme.shadowRoom
             exclusiveZone: Theme.barSpace
             // Only the bar band takes input; the shadow room below passes
-            // clicks through to the windows.
-            mask: Region { item: band }
+            // clicks through, and modal panels suppress bar input while open
+            // and releasing focus so Hyprland does not snap back to an older
+            // workspace on close.
+            mask: Region { item: ShellState.modalInputGuard ? null : band }
 
             anchors {
                 top: true

@@ -25,6 +25,8 @@ Scope {
             color: "transparent"
             aboveWindows: true
             exclusionMode: ExclusionMode.Ignore
+            mask: ShellState.modalInputGuard ? emptyMask : null
+            readonly property Region emptyMask: Region {}
 
             anchors {
                 top: true

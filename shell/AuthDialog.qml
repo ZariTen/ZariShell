@@ -16,6 +16,8 @@ Scope {
         color: "transparent"
         aboveWindows: true
         exclusionMode: ExclusionMode.Ignore
+        mask: active ? null : emptyMask
+        readonly property Region emptyMask: Region {}
 
         anchors {
             top: true
@@ -167,6 +169,12 @@ Scope {
     }
 
     // -- Background objects -------------------------------------------------
+    Binding {
+        target: ShellState
+        property: "polkitActive"
+        value: window.active
+    }
+
     PolkitAgent {
         id: agent
     }

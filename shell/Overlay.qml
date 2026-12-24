@@ -181,6 +181,10 @@ Scope {
             color: "transparent"
             aboveWindows: true
             exclusionMode: ExclusionMode.Ignore
+            // Drop input immediately while fading out so Hyprland refocuses the
+            // current workspace instead of hitting the closing layer surface.
+            mask: focusedHere ? null : emptyMask
+            readonly property Region emptyMask: Region {}
 
             anchors {
                 top: true
