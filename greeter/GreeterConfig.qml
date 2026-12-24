@@ -1,8 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import "Command.js" as Command
-import "UserAccounts.js" as UserAccounts
+import qs
 
 // Greeter behaviour knobs. Colors and fonts live in Theme.qml (shared with
 // the desktop shell); this file only holds greeter-specific settings.

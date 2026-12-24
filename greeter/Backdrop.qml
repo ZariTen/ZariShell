@@ -1,1 +1,1 @@
-../shell/Backdrop.qml
+../shell/ui/Backdrop.qml

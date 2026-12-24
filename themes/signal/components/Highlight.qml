@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Highlight: recessed amber-tinted selection bar.
 Rectangle {
     readonly property real strength: Math.min(1, control.level)
     radius: control.radius

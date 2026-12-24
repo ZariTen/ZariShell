@@ -1,1 +1,1 @@
-../shell/UserAccounts.js
+../shell/lib/UserAccounts.js

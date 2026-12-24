@@ -16,7 +16,7 @@ ShellRoot {
             try {
                 Settings.set("reduceMotion", false);
 
-                ["Bar.qml", "Toasts.qml", "Overlay.qml", "NotificationCenter.qml", "AuthDialog.qml"].forEach(file => {
+                ["bar/Bar.qml", "panels/Toasts.qml", "panels/Overlay.qml", "panels/NotificationCenter.qml", "panels/AuthDialog.qml"].forEach(file => {
                     var component = Qt.createComponent(Qt.resolvedUrl(file));
                     T.check(component.status === Component.Ready, file + " must compile cleanly: " + component.errorString());
                 });

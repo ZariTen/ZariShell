@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Button: chamfered metal keycap with amber LED accent.
 Item {
     id: look
 

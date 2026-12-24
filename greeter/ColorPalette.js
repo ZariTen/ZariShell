@@ -1,1 +1,1 @@
-../shell/ColorPalette.js
+../shell/lib/ColorPalette.js

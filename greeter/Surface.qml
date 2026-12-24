@@ -1,1 +1,1 @@
-../shell/Surface.qml
+../shell/ui/Surface.qml

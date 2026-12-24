@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Slider: grooved instrument track with knurled MetalKnob.
 Item {
     id: look
 

@@ -4,7 +4,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { loadJs, repoRoot } = require('./lib/load-js.cjs');
 
-const OverlayLogic = loadJs('shell/OverlayLogic.js');
+const OverlayLogic = loadJs('shell/lib/OverlayLogic.js');
 const scratch = fs.mkdtempSync(path.join(process.env.TMPDIR, 'zs-launcher.'));
 console.log('Retained launcher scratch:', scratch);
 fs.cpSync(path.join(repoRoot, 'shell'), path.join(scratch, 'shell'), { recursive: true, dereference: true });

@@ -1,1 +1,1 @@
-../shell/LogonClock.qml
+../shell/ui/LogonClock.qml

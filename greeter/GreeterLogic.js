@@ -1,1 +1,1 @@
-../shell/GreeterLogic.js
+../shell/lib/GreeterLogic.js

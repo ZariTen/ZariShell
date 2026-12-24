@@ -1,1 +1,1 @@
-../shell/Frame.qml
+../shell/ui/Frame.qml

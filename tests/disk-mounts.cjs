@@ -4,7 +4,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { loadJs, repoRoot } = require('./lib/load-js.cjs');
 
-const SysStatsLogic = loadJs('shell/SysStatsLogic.js');
+const SysStatsLogic = loadJs('shell/lib/SysStatsLogic.js');
 const work = fs.mkdtempSync(path.join(process.env.TMPDIR, 'zs-disks.'));
 console.log('Retained disk scratch:', work);
 const scriptPath = path.join(work, 'sysstats.sh');

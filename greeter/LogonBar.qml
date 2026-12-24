@@ -1,1 +1,1 @@
-../shell/LogonBar.qml
+../shell/ui/LogonBar.qml

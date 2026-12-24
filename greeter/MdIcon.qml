@@ -1,1 +1,1 @@
-../shell/MdIcon.qml
+../shell/ui/MdIcon.qml

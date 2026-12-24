@@ -6,7 +6,7 @@ ShellRoot {
     property int step: 0
     property int expirations: 0
     QtObject { id: fake; property int expireTimeout: 0; property int urgency: NotificationUrgency.Normal }
-    Loader { id: loader; source: "PopupExpiry.qml"; onLoaded: { item.notification = fake; item.expired.connect(() => expirations++); } }
+    Loader { id: loader; source: "panels/PopupExpiry.qml"; onLoaded: { item.notification = fake; item.expired.connect(() => expirations++); } }
     Timer {
         interval: 40
         repeat: true

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const CalculatorQuery = loadJs('shell/CalculatorQuery.js');
+const CalculatorQuery = loadJs('shell/lib/CalculatorQuery.js');
 for (const [query, expected] of [
     ['2 + 2', '2 + 2'], ['(3*4)/2', '(3*4)/2'], ['-2^3', '-2^3'],
     ['= sqrt(81)', 'sqrt(81)'], ['= -sqrt(81)', '-sqrt(81)'], ['= -pi', '-pi'],

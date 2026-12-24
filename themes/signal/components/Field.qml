@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Field: recessed instrument input bezel.
 Bevel {
     face: Theme.inset
     radius: Theme.radius

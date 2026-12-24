@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Backdrop: dark warm metal base with subtle wallpaper tint.
 Rectangle {
     color: Theme.backdrop
     gradient: Gradient {

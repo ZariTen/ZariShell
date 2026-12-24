@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal accent-lit keycap fill for prominent/default buttons.
 Bevel {
     radius: control.radius
     sunken: control.pressed

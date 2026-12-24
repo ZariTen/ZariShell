@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const NotifLogic = loadJs('shell/NotifLogic.js');
+const NotifLogic = loadJs('shell/lib/NotifLogic.js');
 const messages = [];
 const tr = text => {
     messages.push(text);

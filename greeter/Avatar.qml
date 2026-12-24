@@ -1,1 +1,1 @@
-../shell/Avatar.qml
+../shell/ui/Avatar.qml

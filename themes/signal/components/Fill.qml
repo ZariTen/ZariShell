@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Fill: brushed metal badge/orb fill.
 Rectangle {
     radius: Math.max(0, Math.min(control.radius, width / 2, height / 2))
     color: control.color

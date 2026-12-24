@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const WifiLogic = loadJs('shell/WifiLogic.js');
+const WifiLogic = loadJs('shell/lib/WifiLogic.js');
 
 assert.ok(process.env.TMPDIR, 'Set TMPDIR to a scratch directory');
 const scratch = fs.mkdtempSync(path.join(process.env.TMPDIR, 'zs-wifi.'));
@@ -34,7 +34,7 @@ const childEnv = {
     ZS_WIFI_TRACE: traceFile,
     LC_ALL: 'C'
 };
-const source = fs.readFileSync(path.join(__dirname, '../shell/WifiService.qml'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../shell/services/WifiService.qml'), 'utf8');
 const processes = [...source.matchAll(/^    Process \{\n([\s\S]*?)^    \}/gm)];
 
 function harness(calls, settings = {}) {

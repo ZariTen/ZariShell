@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal beveled metal frame primitive shared by Signal surfaces and controls.
 Item {
     id: bevel
 

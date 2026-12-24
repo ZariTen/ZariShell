@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Frame: matted hardware bezel around avatars and album art.
 Rectangle {
     anchors.fill: parent
     radius: Math.max(0, Math.min(control.padding > 0 ? control.innerRadius : control.radius, width / 2, height / 2))

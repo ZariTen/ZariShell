@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const NotifLogic = loadJs('shell/NotifLogic.js');
+const NotifLogic = loadJs('shell/lib/NotifLogic.js');
 
 let history = [];
 let popups = [];

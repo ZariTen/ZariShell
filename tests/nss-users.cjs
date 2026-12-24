@@ -7,14 +7,14 @@ const {loadJs, repoRoot} = require('./lib/load-js.cjs');
 const root = repoRoot;
 const work=fs.mkdtempSync(path.join(process.env.TMPDIR,'zs-nss.'));console.log('Retained NSS scratch:',work);
 const greeter=fs.readFileSync(root+'/greeter/Greeter.qml','utf8');
-const lock=fs.readFileSync(root+'/shell/LockSurface.qml','utf8');
+const lock=fs.readFileSync(root+'/shell/panels/LockSurface.qml','utf8');
 const block=source=>source.match(/    Process \{\n        id: userQuery[\s\S]*?^    \}/m)?.[0];
 assert(block(greeter)&&block(lock),'Greeter and lock identity discovery must query NSS using getent');
 const users='local:x:1000:1000:Local User:/home/local:/bin/sh\nremote:x:200000:200000:Remote User,room:/srv/remote:/bin/bash\nservice:x:200001:200001:Service:/srv/service:/usr/sbin/nologin\nfalse-shell:x:200002:200002:Service:/srv/false:/bin/false\nbroken:x:200003junk:1:Bad:/bad:/bin/sh\n';
 fs.writeFileSync(path.join(work,'users'),users);
 fs.writeFileSync(path.join(work,'getent'),`#!${process.execPath}\nconst fs=require('node:fs'),a=process.argv.slice(2);fs.appendFileSync(process.env.ZS_TRACE,JSON.stringify(a)+'\\n');if(process.env.ZS_FAIL)process.exit(2);if(JSON.stringify(a)==='["passwd"]')process.stdout.write(fs.readFileSync(process.env.ZS_USERS));else {require('node:assert/strict').deepEqual(a,['--','passwd','-remote;$HOME']);process.stdout.write('-remote;$HOME:x:200000:1:Remote Identity:/srv/remote:/bin/bash\\n');}`,{mode:0o700});
-const helper = loadJs('shell/UserAccounts.js');
-const GreeterLogic = loadJs('shell/GreeterLogic.js');
+const helper = loadJs('shell/lib/UserAccounts.js');
+const GreeterLogic = loadJs('shell/lib/GreeterLogic.js');
 const context=vm.createContext({UserAccounts:helper,GreeterLogic,GreeterConfig:{minUid:100000,maxUid:300000},Quickshell:{env:()=>'-remote;$HOME'},qsTr:t=>t,
     users:[],userName:'',savedUser:'',submitted:false,awaitingPrompt:false,password:{forceActiveFocus(){}},Greetd:{state:0},GreetdState:{Inactive:0}});
 context.root=context;context.surface=context;

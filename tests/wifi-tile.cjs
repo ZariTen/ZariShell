@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const Icons = loadJs('shell/Icons.js');
-const WifiLogic = loadJs('shell/WifiLogic.js');
+const Icons = loadJs('shell/lib/Icons.js');
+const WifiLogic = loadJs('shell/lib/WifiLogic.js');
 const wifiGlyph = signal => 0xF0900 + Math.round(signal * 100);
 const tr = text => text;
 

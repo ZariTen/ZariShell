@@ -1,0 +1,31 @@
+# Singletons
+singleton ClockFormat 1.0 ClockFormat.qml
+singleton GreeterConfig 1.0 GreeterConfig.qml
+singleton Settings 1.0 Settings.qml
+singleton Theme 1.0 Theme.qml
+singleton Wallpaper 1.0 Wallpaper.qml
+
+# Pure JS libraries
+ColorPalette 1.0 ColorPalette.js
+Command 1.0 Command.js
+GreeterLogic 1.0 GreeterLogic.js
+Icons 1.0 Icons.js
+UserAccounts 1.0 UserAccounts.js
+
+# Components
+Avatar 1.0 Avatar.qml
+Backdrop 1.0 Backdrop.qml
+Button 1.0 Button.qml
+Field 1.0 Field.qml
+Fill 1.0 Fill.qml
+Frame 1.0 Frame.qml
+Greeter 1.0 Greeter.qml
+Highlight 1.0 Highlight.qml
+LogonBar 1.0 LogonBar.qml
+LogonCard 1.0 LogonCard.qml
+LogonClock 1.0 LogonClock.qml
+MdIcon 1.0 MdIcon.qml
+PasswordSubmitRow 1.0 PasswordSubmitRow.qml
+StyledText 1.0 StyledText.qml
+Surface 1.0 Surface.qml
+TextField 1.0 TextField.qml

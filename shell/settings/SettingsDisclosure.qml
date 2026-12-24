@@ -1,0 +1,43 @@
+import QtQuick
+import QtQuick.Layouts
+import qs
+
+// Collapsible section toggle row (e.g. Theme picker and Advanced settings).
+Button {
+    id: control
+
+    property string text: ""
+    property string detail: ""
+    property bool expanded: false
+
+    Layout.fillWidth: true
+    implicitHeight: Math.max(Theme.px(40), content.implicitHeight + Theme.spacingS * 2)
+    activeFocusOnTab: true
+    active: expanded || activeFocus
+    passWheel: true
+    Accessible.name: detail ? text + ": " + detail : text
+
+    RowLayout {
+        id: content
+        anchors.fill: parent
+        anchors.leftMargin: Theme.spacingM
+        anchors.rightMargin: Theme.spacingM
+        spacing: Theme.spacingS
+
+        StyledText {
+            text: control.text
+            font.weight: Font.Medium
+        }
+        StyledText {
+            Layout.fillWidth: true
+            text: control.detail
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            color: Theme.textSurfaceVariant
+        }
+        MdIcon {
+            codepoint: control.expanded ? Icons.chevronUp : Icons.chevronDown
+            color: Theme.textSurfaceVariant
+        }
+    }
+}

@@ -1,12 +1,9 @@
 import QtQuick
-import "Command.js" as Command
-import "GreeterLogic.js" as GreeterLogic
-import "Icons.js" as Icons
-import "UserAccounts.js" as UserAccounts
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
+import qs
 
 // Logon screen driving greetd. Fills the whole cage output layout; every
 // screen gets the wallpaper, only the detected main screen gets clock, card

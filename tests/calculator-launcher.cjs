@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const { loadJs } = require('./lib/load-js.cjs');
 
-const Icons = loadJs('shell/Icons.js');
-const OverlayLogic = loadJs('shell/OverlayLogic.js');
+const Icons = loadJs('shell/lib/Icons.js');
+const OverlayLogic = loadJs('shell/lib/OverlayLogic.js');
 
 const app = { name: 'Example', comment: '', icon: '' };
 const state = {

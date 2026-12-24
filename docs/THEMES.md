@@ -10,7 +10,7 @@ themes/<name>/
 
 Put user themes in `${XDG_CONFIG_HOME:-~/.config}/zarishell/themes/<name>/`.
 Missing tokens and components use the defaults in
-[`shell/Theme.qml`](../shell/Theme.qml) and [`shell/base/`](../shell/base/).
+[`shell/services/Theme.qml`](../shell/services/Theme.qml) and [`shell/base/`](../shell/base/).
 
 ## theme.json
 

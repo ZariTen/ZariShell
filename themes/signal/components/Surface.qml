@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Surface: brushed hardware panel with optional riveted header band.
 Bevel {
     face: control.color
     radius: control.radius

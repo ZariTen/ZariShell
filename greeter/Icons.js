@@ -1,1 +1,1 @@
-../shell/Icons.js
+../shell/lib/Icons.js

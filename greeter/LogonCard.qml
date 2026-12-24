@@ -1,1 +1,1 @@
-../shell/LogonCard.qml
+../shell/ui/LogonCard.qml

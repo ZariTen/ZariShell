@@ -27,7 +27,7 @@ ShellRoot {
                 Settings.set("reduceMotion", false);
                 T.check(spec("animationSpeed").available === true, "Animation speed must return when motion is enabled");
 
-                var component = Qt.createComponent(Qt.resolvedUrl("SettingsRow.qml"));
+                var component = Qt.createComponent(Qt.resolvedUrl("settings/SettingsRow.qml"));
                 T.check(component.status === Component.Ready, component.errorString());
                 var accent = component.createObject(scene, {modelData: spec("accent"), width: 480});
                 T.check(accent !== null, "Accent row must load");
@@ -70,7 +70,7 @@ ShellRoot {
                 var scaleEditor = T.find(scaleRow, item => typeof item.commitValue === "function");
                 scaleEditor.commitValue("113");
                 T.check(Math.abs(Settings.get("scale", 1) - 1.15) < 0.000001, "Typed percentages must use slider units and steps");
-                var groupComponent = Qt.createComponent(Qt.resolvedUrl("SettingsGroup.qml"));
+                var groupComponent = Qt.createComponent(Qt.resolvedUrl("settings/SettingsGroup.qml"));
                 var group = groupComponent.createObject(scene, {rows: [spec("spacing")], width: 480});
                 var spacingEditor = T.find(group, item => typeof item.commitValue === "function");
                 T.check(group && spacingEditor, "Grouped numeric controls must load");

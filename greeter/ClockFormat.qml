@@ -1,1 +1,1 @@
-../shell/ClockFormat.qml
+../shell/services/ClockFormat.qml

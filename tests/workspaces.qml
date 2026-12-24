@@ -56,7 +56,7 @@ ShellRoot {
                 }
                 Settings.set("workspaceTestUnrelated", "preserved");
                 Settings.set("reduceMotion", true);
-                var component = Qt.createComponent(Qt.resolvedUrl("WorkspaceButton.qml"));
+                var component = Qt.createComponent(Qt.resolvedUrl("bar/WorkspaceButton.qml"));
                 T.check(component.status === Component.Ready, component.errorString());
                 var workspace = Qt.createQmlObject('import QtQuick; QtObject { property string name: "dev"; property bool active: true; property bool urgent: true; property var toplevels: ({ values: [{}] }); property int activations: 0; function activate() { activations++; } }', scene);
                 var button = component.createObject(scene, { modelData: workspace });
@@ -78,14 +78,14 @@ ShellRoot {
                 button.clicked({ button: Qt.LeftButton });
                 T.check(workspace.activations === 1, "clicking a workspace must activate it");
                 console.log("PASS workspace activation and urgency regressions (" + Theme.currentId + ")");
-                var panelComponent = Qt.createComponent(Qt.resolvedUrl("SettingsPanel.qml"));
+                var panelComponent = Qt.createComponent(Qt.resolvedUrl("settings/SettingsPanel.qml"));
                 T.check(panelComponent.status === Component.Ready, "settings panel must load: " + panelComponent.errorString());
                 var panel = panelComponent.createObject(null);
                 T.check(panel !== null, "settings panel must be created");
                 var layoutSection = panel.sections.find(section => section.id === "layout");
                 var styleRow = layoutSection.rows.find(row => row.key === "workspaceStyle");
                 T.check(styleRow !== undefined, "layout settings must include workspace style");
-                var rowComponent = Qt.createComponent(Qt.resolvedUrl("SettingsRow.qml"));
+                var rowComponent = Qt.createComponent(Qt.resolvedUrl("settings/SettingsRow.qml"));
                 T.check(rowComponent.status === Component.Ready, "settings row must load: " + rowComponent.errorString());
                 rowTest.rowItem = rowComponent.createObject(scene, { modelData: styleRow, width: 480 });
                 T.check(rowTest.rowItem !== null, "workspace style row must be created");

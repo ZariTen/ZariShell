@@ -1,1 +1,1 @@
-../shell/Command.js
+../shell/lib/Command.js

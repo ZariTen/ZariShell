@@ -3,7 +3,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const shellDir = path.join(__dirname, '..', 'shell');
-const qmlFiles = fs.readdirSync(shellDir).filter(file => file.endsWith('.qml'));
+
+function collectQml(dir, prefix = '') {
+    const files = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (prefix === '' && (entry.name === 'themes' || entry.name === 'base'))
+            continue;
+        const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory())
+            files.push(...collectQml(path.join(dir, entry.name), rel));
+        else if (entry.name.endsWith('.qml'))
+            files.push(rel);
+    }
+    return files;
+}
+
+const qmlFiles = collectQml(shellDir);
 
 // Every interactive layer-shell panel using Exclusive keyboard focus must drop
 // its input mask immediately when closing so Hyprland's refocusLastWindow()
@@ -26,38 +41,38 @@ for (const file of qmlFiles) {
     );
 }
 
-const expectedKeyboardLayers = ['ModalLayer.qml'];
+const expectedKeyboardLayers = ['ui/ModalLayer.qml'];
 assert.deepEqual(interactivePanels.sort(), expectedKeyboardLayers);
 
 // Every interactive modal panel must go through ModalLayer (directly or via DropPanel).
-for (const file of ['AuthDialog.qml', 'DropPanel.qml', 'Overlay.qml', 'SettingsPanel.qml', 'WallpaperPicker.qml']) {
+for (const file of ['panels/AuthDialog.qml', 'ui/DropPanel.qml', 'panels/Overlay.qml', 'settings/SettingsPanel.qml', 'panels/WallpaperPicker.qml']) {
     const source = fs.readFileSync(path.join(shellDir, file), 'utf8');
     assert.match(source, /\bModalLayer\s*\{/, `${file} must use ModalLayer for focus-release masking`);
 }
-for (const file of ['MediaPanel.qml', 'NotificationCenter.qml']) {
+for (const file of ['panels/MediaPanel.qml', 'panels/NotificationCenter.qml']) {
     const source = fs.readFileSync(path.join(shellDir, file), 'utf8');
     assert.match(source, /\bDropPanel\s*\{/, `${file} must use DropPanel (backed by ModalLayer)`);
 }
 
-const barSource = fs.readFileSync(path.join(shellDir, 'Bar.qml'), 'utf8');
+const barSource = fs.readFileSync(path.join(shellDir, 'bar/Bar.qml'), 'utf8');
 assert.match(
     barSource,
     /mask:\s*Region\s*\{\s*item:\s*ShellState\.modalInputGuard\s*\?\s*null\s*:\s*band\s*\}/,
-    'Bar.qml must suppress its input mask while ShellState.modalInputGuard is active'
+    'bar/Bar.qml must suppress its input mask while ShellState.modalInputGuard is active'
 );
 
-const toastsSource = fs.readFileSync(path.join(shellDir, 'Toasts.qml'), 'utf8');
+const toastsSource = fs.readFileSync(path.join(shellDir, 'panels/Toasts.qml'), 'utf8');
 assert.match(
     toastsSource,
     /mask:\s*ShellState\.modalInputGuard\s*\?\s*emptyMask\s*:\s*null/,
-    'Toasts.qml must suppress its input mask while ShellState.modalInputGuard is active'
+    'panels/Toasts.qml must suppress its input mask while ShellState.modalInputGuard is active'
 );
 
-const authSource = fs.readFileSync(path.join(shellDir, 'AuthDialog.qml'), 'utf8');
+const authSource = fs.readFileSync(path.join(shellDir, 'panels/AuthDialog.qml'), 'utf8');
 assert.match(
     authSource,
     /property:\s*"polkitActive"/,
-    'AuthDialog.qml must report its active state to ShellState.polkitActive'
+    'panels/AuthDialog.qml must report its active state to ShellState.polkitActive'
 );
 
-console.log(`PASS panel focus release coverage across ${interactivePanels.length} interactive panels, Bar, and Toasts`);
+console.log(`PASS panel focus release coverage across ${interactivePanels.length} interactive layer, Bar, and Toasts`);

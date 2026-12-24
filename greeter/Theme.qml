@@ -1,1 +1,1 @@
-../shell/Theme.qml
+../shell/services/Theme.qml

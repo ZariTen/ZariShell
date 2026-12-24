@@ -1,0 +1,109 @@
+# Singletons (services)
+singleton ClipboardHistory 1.0 services/ClipboardHistory.qml
+singleton ClockFormat 1.0 services/ClockFormat.qml
+singleton KeyboardLayout 1.0 services/KeyboardLayout.qml
+singleton Notifs 1.0 services/Notifs.qml
+singleton Privacy 1.0 services/Privacy.qml
+singleton Settings 1.0 services/Settings.qml
+singleton ShellState 1.0 services/ShellState.qml
+singleton SysStats 1.0 services/SysStats.qml
+singleton Theme 1.0 services/Theme.qml
+singleton Wallpaper 1.0 services/Wallpaper.qml
+singleton WifiService 1.0 services/WifiService.qml
+
+# Pure JS libraries
+CalculatorQuery 1.0 lib/CalculatorQuery.js
+ColorPalette 1.0 lib/ColorPalette.js
+Command 1.0 lib/Command.js
+GreeterLogic 1.0 lib/GreeterLogic.js
+Icons 1.0 lib/Icons.js
+NotifLogic 1.0 lib/NotifLogic.js
+OverlayLogic 1.0 lib/OverlayLogic.js
+SysStatsLogic 1.0 lib/SysStatsLogic.js
+UserAccounts 1.0 lib/UserAccounts.js
+WifiLogic 1.0 lib/WifiLogic.js
+
+# Themeable primitives and shared UI chrome
+ActionButton 1.0 ui/ActionButton.qml
+Avatar 1.0 ui/Avatar.qml
+Backdrop 1.0 ui/Backdrop.qml
+Button 1.0 ui/Button.qml
+Divider 1.0 ui/Divider.qml
+DropPanel 1.0 ui/DropPanel.qml
+Field 1.0 ui/Field.qml
+Fill 1.0 ui/Fill.qml
+Frame 1.0 ui/Frame.qml
+Highlight 1.0 ui/Highlight.qml
+HoverLayer 1.0 ui/HoverLayer.qml
+IconButton 1.0 ui/IconButton.qml
+LogonBar 1.0 ui/LogonBar.qml
+LogonCard 1.0 ui/LogonCard.qml
+LogonClock 1.0 ui/LogonClock.qml
+MdIcon 1.0 ui/MdIcon.qml
+ModalLayer 1.0 ui/ModalLayer.qml
+PanelCard 1.0 ui/PanelCard.qml
+PanelHeader 1.0 ui/PanelHeader.qml
+PasswordSubmitRow 1.0 ui/PasswordSubmitRow.qml
+Slider 1.0 ui/Slider.qml
+Spinner 1.0 ui/Spinner.qml
+StyledText 1.0 ui/StyledText.qml
+Surface 1.0 ui/Surface.qml
+Switch 1.0 ui/Switch.qml
+TextField 1.0 ui/TextField.qml
+
+# Top bar and tray
+Bar 1.0 bar/Bar.qml
+BarMediaButton 1.0 bar/BarMediaButton.qml
+BarSystemStatus 1.0 bar/BarSystemStatus.qml
+BarWindowList 1.0 bar/BarWindowList.qml
+CapsLockIndicator 1.0 bar/CapsLockIndicator.qml
+Island 1.0 bar/Island.qml
+LayoutCode 1.0 bar/LayoutCode.qml
+PrivacyIndicators 1.0 bar/PrivacyIndicators.qml
+TrayItems 1.0 bar/TrayItems.qml
+TrayPanel 1.0 bar/TrayPanel.qml
+WorkspaceButton 1.0 bar/WorkspaceButton.qml
+
+# Quick settings
+BluetoothPage 1.0 quicksettings/BluetoothPage.qml
+ExpandTile 1.0 quicksettings/ExpandTile.qml
+OutputVolume 1.0 quicksettings/OutputVolume.qml
+QsEmpty 1.0 quicksettings/QsEmpty.qml
+QsList 1.0 quicksettings/QsList.qml
+QsPage 1.0 quicksettings/QsPage.qml
+QsRow 1.0 quicksettings/QsRow.qml
+QuickSettings 1.0 quicksettings/QuickSettings.qml
+SoundPage 1.0 quicksettings/SoundPage.qml
+Tile 1.0 quicksettings/Tile.qml
+WifiPage 1.0 quicksettings/WifiPage.qml
+
+# Settings dialog
+AboutPage 1.0 settings/AboutPage.qml
+SettingsAccentPicker 1.0 settings/SettingsAccentPicker.qml
+SettingsDisclosure 1.0 settings/SettingsDisclosure.qml
+SettingsFontPicker 1.0 settings/SettingsFontPicker.qml
+SettingsGroup 1.0 settings/SettingsGroup.qml
+SettingsNumber 1.0 settings/SettingsNumber.qml
+SettingsPanel 1.0 settings/SettingsPanel.qml
+SettingsRow 1.0 settings/SettingsRow.qml
+ThemePreview 1.0 settings/ThemePreview.qml
+
+# Desktop panels, overlays, notifications, and lock screen
+AuthDialog 1.0 panels/AuthDialog.qml
+Background 1.0 panels/Background.qml
+Calendar 1.0 panels/Calendar.qml
+ClipboardWatcher 1.0 panels/ClipboardWatcher.qml
+LauncherCalculator 1.0 panels/LauncherCalculator.qml
+Lock 1.0 panels/Lock.qml
+LockSurface 1.0 panels/LockSurface.qml
+MediaKeys 1.0 panels/MediaKeys.qml
+MediaPanel 1.0 panels/MediaPanel.qml
+NotifIcon 1.0 panels/NotifIcon.qml
+NotificationCenter 1.0 panels/NotificationCenter.qml
+NotificationContent 1.0 panels/NotificationContent.qml
+Overlay 1.0 panels/Overlay.qml
+PopupExpiry 1.0 panels/PopupExpiry.qml
+PowerMenu 1.0 panels/PowerMenu.qml
+SysMon 1.0 panels/SysMon.qml
+Toasts 1.0 panels/Toasts.qml
+WallpaperPicker 1.0 panels/WallpaperPicker.qml

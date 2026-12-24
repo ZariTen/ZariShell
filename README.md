@@ -41,6 +41,7 @@ Before using the lock screen, [configure PAM](docs/CONFIGURATION.md#lock-authent
 
 ## Documentation
 
+- [Architecture](ARCHITECTURE.md): directory layout, singletons, theme contract, and tests
 - [Configuration](docs/CONFIGURATION.md): settings and system setup
 - [Writing themes](docs/THEMES.md): tokens and components
 

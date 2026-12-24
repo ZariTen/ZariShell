@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 
+// Signal look for Switch: hardware toggle channel with knurled MetalKnob.
 Item {
     id: look
 

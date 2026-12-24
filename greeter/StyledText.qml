@@ -1,1 +1,1 @@
-../shell/StyledText.qml
+../shell/ui/StyledText.qml

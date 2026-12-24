@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { loadJs, repoRoot } = require('./lib/load-js.cjs');
 
-const Command = loadJs('shell/Command.js');
-const GreeterLogic = loadJs('shell/GreeterLogic.js');
+const Command = loadJs('shell/lib/Command.js');
+const GreeterLogic = loadJs('shell/lib/GreeterLogic.js');
 
 const config = fs.readFileSync(path.join(repoRoot, 'greeter/GreeterConfig.qml'), 'utf8');
 const expression = config.match(/property var sessionCommand: (.+)/)[1];

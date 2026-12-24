@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source=fs.readFileSync(__dirname+'/../shell/AuthDialog.qml','utf8');
+const source=fs.readFileSync(__dirname+'/../shell/panels/AuthDialog.qml','utf8');
 const handler=source.match(/onActiveChanged: \{([\s\S]*?)^        \}/m)[1];
 const first={name:'first'},focused={name:'focused'};
 let current=focused,focusCalls=0;

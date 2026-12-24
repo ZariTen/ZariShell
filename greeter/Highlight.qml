@@ -1,1 +1,1 @@
-../shell/Highlight.qml
+../shell/ui/Highlight.qml

@@ -1,1 +1,1 @@
-../shell/PasswordSubmitRow.qml
+../shell/ui/PasswordSubmitRow.qml

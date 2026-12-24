@@ -24,7 +24,7 @@ ShellRoot {
         interval: 150; running: true
         onTriggered: {
             try {
-                var component = Qt.createComponent("TrayItems.qml");
+                var component = Qt.createComponent("bar/TrayItems.qml");
                 if (component.status !== Component.Ready)
                     throw new Error("Tray popup items unavailable: " + component.errorString());
                 var grid = component.createObject(hostContent, { model: [app], menuWindow: host });

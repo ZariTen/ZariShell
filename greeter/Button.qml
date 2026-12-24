@@ -1,1 +1,1 @@
-../shell/Button.qml
+../shell/ui/Button.qml
