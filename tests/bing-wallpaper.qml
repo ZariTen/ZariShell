@@ -1,18 +1,9 @@
 import QtQuick
 import Quickshell
+import "TestHelpers.js" as T
 
 ShellRoot {
     WallpaperPicker { id: picker }
-
-    function find(item, matches) {
-        if (item.visible && matches(item))
-            return item;
-        for (var child of item.children) {
-            var found = find(child, matches);
-            if (found) return found;
-        }
-        return null;
-    }
 
     Component.onCompleted: ShellState.panel = "wallpaper"
     Timer {
@@ -20,7 +11,7 @@ ShellRoot {
         running: true
         onTriggered: {
             var window = picker.windows?.[0];
-            var toggle = window && find(window.contentItem, item => item.Accessible.name === "Bing wallpaper of the day");
+            var toggle = window && T.find(window.contentItem, item => item.visible && item.Accessible.name === "Bing wallpaper of the day");
             if (!toggle || toggle.checked) {
                 console.error("FAIL: Wallpapers must offer an opt-in Bing switch");
                 Qt.exit(1);
@@ -91,8 +82,8 @@ ShellRoot {
                 step++;
             } else if (step === 2 && Wallpaper.retryPending && Wallpaper.path.includes("20270101-")) {
                 var panel = picker.windows[0].contentItem;
-                if (!find(panel, item => item.text?.includes("retry") && item.width > 0)
-                    || !find(panel, item => item.source?.toString().includes("20270101-") && item.status === Image.Ready)) {
+                if (!T.find(panel, item => item.visible && item.text?.includes("retry") && item.width > 0)
+                    || !T.find(panel, item => item.visible && item.source?.toString().includes("20270101-") && item.status === Image.Ready)) {
                     console.error("FAIL: Show retry status alongside the last cached preview");
                     Qt.exit(1);
                     return;

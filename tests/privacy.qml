@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import "TestHelpers.js" as T
 
 ShellRoot {
     Bar { id: bar }
@@ -17,15 +18,6 @@ ShellRoot {
                 "!", "video/x-raw", "!", "fakesink"];
     }
 
-    function find(item, name) {
-        if (item.objectName === name) return item;
-        for (var child of item.children) {
-            var result = find(child, name);
-            if (result) return result;
-        }
-        return null;
-    }
-
     Timer {
         interval: 80
         running: true
@@ -39,11 +31,11 @@ ShellRoot {
                 if (++attempts > 120) throw Error("Privacy phase " + phase + " timed out");
                 if (!bar.windows[0]) return;
                 var panel = bar.windows[0].contentItem;
-                var group = find(panel, "privacyIndicators");
-                if (!find(panel, "speakerStatus")) throw Error("Missing real bar");
+                var group = T.findByName(panel, "privacyIndicators");
+                if (!T.findByName(panel, "speakerStatus")) throw Error("Missing real bar");
                 if (!group) throw Error("No privacy indicators on the bar");
                 function shown(name, app) {
-                    var badge = find(group, name);
+                    var badge = T.findByName(group, name);
                     return badge && badge.visible && badge.width > 0 && badge.Accessible.name.includes(app);
                 }
                 if (phase === 0) {
@@ -60,13 +52,13 @@ ShellRoot {
                 } else if (phase === 2) {
                     if (!shown("micCapture", "Call") || !shown("audioCapture", "Recorder")
                         || !shown("cameraCapture", "Chat") || !shown("screenCapture", "Share")) return;
-                    var speaker = find(panel, "speakerStatus");
-                    var micIcon = find(group, "micCapture");
+                    var speaker = T.findByName(panel, "speakerStatus");
+                    var micIcon = T.findByName(group, "micCapture");
                     if (micIcon.width > speaker.width || micIcon.height < Theme.px(24))
                         throw Error("Capture indicators should fit a status slot and retain a full hover target");
                     mic.running = camera.running = false;
                 } else if (phase === 3) {
-                    if (find(group, "micCapture").visible || find(group, "cameraCapture").visible) return;
+                    if (T.findByName(group, "micCapture").visible || T.findByName(group, "cameraCapture").visible) return;
                     if (!shown("audioCapture", "Recorder") || !shown("screenCapture", "Share"))
                         throw Error("Stopping one app hid another");
                     Privacy.screencastEvent("1,1");

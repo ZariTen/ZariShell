@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "TestHelpers.js" as T
 
 ShellRoot {
     id: root
@@ -19,7 +20,7 @@ ShellRoot {
     FileView { id: fixtureFile; blockWrites: true; printErrors: false }
 
     function check(condition, message) {
-        if (!condition) throw new Error(message);
+        T.check(condition, message);
     }
     function writeFixture(name, data) {
         var dir = Quickshell.env("XDG_CACHE_HOME");
