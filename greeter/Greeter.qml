@@ -40,7 +40,7 @@ Item {
     property bool awaitingPrompt: false  // PAM asked a further question
     readonly property bool busy: submitted && !awaitingPrompt
 
-    readonly property Item password: passwordField.input
+    readonly property Item password: passwordRow.input
 
     // -- Helper functions ---------------------------------------------------
     function isInternal(screen) {
@@ -168,7 +168,7 @@ Item {
         resetAuth();
         errorText = message || qsTr("Login failed");
         password.text = "";
-        shakeAnim.restart();
+        card.shake();
         password.forceActiveFocus();
     }
 
@@ -208,186 +208,112 @@ Item {
         }
 
         // Clock
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
+        LogonClock {
             y: parent.height * 0.10
-            layer.enabled: layer.effect !== null
-            layer.effect: Theme.effect("Glow")
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: ClockFormat.time(ClockFormat.now)
-                color: Theme.textSurface
-                font.family: Theme.font
-                font.pixelSize: Theme.fontDisplay
-                font.weight: Theme.fontDisplayWeight
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: ClockFormat.date(ClockFormat.now, true)
-                color: Theme.textSurfaceVariant
-                font.family: Theme.font
-                font.pixelSize: Theme.fontHeadline
-            }
+            dateColor: Theme.textSurfaceVariant
         }
 
         // Logon card
-        Item {
+        LogonCard {
             id: card
-            anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.40
-            width: 380
-            height: cardColumn.implicitHeight + Theme.spacingXl * 2
-            transform: Translate { id: shake }
 
-            SequentialAnimation {
-                id: shakeAnim
-                NumberAnimation { target: shake; property: "x"; to: -14; duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: 12; duration: 70 }
-                NumberAnimation { target: shake; property: "x"; to: -8; duration: 60 }
-                NumberAnimation { target: shake; property: "x"; to: 5; duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: 0; duration: 40 }
-            }
-
-            Surface {
-                anchors.fill: parent
-                color: Theme.panel
-                headerHeight: 60
-            }
-
-            ColumnLayout {
-                id: cardColumn
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Theme.spacingXl
+            // Avatar with prev/next user arrows
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
                 spacing: Theme.spacingM
-
-                // Avatar with prev/next user arrows
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: Theme.spacingM
-                    Button {
-                        visible: root.users.length > 1
-                        implicitWidth: 28; implicitHeight: 28; radius: Theme.radiusFull
-                        onClicked: root.cycleUser(-1)
-                        MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronLeft }
-                    }
-                    Avatar {
-                        implicitWidth: 112; implicitHeight: 112
-                        user: root.userName
-                        home: root.currentUser.home
-                    }
-                    Button {
-                        visible: root.users.length > 1
-                        implicitWidth: 28; implicitHeight: 28; radius: Theme.radiusFull
-                        onClicked: root.cycleUser(1)
-                        MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronRight }
-                    }
-                }
-
-                // Name: click to open the user picker.
                 Button {
-                    Layout.alignment: Qt.AlignHCenter
-                    visible: !root.typingUser
-                    implicitWidth: nameRow.implicitWidth + Theme.spacingL * 2
-                    implicitHeight: 34
-                    onClicked: root.pickingUser = !root.pickingUser
-                    RowLayout {
-                        id: nameRow
-                        anchors.centerIn: parent
-                        spacing: Theme.spacingXs
-                        StyledText {
-                            text: root.currentUser.real || qsTr("Choose a user")
-                            font.pixelSize: Theme.fontHeadline
-                            font.weight: Font.Medium
-                        }
-                        MdIcon { codepoint: Icons.chevronDown; color: Theme.textSurfaceVariant }
-                    }
+                    visible: root.users.length > 1
+                    implicitWidth: Theme.px(28)
+                    implicitHeight: Theme.px(28)
+                    radius: Theme.radiusFull
+                    onClicked: root.cycleUser(-1)
+                    MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronLeft }
                 }
-
-                // Typed user name ("Other user...")
-                TextField {
-                    id: userInput
-                    Layout.fillWidth: true
-                    visible: root.typingUser
-                    prominent: true
-                    horizontalPadding: Theme.spacingM
-                    placeholder: qsTr("User name")
-                    onAccepted: if (text.trim() !== "") root.selectUser(text.trim())
-                    Keys.onEscapePressed: { root.typingUser = false; password.forceActiveFocus(); }
+                Avatar {
+                    implicitWidth: Theme.avatarSize
+                    implicitHeight: Theme.avatarSize
+                    user: root.userName
+                    home: root.currentUser.home
                 }
-
-                StyledText {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: -Theme.spacingS
-                    text: root.typingUser ? qsTr("Enter to confirm, Esc to cancel") : root.userName
-                    color: Theme.textSurfaceVariant
-                    font.pixelSize: Theme.fontSmall
+                Button {
+                    visible: root.users.length > 1
+                    implicitWidth: Theme.px(28)
+                    implicitHeight: Theme.px(28)
+                    radius: Theme.radiusFull
+                    onClicked: root.cycleUser(1)
+                    MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronRight }
                 }
+            }
 
+            // Name: click to open the user picker.
+            Button {
+                Layout.alignment: Qt.AlignHCenter
+                visible: !root.typingUser
+                implicitWidth: nameRow.implicitWidth + Theme.spacingL * 2
+                implicitHeight: Theme.px(34)
+                onClicked: root.pickingUser = !root.pickingUser
                 RowLayout {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Theme.spacingS
-                    spacing: Theme.spacingS
-
-                    TextField {
-                        id: passwordField
-                        Layout.fillWidth: true
-                        prominent: true
-                        horizontalPadding: Theme.spacingM
-                        echoMode: TextInput.Password
-                        inputEnabled: !root.busy
-                        inputFocus: true
-                        placeholder: {
-                            if (root.busy)
-                                return qsTr("Logging on\u2026");
-                            if (root.awaitingPrompt)
-                                return root.infoText;
-                            return qsTr("Password");
-                        }
-                        Component.onCompleted: focusInput()
-                        onAccepted: root.login()
+                    id: nameRow
+                    anchors.centerIn: parent
+                    spacing: Theme.spacingXs
+                    StyledText {
+                        text: root.currentUser.real || qsTr("Choose a user")
+                        font.pixelSize: Theme.fontHeadline
+                        font.weight: Font.Medium
                     }
+                    MdIcon { codepoint: Icons.chevronDown; color: Theme.textSurfaceVariant }
+                }
+            }
 
-                    Button {
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        radius: Theme.radiusFull
-                        framed: true
-                        active: password.text !== ""
-                        onClicked: root.login()
-                        Fill {
-                            anchors.fill: parent
-                            anchors.margins: 1
-                            z: -1
-                        }
-                        MdIcon {
-                            anchors.centerIn: parent
-                            codepoint: root.busy ? Icons.refresh : Icons.arrowRight
-                            font.pixelSize: 18
-                            RotationAnimation on rotation {
-                                running: root.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite
-                            }
-                        }
-                    }
-                }
+            // Typed user name ("Other user...")
+            TextField {
+                id: userInput
+                Layout.fillWidth: true
+                visible: root.typingUser
+                prominent: true
+                horizontalPadding: Theme.spacingM
+                placeholder: qsTr("User name")
+                onAccepted: if (text.trim() !== "") root.selectUser(text.trim())
+                Keys.onEscapePressed: { root.typingUser = false; password.forceActiveFocus(); }
+            }
 
-                StyledText {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.maximumWidth: card.width - Theme.spacingXl * 2
-                    visible: text !== ""
-                    text: root.errorText
-                    color: Theme.error
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: Text.AlignHCenter
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: -Theme.spacingS
+                text: root.typingUser ? qsTr("Enter to confirm, Esc to cancel") : root.userName
+                color: Theme.textSurfaceVariant
+                font.pixelSize: Theme.fontSmall
+            }
+
+            PasswordSubmitRow {
+                id: passwordRow
+                busy: root.busy
+                placeholder: {
+                    if (root.busy)
+                        return qsTr("Logging on\u2026");
+                    if (root.awaitingPrompt)
+                        return root.infoText;
+                    return qsTr("Password");
                 }
-                StyledText {
-                    Layout.alignment: Qt.AlignHCenter
-                    visible: text !== "" && root.errorText === "" && !root.awaitingPrompt
-                    text: root.infoText
-                    color: Theme.textSurfaceVariant
-                    font.pixelSize: Theme.fontSmall
-                }
+                onSubmitted: root.login()
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: card.width - Theme.spacingXl * 2
+                visible: text !== ""
+                text: root.errorText
+                color: Theme.error
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                visible: text !== "" && root.errorText === "" && !root.awaitingPrompt
+                text: root.infoText
+                color: Theme.textSurfaceVariant
+                font.pixelSize: Theme.fontSmall
             }
         }
 
@@ -396,8 +322,8 @@ Item {
             id: picker
             visible: root.pickingUser
             anchors.horizontalCenter: card.horizontalCenter
-            y: card.y + 170
-            width: 300
+            y: card.y + Theme.px(170)
+            width: Theme.widthPx(300)
             height: pickerColumn.implicitHeight + Theme.spacingS * 2
             z: 10
 
@@ -409,13 +335,13 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: Theme.spacingS
-                spacing: 2
+                spacing: Theme.px(2)
                 Repeater {
                     model: root.users
                     Button {
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: 44
+                        implicitHeight: Theme.px(44)
                         active: modelData.name === root.userName
                         onClicked: root.selectUser(modelData.name)
                         RowLayout {
@@ -423,8 +349,11 @@ Item {
                             anchors.leftMargin: Theme.spacingS
                             spacing: Theme.spacingM
                             Avatar {
-                                implicitWidth: 36; implicitHeight: 36; frame: 3
-                                user: modelData.name; home: modelData.home
+                                implicitWidth: Theme.px(36)
+                                implicitHeight: Theme.px(36)
+                                frame: Theme.px(3)
+                                user: modelData.name
+                                home: modelData.home
                             }
                             ColumnLayout {
                                 spacing: 0
@@ -436,7 +365,7 @@ Item {
                 }
                 Button {
                     Layout.fillWidth: true
-                    implicitHeight: 36
+                    implicitHeight: Theme.px(36)
                     onClicked: {
                         root.pickingUser = false;
                         root.typingUser = true;
@@ -455,68 +384,52 @@ Item {
         }
 
         // Bottom bar: branding, session selector, power
-        Surface {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 44
-            radius: 0
-            shadow: false
+        LogonBar {
+            brand: GreeterConfig.hostLabel
+            rightMargin: Theme.spacingS
+            spacing: Theme.spacingS
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theme.spacingL
-                anchors.rightMargin: Theme.spacingS
-                spacing: Theme.spacingS
+            Item { Layout.fillWidth: true }
 
-                MdIcon { codepoint: Icons.nixos; color: Theme.accent; font.pixelSize: 20 }
-                StyledText {
-                    text: GreeterConfig.hostLabel
-                    font.pixelSize: Theme.fontTitle
-                    font.weight: Font.DemiBold
-                }
-                Item { Layout.fillWidth: true }
-
-                // Session: click to cycle through detected sessions.
-                Button {
-                    implicitWidth: sessionRow.implicitWidth + Theme.spacingM * 2
-                    implicitHeight: 32
-                    onClicked: root.cycleSession()
-                    RowLayout {
-                        id: sessionRow
-                        anchors.centerIn: parent
-                        spacing: Theme.spacingXs
-                        MdIcon { codepoint: Icons.monitor; color: Theme.accent }
-                        StyledText { text: root.currentSession.name }
-                        MdIcon {
-                            visible: root.sessions.length > 1
-                            codepoint: Icons.sync
-                            color: Theme.textSurfaceVariant
-                        }
+            // Session: click to cycle through detected sessions.
+            Button {
+                implicitWidth: sessionRow.implicitWidth + Theme.spacingM * 2
+                implicitHeight: Theme.px(32)
+                onClicked: root.cycleSession()
+                RowLayout {
+                    id: sessionRow
+                    anchors.centerIn: parent
+                    spacing: Theme.spacingXs
+                    MdIcon { codepoint: Icons.monitor; color: Theme.accent }
+                    StyledText { text: root.currentSession.name }
+                    MdIcon {
+                        visible: root.sessions.length > 1
+                        codepoint: Icons.sync
+                        color: Theme.textSurfaceVariant
                     }
                 }
-                Item { implicitWidth: Theme.spacingM }
+            }
+            Item { implicitWidth: Theme.spacingM }
 
-                Repeater {
-                    model: [
-                        { icon: Icons.restart, label: qsTr("Restart"), action: "reboot" },
-                        { icon: Icons.power, label: qsTr("Shut down"), action: "poweroff" }
-                    ]
-                    Button {
-                        required property var modelData
-                        implicitWidth: powerRow.implicitWidth + Theme.spacingM * 2
-                        implicitHeight: 32
-                        onClicked: { powerProcess.command = ["systemctl", modelData.action]; powerProcess.running = true; }
-                        RowLayout {
-                            id: powerRow
-                            anchors.centerIn: parent
-                            spacing: Theme.spacingXs
-                            MdIcon {
-                                codepoint: modelData.icon
-                                color: modelData.action === "poweroff" ? Theme.error : Theme.accent
-                            }
-                            StyledText { text: modelData.label }
+            Repeater {
+                model: [
+                    { icon: Icons.restart, label: qsTr("Restart"), action: "reboot" },
+                    { icon: Icons.power, label: qsTr("Shut down"), action: "poweroff" }
+                ]
+                Button {
+                    required property var modelData
+                    implicitWidth: powerRow.implicitWidth + Theme.spacingM * 2
+                    implicitHeight: Theme.px(32)
+                    onClicked: { powerProcess.command = ["systemctl", modelData.action]; powerProcess.running = true; }
+                    RowLayout {
+                        id: powerRow
+                        anchors.centerIn: parent
+                        spacing: Theme.spacingXs
+                        MdIcon {
+                            codepoint: modelData.icon
+                            color: modelData.action === "poweroff" ? Theme.error : Theme.accent
                         }
+                        StyledText { text: modelData.label }
                     }
                 }
             }

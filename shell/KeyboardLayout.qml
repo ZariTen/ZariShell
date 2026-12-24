@@ -82,7 +82,7 @@ Singleton {
                 root.codes = keyboard && keyboard.layout ? root.shortCodes(keyboard.layout, keyboard.variant || "") : [];
                 root.index = keyboard ? keyboard.active_layout_index : 0;
                 root.keymap = keyboard ? keyboard.active_keymap || "" : "";
-                root.capsLock = !!keyboard && keyboard.capsLock === true;
+                root.capsLock = keyboards.some(entry => entry.capsLock === true);
                 if (root.device === previousDevice && previousCode && root.code
                     && (root.code !== previousCode || root.keymap !== previousKeymap))
                     root.switched(root.code, root.keymap);
