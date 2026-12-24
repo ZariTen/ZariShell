@@ -2,10 +2,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const icons = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../shell/Icons.js'), 'utf8').replace(/^\.pragma library\s*/m, ''), icons);
 const source = fs.readFileSync(path.join(__dirname, '../shell/Overlay.qml'), 'utf8');
 let launched = 0, closed = 0;
 const app = {name: 'Example', comment: '', icon: '', execute() { launched++; }};
-const context = vm.createContext({mode: 'launcher', apps: [app], calculator: {result: '4'},
+const context = vm.createContext({Icons: icons, mode: 'launcher', apps: [app], calculator: {result: '4'},
     Quickshell: {clipboardText: ''}, ShellState: {close() {closed++;}},
     qsTr: text => text, recordLaunch() {}});
 context.root = context;

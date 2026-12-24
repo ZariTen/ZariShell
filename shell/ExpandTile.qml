@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "Icons.js" as Icons
 
 // Quick-settings tile split in two: the tile body toggles, the chevron on the
 // right opens the matching sub-page (`expand()`).
@@ -47,7 +48,7 @@ Item {
 
         MdIcon {
             anchors.centerIn: parent
-            codepoint: 0xF0142 // md-chevron_right
+            codepoint: Icons.chevronRight
         }
     }
 }

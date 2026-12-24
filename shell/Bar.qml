@@ -8,6 +8,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import Quickshell.Widgets
+import "Icons.js" as Icons
 
 Scope {
     id: root
@@ -49,9 +50,9 @@ Scope {
 
     readonly property int networkIcon: {
         if (!netDevice)
-            return 0xF05AA; // md-wifi_off
+            return Icons.wifiOff;
         if (netDevice.type === DeviceType.Wired)
-            return 0xF0200; // md-ethernet
+            return Icons.ethernet;
         return ShellState.wifiGlyph(wifiNetwork ? wifiNetwork.signalStrength : 1);
     }
 
@@ -208,7 +209,7 @@ Scope {
                             MdIcon {
                                 anchors.centerIn: parent
                                 visible: !windowIcon.visible
-                                codepoint: 0xF05B6 // md-application
+                                codepoint: Icons.application
                                 color: Theme.textSurfaceVariant
                             }
                         }
@@ -260,7 +261,7 @@ Scope {
 
                             MdIcon {
                                 anchors.centerIn: parent
-                                codepoint: mediaArt.paused ? 0xF03E4 : 0xF075A // md-pause / md-music
+                                codepoint: mediaArt.paused ? Icons.pause : Icons.music
                                 font.pixelSize: Theme.iconPx(14)
                             }
                         }
@@ -291,7 +292,7 @@ Scope {
 
                                 MdIcon {
                                     anchors.centerIn: parent
-                                    codepoint: 0xF03E4 // md-pause
+                                    codepoint: Icons.pause
                                     color: "#ffffff"
                                     font.pixelSize: Theme.iconPx(14)
                                 }
@@ -327,9 +328,9 @@ Scope {
                         anchors.centerIn: parent
                         spacing: Theme.spacingXs
 
-                        MdIcon { codepoint: 0xF061A; font.pixelSize: Theme.iconPx(14); color: Theme.accent } // md-chip
+                        MdIcon { codepoint: Icons.chip; font.pixelSize: Theme.iconPx(14); color: Theme.accent }
                         StyledText { text: Math.round(SysStats.cpu * 100) + "%"; font.pixelSize: Theme.fontSmall }
-                        MdIcon { Layout.leftMargin: Theme.spacingXs; codepoint: 0xF035B; font.pixelSize: Theme.iconPx(14); color: Theme.accent } // md-memory
+                        MdIcon { Layout.leftMargin: Theme.spacingXs; codepoint: Icons.memory; font.pixelSize: Theme.iconPx(14); color: Theme.accent }
                         StyledText { text: Math.round(SysStats.mem * 100) + "%"; font.pixelSize: Theme.fontSmall }
                     }
                 }
@@ -360,7 +361,7 @@ Scope {
 
                         MdIcon {
                             anchors.centerIn: parent
-                            codepoint: trayToggle.active ? 0xF0143 : 0xF0140 // chevron-up / chevron-down
+                            codepoint: trayToggle.active ? Icons.chevronUp : Icons.chevronDown
                         }
                     }
 
@@ -431,7 +432,7 @@ Scope {
                                 spacing: Theme.px(2)
 
                                 MdIcon {
-                                    codepoint: battery.charging ? 0xF0084 : ShellState.batteryGlyph(battery.device.percentage / 100)
+                                    codepoint: battery.charging ? Icons.batteryCharging : ShellState.batteryGlyph(battery.device.percentage / 100)
                                     color: {
                                         if (battery.low)
                                             return Theme.textBarError;
@@ -472,7 +473,7 @@ Scope {
 
                         MdIcon {
                             anchors.centerIn: parent
-                            codepoint: Notifs.unread > 0 ? 0xF009E : 0xF009A
+                            codepoint: Notifs.unread > 0 ? Icons.bellBadge : Icons.bell
                             color: Notifs.unread > 0 ? Theme.accent : Theme.textSurface
                         }
 

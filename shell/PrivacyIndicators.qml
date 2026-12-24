@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "Icons.js" as Icons
 
 RowLayout {
     id: indicators
@@ -64,7 +65,7 @@ RowLayout {
         apps: Privacy.apps.screen
         active: Privacy.directCasts > 0 || apps.length > 0
         tone: Theme.error
-        glyph: 0xF1483 // monitor-share
+        glyph: Icons.monitorShare
     }
     Badge {
         id: camera
@@ -72,7 +73,7 @@ RowLayout {
         label: qsTr("Camera in use")
         apps: Privacy.apps.camera
         tone: Theme.success
-        glyph: 0xF0100 // camera
+        glyph: Icons.camera
     }
     Badge {
         id: mic
@@ -80,7 +81,7 @@ RowLayout {
         label: qsTr("Microphone in use")
         apps: Privacy.apps.mic
         tone: Theme.warning
-        glyph: 0xF036C // microphone
+        glyph: Icons.microphone
     }
     Badge {
         id: audio
@@ -88,7 +89,7 @@ RowLayout {
         label: qsTr("System audio capture active")
         apps: Privacy.apps.audio
         tone: Theme.warning
-        glyph: 0xF147D // waveform
+        glyph: Icons.waveform
     }
 
     Divider {

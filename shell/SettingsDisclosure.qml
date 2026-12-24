@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "Icons.js" as Icons
 
 Button {
     id: control
@@ -38,7 +39,7 @@ Button {
             color: Theme.textSurfaceVariant
         }
         MdIcon {
-            codepoint: control.expanded ? 0xF0143 : 0xF0140
+            codepoint: control.expanded ? Icons.chevronUp : Icons.chevronDown
             color: Theme.textSurfaceVariant
         }
     }

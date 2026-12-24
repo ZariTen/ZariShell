@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
+import "Icons.js" as Icons
 
 QsPage {
     id: page
@@ -11,7 +12,7 @@ QsPage {
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var micAudio: source && source.ready ? source.audio : null
 
-    codepoint: 0xF057E // md-volume_high
+    codepoint: Icons.volumeHigh
     title: qsTr("Sound")
     onShownChanged: if (shown) {
         if (outputs.visible)
@@ -86,7 +87,7 @@ QsPage {
         id: outputs
         devices: page.devices.filter(node => node.isSink)
         activeDevice: page.sink
-        glyph: 0xF04C3 // md-speaker
+        glyph: Icons.speaker
         onSelected: device => Pipewire.preferredDefaultAudioSink = device
     }
 
@@ -107,7 +108,7 @@ QsPage {
         id: inputs
         devices: page.devices.filter(node => !node.isSink)
         activeDevice: page.source
-        glyph: 0xF036C // md-microphone
+        glyph: Icons.microphone
         onSelected: device => Pipewire.preferredDefaultAudioSource = device
     }
 
@@ -127,7 +128,7 @@ QsPage {
 
         MdIcon {
             Layout.preferredWidth: Theme.px(28)
-            codepoint: page.micAudio?.muted ? 0xF036D : 0xF036C // md-microphone_off / md-microphone
+            codepoint: page.micAudio?.muted ? Icons.microphoneOff : Icons.microphone
         }
 
         Slider {

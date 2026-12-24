@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "Icons.js" as Icons
 
 // Month calendar dropdown under the clock (locale-aware week start/names).
 Scope {
@@ -67,7 +68,7 @@ Scope {
             spacing: Theme.spacingXs
 
             IconButton {
-                codepoint: 0xF0141 // md-chevron_left
+                codepoint: Icons.chevronLeft
                 onClicked: root.shift(-1)
             }
             Button {
@@ -84,7 +85,7 @@ Scope {
                 }
             }
             IconButton {
-                codepoint: 0xF0142 // md-chevron_right
+                codepoint: Icons.chevronRight
                 onClicked: root.shift(1)
             }
         }

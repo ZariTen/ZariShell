@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "Icons.js" as Icons
 
 // System monitor panel: one row per resource (icon well, label, figures and a
 // meter bar). GPU rows only appear when a GPU is detected.
@@ -117,19 +118,19 @@ Scope {
         cardWidth: Theme.widthPx(380)
 
         PanelHeader {
-            codepoint: 0xF04C5 // md-speedometer
+            codepoint: Icons.speedometer
             title: qsTr("System monitor")
         }
 
         Meter {
-            codepoint: 0xF0EE0 // md-cpu-64-bit
+            codepoint: Icons.cpu
             label: qsTr("CPU")
             value: SysStats.cpu
             detail: root.formatPercent(SysStats.cpu) + root.formatTemperature(SysStats.cpuTemp)
         }
 
         Meter {
-            codepoint: 0xF035B // md-memory
+            codepoint: Icons.memory
             label: qsTr("Memory")
             value: SysStats.mem
             detail: qsTr("%1 / %2 GB").arg(SysStats.memUsedGb.toFixed(1)).arg(SysStats.memTotalGb.toFixed(1)) + root.separatorDot + root.formatPercent(SysStats.mem)
@@ -153,7 +154,7 @@ Scope {
                 spacing: Theme.spacingM
 
                 Meter {
-                    codepoint: 0xF08AE // md-expansion-card
+                    codepoint: Icons.expansionCard
                     label: SysStats.gpus.length > 1 ? qsTr("GPU %1").arg(gpuRow.index + 1) : qsTr("GPU")
                     sublabel: gpuRow.gpu.name || ""
                     showBar: gpuRow.hasBusyRatio || gpuRow.hasClockRatio
@@ -179,7 +180,7 @@ Scope {
 
                 Meter {
                     visible: !gpuRow.isAsleep && gpuRow.gpu.memTotal > 0
-                    codepoint: 0xF061A // md-chip
+                    codepoint: Icons.chip
                     label: qsTr("Video memory")
                     value: gpuRow.gpu.memTotal > 0 ? gpuRow.gpu.memUsed / gpuRow.gpu.memTotal : 0
                     detail: root.formatGigabytes(gpuRow.gpu.memUsed) + " / " + root.formatGigabytes(gpuRow.gpu.memTotal)
@@ -200,7 +201,7 @@ Scope {
                 required property int index
                 readonly property var diskEntry: SysStats.disks[index] || ({ mount: "", size: 0, used: 0 })
 
-                codepoint: 0xF02CA // md-harddisk
+                codepoint: Icons.harddisk
                 label: diskEntry.mount
                 value: diskEntry.size > 0 ? diskEntry.used / diskEntry.size : 0
                 detail: root.formatGigabytes(diskEntry.used) + " / " + root.formatGigabytes(diskEntry.size) + root.separatorDot + root.formatPercent(diskMeter.value)

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 // Dropdown media player under the bar's media button.
 Scope {
@@ -57,10 +58,10 @@ Scope {
 
     function loopStateGlyph(loopState) {
         if (!root.player || loopState === MprisLoopState.None)
-            return 0xF0457;
+            return Icons.repeatOff;
         if (loopState === MprisLoopState.Track)
-            return 0xF0458;
-        return 0xF0456;
+            return Icons.repeatOnce;
+        return Icons.repeat;
     }
 
     // -- Visual tree --------------------------------------------------------
@@ -140,7 +141,7 @@ Scope {
                         spacing: Theme.spacingS
 
                         MdIcon {
-                            codepoint: 0xF075A // md-music
+                            codepoint: Icons.music
                             color: Theme.accent
                         }
                         StyledText {
@@ -195,7 +196,7 @@ Scope {
 
                                 MdIcon {
                                     anchors.centerIn: parent
-                                    codepoint: 0xF075A
+                                    codepoint: Icons.music
                                     font.pixelSize: Theme.iconPx(56)
                                     color: Theme.accent
                                 }
@@ -322,7 +323,7 @@ Scope {
                             visible: card.activePlayer !== null && card.activePlayer.shuffleSupported
                             implicitWidth: Theme.px(34)
                             active: card.activePlayer !== null && card.activePlayer.shuffle
-                            codepoint: active ? 0xF049D : 0xF049E
+                            codepoint: active ? Icons.shuffle : Icons.shuffleDisabled
                             icon.color: active ? Theme.accent : Theme.textSurfaceVariant
                             onClicked: card.activePlayer.shuffle = !card.activePlayer.shuffle
                         }
@@ -333,7 +334,7 @@ Scope {
                             framed: true
                             enabled: card.activePlayer !== null && card.activePlayer.canGoPrevious
                             opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: 0xF04AE
+                            codepoint: Icons.skipPrevious
                             icon.font.pixelSize: Theme.iconPx(22)
                             onClicked: card.activePlayer.previous()
                         }
@@ -345,7 +346,7 @@ Scope {
                             active: true
                             enabled: card.activePlayer !== null && card.activePlayer.canTogglePlaying
                             opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: card.activePlayer && card.activePlayer.isPlaying ? 0xF03E4 : 0xF040A
+                            codepoint: card.activePlayer && card.activePlayer.isPlaying ? Icons.pause : Icons.play
                             icon.font.pixelSize: Theme.iconPx(28)
                             onClicked: card.activePlayer.togglePlaying()
                         }
@@ -356,7 +357,7 @@ Scope {
                             framed: true
                             enabled: card.activePlayer !== null && card.activePlayer.canGoNext
                             opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: 0xF04AD
+                            codepoint: Icons.skipNext
                             icon.font.pixelSize: Theme.iconPx(22)
                             onClicked: card.activePlayer.next()
                         }

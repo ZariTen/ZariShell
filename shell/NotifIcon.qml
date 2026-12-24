@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Widgets
+import "Icons.js" as Icons
 
 // Notification picture: image (large) with a small app-icon badge, or just
 // the app icon, or a bell glyph fallback.
@@ -46,7 +47,7 @@ Item {
         MdIcon {
             anchors.centerIn: parent
             visible: !root.showImage && !icon.visible
-            codepoint: root.critical ? 0xF0026 : 0xF009A
+            codepoint: root.critical ? Icons.alert : Icons.bell
             color: Theme.readableText(tile.color, Theme.textSurface, Theme.textPrimaryContainer)
             font.pixelSize: Theme.iconPx(20)
         }

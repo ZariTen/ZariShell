@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
+import "Icons.js" as Icons
 
 // One row of the settings panel: label, control, value and a reset button.
 // `modelData` is a row spec from SettingsPanel.qml.
@@ -258,7 +259,7 @@ Item {
                     font.pixelSize: Theme.fontSmall
                 }
                 MdIcon {
-                    codepoint: row.fontListOpen ? 0xF0143 : 0xF0140 // md-chevron_up / md-chevron_down
+                    codepoint: row.fontListOpen ? Icons.chevronUp : Icons.chevronDown
                     color: Theme.textSurfaceVariant
                 }
             }
@@ -345,7 +346,7 @@ Item {
                 enabled: row.isModified
                 opacity: enabled ? 1 : Theme.dim(0.5)
                 radius: Theme.radiusFull
-                codepoint: 0xF099B // md-restore
+                codepoint: Icons.restore
                 icon.color: Theme.textSurfaceVariant
                 activeFocusOnTab: true
                 active: activeFocus
@@ -481,7 +482,7 @@ Item {
                     }
                     MdIcon {
                         opacity: fontChoice.selected ? 1 : 0
-                        codepoint: 0xF012C // md-check
+                        codepoint: Icons.check
                         color: Theme.accent
                     }
                 }
@@ -645,7 +646,7 @@ Item {
             IconButton {
                 implicitWidth: Theme.px(30)
                 radius: Theme.radiusFull
-                codepoint: 0xF020A // md-eyedropper
+                codepoint: Icons.eyedropper
                 icon.color: Theme.textSurfaceVariant
                 onClicked: {
                     ShellState.close();

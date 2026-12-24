@@ -1,4 +1,5 @@
 import QtQuick
+import "Icons.js" as Icons
 
 // User picture: AccountsService icon, then ~/.face (often unreadable to the
 // greeter), then a glyph, in a matted Frame scaled to the avatar size.
@@ -32,7 +33,7 @@ Frame {
     MdIcon {
         anchors.centerIn: parent
         visible: !face.visible
-        codepoint: 0xF0004 // md-account
+        codepoint: Icons.account
         font.pixelSize: av.width * 0.5
     }
 }

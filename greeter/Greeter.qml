@@ -1,5 +1,6 @@
 import QtQuick
 import "Command.js" as Command
+import "Icons.js" as Icons
 import "UserAccounts.js" as UserAccounts
 import QtQuick.Layouts
 import Quickshell
@@ -267,7 +268,7 @@ Item {
                         visible: root.users.length > 1
                         implicitWidth: 28; implicitHeight: 28; radius: Theme.radiusFull
                         onClicked: root.cycleUser(-1)
-                        MdIcon { anchors.centerIn: parent; codepoint: 0xF0141 } // md-chevron_left
+                        MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronLeft }
                     }
                     Avatar {
                         implicitWidth: 112; implicitHeight: 112
@@ -278,7 +279,7 @@ Item {
                         visible: root.users.length > 1
                         implicitWidth: 28; implicitHeight: 28; radius: Theme.radiusFull
                         onClicked: root.cycleUser(1)
-                        MdIcon { anchors.centerIn: parent; codepoint: 0xF0142 } // md-chevron_right
+                        MdIcon { anchors.centerIn: parent; codepoint: Icons.chevronRight }
                     }
                 }
 
@@ -298,7 +299,7 @@ Item {
                             font.pixelSize: Theme.fontHeadline
                             font.weight: Font.Medium
                         }
-                        MdIcon { codepoint: 0xF0140; color: Theme.textSurfaceVariant } // md-chevron_down
+                        MdIcon { codepoint: Icons.chevronDown; color: Theme.textSurfaceVariant }
                     }
                 }
 
@@ -393,7 +394,7 @@ Item {
                         }
                         MdIcon {
                             anchors.centerIn: parent
-                            codepoint: root.busy ? 0xF0450 : 0xF0054 // md-refresh / md-arrow_right
+                            codepoint: root.busy ? Icons.refresh : Icons.arrowRight
                             font.pixelSize: 18
                             RotationAnimation on rotation {
                                 running: root.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite
@@ -477,7 +478,7 @@ Item {
                         anchors.fill: parent
                         anchors.leftMargin: Theme.spacingM
                         spacing: Theme.spacingM
-                        MdIcon { codepoint: 0xF0014 } // md-account_plus
+                        MdIcon { codepoint: Icons.accountPlus }
                         StyledText { text: qsTr("Other user\u2026") }
                     }
                 }
@@ -499,7 +500,7 @@ Item {
                 anchors.rightMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                MdIcon { codepoint: 0xF1105; color: Theme.accent; font.pixelSize: 20 }
+                MdIcon { codepoint: Icons.nixos; color: Theme.accent; font.pixelSize: 20 }
                 StyledText {
                     text: GreeterConfig.hostLabel
                     font.pixelSize: Theme.fontTitle
@@ -516,11 +517,11 @@ Item {
                         id: sessionRow
                         anchors.centerIn: parent
                         spacing: Theme.spacingXs
-                        MdIcon { codepoint: 0xF0379; color: Theme.accent } // md-monitor
+                        MdIcon { codepoint: Icons.monitor; color: Theme.accent }
                         StyledText { text: root.currentSession.name }
                         MdIcon {
                             visible: root.sessions.length > 1
-                            codepoint: 0xF04E6 // md-sync
+                            codepoint: Icons.sync
                             color: Theme.textSurfaceVariant
                         }
                     }
@@ -529,8 +530,8 @@ Item {
 
                 Repeater {
                     model: [
-                        { icon: 0xF0709, label: qsTr("Restart"), action: "reboot" },     // md-restart
-                        { icon: 0xF0425, label: qsTr("Shut down"), action: "poweroff" }  // md-power
+                        { icon: Icons.restart, label: qsTr("Restart"), action: "reboot" },
+                        { icon: Icons.power, label: qsTr("Shut down"), action: "poweroff" }
                     ]
                     Button {
                         required property var modelData

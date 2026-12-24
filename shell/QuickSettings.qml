@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import "Icons.js" as Icons
 
 // Quick settings: keyboard layout (with more than one), Wi-Fi and Bluetooth
 // (tiles open their pickers), sound, DND, brightness, power.
@@ -27,12 +28,12 @@ Scope {
 
     function wifiTileIcon() {
         if (wifiTileShowsEthernet())
-            return 0xF0200; // md-ethernet
+            return Icons.ethernet;
         if (!wifi.radioOn)
-            return 0xF05AA; // md-wifi_off
+            return Icons.wifiOff;
         if (wifi.activeSsid !== "")
             return ShellState.wifiGlyph(wifi.activeSignal / 100);
-        return 0xF05A9; // md-wifi
+        return Icons.wifi;
     }
 
     function wifiTileLabel() {
@@ -87,7 +88,7 @@ Scope {
             }
 
             PanelHeader {
-                codepoint: 0xF0493 // md-cog
+                codepoint: Icons.cog
                 title: qsTr("Quick settings")
 
                 // Active keyboard layout; click for the next one.
@@ -105,7 +106,7 @@ Scope {
 
                         MdIcon {
                             anchors.verticalCenter: parent.verticalCenter
-                            codepoint: 0xF030C // md-keyboard
+                            codepoint: Icons.keyboard
                         }
                         LayoutCode {
                             anchors.verticalCenter: parent.verticalCenter
@@ -113,11 +114,11 @@ Scope {
                     }
                 }
                 IconButton {
-                    codepoint: 0xF062E // md-tune
+                    codepoint: Icons.tune
                     onClicked: ShellState.toggle("settings")
                 }
                 IconButton {
-                    codepoint: 0xF0425 // md-power
+                    codepoint: Icons.power
                     icon.color: Theme.error
                     onClicked: ShellState.toggle("power")
                 }
@@ -148,7 +149,7 @@ Scope {
                 }
 
                 ExpandTile {
-                    codepoint: root.adapter && root.adapter.enabled ? 0xF00AF : 0xF00B2 // md-bluetooth / md-bluetooth_off
+                    codepoint: root.adapter && root.adapter.enabled ? Icons.bluetooth : Icons.bluetoothOff
                     label: qsTr("Bluetooth")
                     sublabel: {
                         if (!root.adapter)
@@ -166,7 +167,7 @@ Scope {
                 }
 
                 Tile {
-                    codepoint: Notifs.dnd ? 0xF009B : 0xF009A
+                    codepoint: Notifs.dnd ? Icons.bellOff : Icons.bell
                     label: qsTr("Do not disturb")
                     sublabel: Notifs.dnd ? qsTr("Toasts hidden") : qsTr("Off")
                     active: Notifs.dnd
@@ -174,7 +175,7 @@ Scope {
                 }
 
                 Tile {
-                    codepoint: 0xF0425
+                    codepoint: Icons.power
                     label: qsTr("Power")
                     sublabel: qsTr("Lock, sleep, restart\u2026")
                     onClicked: ShellState.toggle("power")
@@ -190,7 +191,7 @@ Scope {
 
                 MdIcon {
                     Layout.preferredWidth: Theme.px(28)
-                    codepoint: 0xF00DF
+                    codepoint: Icons.brightness
                 }
                 Slider {
                     Layout.fillWidth: true

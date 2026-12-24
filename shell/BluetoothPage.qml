@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
+import "Icons.js" as Icons
 
 // Bluetooth picker for quick settings, on Quickshell.Bluetooth: paired and
 // connected devices first, then nearby ones; per-device connect / disconnect /
@@ -28,7 +29,7 @@ QsPage {
         );
     }
 
-    codepoint: 0xF00AF // md-bluetooth
+    codepoint: Icons.bluetooth
     title: qsTr("Bluetooth")
 
     onShownChanged: {
@@ -57,28 +58,28 @@ QsPage {
     // BlueZ icon name -> Material glyph.
     function deviceGlyph(iconName) {
         if (iconName.indexOf("headset") !== -1)
-            return 0xF02CE;   // md-headset
+            return Icons.headset;
         if (iconName.indexOf("headphones") !== -1)
-            return 0xF02CB;   // md-headphones
+            return Icons.headphones;
         if (iconName.indexOf("audio") !== -1)
-            return 0xF04C3;   // md-speaker
+            return Icons.speaker;
         if (iconName.indexOf("keyboard") !== -1)
-            return 0xF030C;   // md-keyboard
+            return Icons.keyboard;
         if (iconName.indexOf("mouse") !== -1)
-            return 0xF037D;   // md-mouse
+            return Icons.mouse;
         if (iconName.indexOf("gaming") !== -1)
-            return 0xF0297;   // md-gamepad_variant
+            return Icons.gamepad;
         if (iconName.indexOf("phone") !== -1)
-            return 0xF011C;   // md-cellphone
+            return Icons.cellphone;
         if (iconName.indexOf("computer") !== -1)
-            return 0xF0322;   // md-laptop
+            return Icons.laptop;
         if (iconName.indexOf("camera") !== -1)
-            return 0xF0100;   // md-camera
+            return Icons.camera;
         if (iconName.indexOf("printer") !== -1)
-            return 0xF042A;   // md-printer
+            return Icons.printer;
         if (iconName.indexOf("display") !== -1 || iconName.indexOf("video") !== -1)
-            return 0xF0379;   // md-monitor
-        return 0xF00AF;
+            return Icons.monitor;
+        return Icons.bluetooth;
     }
 
     // Battery as 0..1 (BlueZ reports a fraction; tolerate a percentage).
@@ -100,7 +101,7 @@ QsPage {
                 anchors.centerIn: parent
                 id: radar
                 property real pulse: 1
-                codepoint: 0xF0437 // md-radar
+                codepoint: Icons.radar
                 opacity: pulse
                 SequentialAnimation {
                     running: page.discovering && !Theme.reduceMotion
@@ -120,7 +121,7 @@ QsPage {
 
     QsEmpty {
         visible: page.adapter === null
-        codepoint: 0xF00B2 // md-bluetooth_off
+        codepoint: Icons.bluetoothOff
         title: qsTr("No Bluetooth adapter found")
         detail: qsTr("Is the bluetooth service running?")
     }
@@ -128,7 +129,7 @@ QsPage {
     QsEmpty {
         visible: page.adapter !== null && !page.powered
         busy: page.powering
-        codepoint: 0xF00B2
+        codepoint: Icons.bluetoothOff
         title: page.powering ? qsTr("Switching Bluetooth\u2026") : qsTr("Bluetooth is turned off")
         actionText: page.powering ? "" : qsTr("Turn on")
         onAction: page.adapter.enabled = true
@@ -137,7 +138,7 @@ QsPage {
     QsEmpty {
         visible: page.powered && page.devices.length === 0
         busy: page.discovering
-        codepoint: 0xF00AF
+        codepoint: Icons.bluetooth
         title: page.discovering ? qsTr("Searching for devices\u2026") : qsTr("No devices found")
         detail: page.discovering ? qsTr("Put the device in pairing mode.") : ""
         actionText: page.discovering ? "" : qsTr("Scan")
@@ -256,7 +257,7 @@ QsPage {
                 IconButton {
                     visible: entry.device.paired && !entry.device.connected && !entry.busy
                     implicitWidth: Theme.px(26)
-                    codepoint: 0xF09E7 // md-delete_outline
+                    codepoint: Icons.deleteOutline
                     icon.font.pixelSize: Theme.iconPx(15)
                     icon.color: Theme.textSurfaceVariant
                     onClicked: entry.device.forget()

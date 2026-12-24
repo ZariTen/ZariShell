@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "Icons.js" as Icons
 
 // Panel page: optional back button, glyph, title and
 // trailing header controls, then the page body. Fades in when shown; hidden
@@ -43,7 +44,7 @@ ColumnLayout {
             Keys.onReturnPressed: clicked(null)
             Keys.onEnterPressed: clicked(null)
             Keys.onSpacePressed: clicked(null)
-            codepoint: 0xF0141 // md-chevron_left
+            codepoint: Icons.chevronLeft
             onClicked: page.back()
         }
         MdIcon {

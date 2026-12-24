@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "Icons.js" as Icons
 
 // The output control is shared between Quick Settings and its Sound page.
 RowLayout {
@@ -72,7 +73,7 @@ RowLayout {
         Keys.onReturnPressed: clicked(null)
         Keys.onEnterPressed: clicked(null)
         Keys.onSpacePressed: clicked(null)
-        codepoint: 0xF0142 // md-chevron_right
+        codepoint: Icons.chevronRight
         onClicked: row.details()
     }
 }

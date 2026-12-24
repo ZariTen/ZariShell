@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "Icons.js" as Icons
 
 // Shutdown dialog. Lock and Suspend run at once; Log out,
 // Restart and Shut down ask for confirmation first.
@@ -11,11 +12,11 @@ Scope {
     property string pending: ""   // action awaiting confirmation
     // Lock has no command: it goes through ShellState.lockRequested().
     readonly property var actions: [
-        { id: "lock", label: qsTr("Lock"), glyph: 0xF033E, confirm: false },
-        { id: "logout", label: qsTr("Log out"), glyph: 0xF0343, confirm: true, command: ["hyprctl", "dispatch", "exit"] },
-        { id: "suspend", label: qsTr("Sleep"), glyph: 0xF04B2, confirm: false, command: ["systemctl", "suspend"] },
-        { id: "reboot", label: qsTr("Restart"), glyph: 0xF0709, confirm: true, command: ["systemctl", "reboot"] },
-        { id: "poweroff", label: qsTr("Shut down"), glyph: 0xF0425, confirm: true, command: ["systemctl", "poweroff"] }
+        { id: "lock", label: qsTr("Lock"), glyph: Icons.lock, confirm: false },
+        { id: "logout", label: qsTr("Log out"), glyph: Icons.logout, confirm: true, command: ["hyprctl", "dispatch", "exit"] },
+        { id: "suspend", label: qsTr("Sleep"), glyph: Icons.sleep, confirm: false, command: ["systemctl", "suspend"] },
+        { id: "reboot", label: qsTr("Restart"), glyph: Icons.restart, confirm: true, command: ["systemctl", "reboot"] },
+        { id: "poweroff", label: qsTr("Shut down"), glyph: Icons.power, confirm: true, command: ["systemctl", "poweroff"] }
     ]
 
     // -- Helper functions ---------------------------------------------------
@@ -47,7 +48,7 @@ Scope {
         cardWidth: Theme.widthPx(520)
 
         PanelHeader {
-            codepoint: 0xF0425
+            codepoint: Icons.power
             title: root.pending === "" ? qsTr("Shut down or sign out") : qsTr("Confirm")
         }
 

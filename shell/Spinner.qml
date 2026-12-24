@@ -1,4 +1,5 @@
 import QtQuick
+import "Icons.js" as Icons
 
 // Rotating busy glyph (md-loading). Hidden while `running` is false.
 MdIcon {
@@ -6,7 +7,7 @@ MdIcon {
 
     property bool running: true
 
-    codepoint: 0xF0772 // md-loading
+    codepoint: Icons.loading
     visible: running
 
     RotationAnimator on rotation {

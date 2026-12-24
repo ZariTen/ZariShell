@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import "Icons.js" as Icons
 
 // Wi-Fi picker for quick settings, driven by nmcli: lists nearby networks,
 // connects (saved profiles directly, new secured ones with an inline password
@@ -46,7 +47,7 @@ QsPage {
         return list;
     }
 
-    codepoint: 0xF05A9 // md-wifi
+    codepoint: Icons.wifi
     title: qsTr("Wi-Fi")
 
     onShownChanged: {
@@ -352,12 +353,12 @@ QsPage {
             Spinner {
                 anchors.centerIn: parent
                 running: page.scanning
-                codepoint: 0xF0450 // md-refresh
+                codepoint: Icons.refresh
             }
             MdIcon {
                 anchors.centerIn: parent
                 visible: !page.scanning
-                codepoint: 0xF0450 // md-refresh
+                codepoint: Icons.refresh
             }
         },
         Switch {
@@ -385,7 +386,7 @@ QsPage {
             spacing: Theme.spacingS
 
             MdIcon {
-                codepoint: 0xF05D6 // md-alert_circle_outline
+                codepoint: Icons.alertCircle
                 color: Theme.textPanelError
             }
             StyledText {
@@ -396,7 +397,7 @@ QsPage {
                 font.pixelSize: Theme.fontSmall
             }
             MdIcon {
-                codepoint: 0xF0156 // md-close
+                codepoint: Icons.close
                 font.pixelSize: Theme.iconPx(14)
                 color: Theme.textSurfaceVariant
             }
@@ -410,7 +411,7 @@ QsPage {
 
     QsEmpty {
         visible: page.radioKnown && !page.radioOn
-        codepoint: 0xF05AA // md-wifi_off
+        codepoint: Icons.wifiOff
         title: qsTr("Wi-Fi is turned off")
         detail: page.wired !== "" ? qsTr("Connected by cable: %1").arg(page.wired) : ""
         actionText: qsTr("Turn on")
@@ -419,7 +420,7 @@ QsPage {
 
     QsEmpty {
         visible: page.radioOn && !page.hasDevice && !radioQuery.running && !devQuery.running
-        codepoint: 0xF05AA
+        codepoint: Icons.wifiOff
         title: qsTr("No Wi-Fi adapter found")
         detail: qsTr("NetworkManager reports no wireless device.")
     }
@@ -427,7 +428,7 @@ QsPage {
     QsEmpty {
         visible: page.radioOn && page.hasDevice && page.sorted.length === 0
         busy: page.scanning || listQuery.running
-        codepoint: 0xF0928
+        codepoint: Icons.wifiStrength4
         title: busy ? qsTr("Looking for networks\u2026") : qsTr("No networks found")
         actionText: busy ? "" : qsTr("Scan again")
         onAction: page.scan("yes")
@@ -501,7 +502,7 @@ QsPage {
 
                 MdIcon {
                     visible: entry.networkEntry.secured
-                    codepoint: 0xF033E // md-lock
+                    codepoint: Icons.lock
                     font.pixelSize: Theme.iconPx(14)
                     color: Theme.textSurfaceVariant
                 }
@@ -574,7 +575,7 @@ QsPage {
                             anchors.rightMargin: Theme.spacingXs
                             anchors.verticalCenter: parent.verticalCenter
                             implicitWidth: Theme.px(24)
-                            codepoint: reveal ? 0xF0209 : 0xF0208 // md-eye_off / md-eye
+                            codepoint: reveal ? Icons.eyeOff : Icons.eye
                             icon.font.pixelSize: Theme.iconPx(14)
                             onClicked: reveal = !reveal
                         }

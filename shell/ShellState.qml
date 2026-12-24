@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
+import "Icons.js" as Icons
 
 Singleton {
     id: root
@@ -87,12 +88,12 @@ Singleton {
 
     function volumeGlyph(volumeLevel, isMuted) {
         if (isMuted || volumeLevel <= 0)
-            return 0xF0581; // md-volume_off
+            return Icons.volumeOff;
         if (volumeLevel < 0.34)
-            return 0xF057F; // md-volume_low
+            return Icons.volumeLow;
         if (volumeLevel < 0.67)
-            return 0xF0580; // md-volume_medium
-        return 0xF057E;     // md-volume_high
+            return Icons.volumeMedium;
+        return Icons.volumeHigh;
     }
 
     // volumeGlyph for a Pipewire sink (muted when it has no audio node).
@@ -104,22 +105,22 @@ Singleton {
     // Wi-Fi strength glyph for a 0..1 signal.
     function wifiGlyph(signalStrength) {
         if (signalStrength < 0.25)
-            return 0xF091F;
+            return Icons.wifiStrength1;
         if (signalStrength < 0.5)
-            return 0xF0922;
+            return Icons.wifiStrength2;
         if (signalStrength < 0.75)
-            return 0xF0925;
-        return 0xF0928;
+            return Icons.wifiStrength3;
+        return Icons.wifiStrength4;
     }
 
     // Battery glyph in tenths for a 0..1 charge level.
     function batteryGlyph(chargeLevel) {
         var decile = Math.floor(chargeLevel * 10);
         if (decile >= 10)
-            return 0xF0079;
+            return Icons.batteryFull;
         if (decile < 1)
-            return 0xF008E;
-        return 0xF007A + decile - 1;
+            return Icons.batteryOutline;
+        return Icons.battery10 + decile - 1;
     }
 
     // -- Background objects -------------------------------------------------

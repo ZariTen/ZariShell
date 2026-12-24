@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 // Dropdown under the bar's bell: notification history, newest first.
 Scope {
@@ -121,7 +122,7 @@ Scope {
 
                                 MdIcon {
                                     anchors.centerIn: parent
-                                    codepoint: 0xF009B // md-bell_off
+                                    codepoint: Icons.bellOff
                                     color: Theme.outline
                                     font.pixelSize: Theme.iconPx(26)
                                 }
@@ -217,7 +218,7 @@ Scope {
 
                                             MdIcon {
                                                 anchors.centerIn: parent
-                                                codepoint: 0xF0156 // md-close
+                                                codepoint: Icons.close
                                                 font.pixelSize: Theme.iconPx(14)
                                                 color: Theme.textSurfaceVariant
                                             }

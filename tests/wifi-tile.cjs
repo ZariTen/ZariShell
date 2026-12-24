@@ -2,8 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+const icons = vm.createContext({});
+vm.runInContext(fs.readFileSync(__dirname + '/../shell/Icons.js', 'utf8').replace(/^\.pragma library\s*/m, ''), icons);
 const source = fs.readFileSync(__dirname + '/../shell/QuickSettings.qml', 'utf8');
 const context = vm.createContext({
+    Icons: icons,
     qsTr: text => text,
     ShellState: {wifiGlyph: signal => 0xF0900 + Math.round(signal * 100)},
     wifi: {radioOn: true, activeSsid: '', activeSignal: 0, wired: '', connecting: ''}

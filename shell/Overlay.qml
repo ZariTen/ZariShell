@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
+import "Icons.js" as Icons
 
 Scope {
     id: root
@@ -30,9 +31,9 @@ Scope {
 
     // Header glyph, header title and search placeholder for each mode.
     readonly property var modeLabels: ({
-        launcher: { glyph: 0xF1105, title: qsTr("All Programs"), placeholder: qsTr("Search programs or calculate (= for functions and units)") },
-        clipboard: { glyph: 0xF0147, title: qsTr("Clipboard history"), placeholder: qsTr("Search clipboard") },
-        switcher: { glyph: 0xF05B6, title: qsTr("Switch window"), placeholder: qsTr("Search windows") }
+        launcher: { glyph: Icons.nixos, title: qsTr("All Programs"), placeholder: qsTr("Search programs or calculate (= for functions and units)") },
+        clipboard: { glyph: Icons.clipboard, title: qsTr("Clipboard history"), placeholder: qsTr("Search clipboard") },
+        switcher: { glyph: Icons.application, title: qsTr("Switch window"), placeholder: qsTr("Search windows") }
     })
     readonly property var currentLabels: modeLabels[mode] || modeLabels.launcher
 
@@ -105,13 +106,13 @@ Scope {
     function item(index) {
         if (mode === "launcher") {
             if (calculator.result !== "" && index === 0)
-                return { title: calculator.result, subtitle: qsTr("Press Enter to copy result"), icon: "", glyph: 0xF0206 };
+                return { title: calculator.result, subtitle: qsTr("Press Enter to copy result"), icon: "", glyph: Icons.calculator };
             var app = apps[index - (calculator.result !== "" ? 1 : 0)];
             return {
                 title: app.name,
                 subtitle: app.comment || app.genericName || "",
                 icon: app.icon,
-                glyph: 0xF003B
+                glyph: Icons.apps
             };
         }
         if (mode === "clipboard") {
@@ -121,7 +122,7 @@ Scope {
                 title: previewText,
                 subtitle: "",
                 icon: "",
-                glyph: isBinaryImage ? 0xF02E9 : 0xF0147
+                glyph: isBinaryImage ? Icons.image : Icons.clipboard
             };
         }
         var windowItem = windows[index];
@@ -132,7 +133,7 @@ Scope {
             title: windowItem.title,
             subtitle: (desktopEntry ? desktopEntry.name : appId) + workspaceSuffix,
             icon: desktopEntry ? desktopEntry.icon : appId,
-            glyph: 0xF05B6
+            glyph: Icons.application
         };
     }
 
@@ -453,7 +454,7 @@ Scope {
                             }
 
                             MdIcon {
-                                codepoint: 0xF0349
+                                codepoint: Icons.magnify
                                 color: Theme.textSurfaceVariant
                             }
                         }

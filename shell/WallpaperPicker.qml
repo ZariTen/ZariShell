@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
+import "Icons.js" as Icons
 
 Scope {
     id: root
@@ -92,7 +93,7 @@ Scope {
 
                             MdIcon {
                                 anchors.centerIn: parent
-                                codepoint: 0xF02E9
+                                codepoint: Icons.image
                                 color: Theme.textPrimaryContainer
                                 font.pixelSize: Theme.iconPx(20)
                             }
@@ -234,7 +235,7 @@ Scope {
 
                                     MdIcon {
                                         anchors.centerIn: parent
-                                        codepoint: 0xF012C // md-check
+                                        codepoint: Icons.check
                                         color: Theme.textPrimary
                                         font.pixelSize: Theme.iconPx(14)
                                     }

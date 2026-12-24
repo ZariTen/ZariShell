@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Polkit
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 Scope {
     // -- Visual tree --------------------------------------------------------
@@ -82,7 +83,7 @@ Scope {
                     MdIcon {
 
                         anchors.centerIn: parent
-                        codepoint: 0xF0780 // md-shield_half_full (UAC shield)
+                        codepoint: Icons.shield
                         color: Theme.warning
                         font.pixelSize: Theme.iconPx(26)
                     }

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 // Shared on-screen pill for media keys and keyboard layout changes.
 Scope {
@@ -167,11 +168,11 @@ Scope {
                         }
                         codepoint: {
                             if (root.microphone)
-                                return root.shown === 0 ? 0xF036D : 0xF036C; // microphone-off / microphone
+                                return root.shown === 0 ? Icons.microphoneOff : Icons.microphone;
                             if (root.keyboard)
-                                return 0xF030C; // md-keyboard
+                                return Icons.keyboard;
                             if (root.kind === "brightness")
-                                return 0xF00DF;
+                                return Icons.brightness;
                             return ShellState.volumeGlyph(Math.min(1, root.shown), root.kind === "muted");
                         }
                     }

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 // Global settings dialog (ShellState.panel "settings"; quick settings cog,
 // or `qs ipc call settings toggle`). Every row edits one key of
@@ -40,7 +41,7 @@ Scope {
     // slider range/step, unit ("pct" | "px" | "x") and the value used when
     // the key is unset.
     readonly property var sections: [
-        { id: "appearance", title: qsTr("Appearance"), glyph: 0xF03D8, rows: [
+        { id: "appearance", title: qsTr("Appearance"), glyph: Icons.palette, rows: [
             { key: "accent", label: qsTr("Color palette"), kind: "accent", def: "" },
             { key: "radius", label: qsTr("Corner roundness"), defaultLabel: qsTr("Theme default"), kind: "slider", min: 0, max: 2, step: 0.1, unit: "pct", def: 1, advanced: true },
             { key: "spacing", label: qsTr("Interface spacing"), defaultLabel: qsTr("Default"), kind: "slider", min: 0.5, max: 2, step: 0.05, unit: "pct", def: 1, advanced: true },
@@ -49,7 +50,7 @@ Scope {
             { key: "avatarSize", label: qsTr("Lock-screen avatar size"), kind: "slider", min: 64, max: 192, step: 4, unit: "px", def: 112, advanced: true },
             { key: "dim", label: qsTr("Dimmed-item opacity"), kind: "slider", min: 0.15, max: 0.9, step: 0.05, unit: "pct", def: 0.5, advanced: true }
         ] },
-        { id: "layout", title: qsTr("Bar & workspaces"), glyph: 0xF056E, rows: [
+        { id: "layout", title: qsTr("Bar & workspaces"), glyph: Icons.viewDashboard, rows: [
             { key: "barStyle", label: qsTr("Bar style"), kind: "choice", choices: [{ value: "full", label: qsTr("Full width") }, { value: "pills", label: qsTr("Pills") }], def: "full" },
             { key: "barFloating", label: qsTr("Floating"), kind: "switch", def: false },
             { key: "barGap", label: qsTr("Floating gap"), kind: "slider", min: 0, max: 24, step: 1, unit: "px", def: 8, onRelease: true, available: Theme.barFloating },
@@ -57,7 +58,7 @@ Scope {
             { key: "workspaceStyle", label: qsTr("Workspace style"), kind: "choice", choiceLayout: "stacked", choices: [{ value: "dots", label: qsTr("Dots") }, { value: "numbers", label: qsTr("Numbers") }, { value: "pills", label: qsTr("Pills") }, { value: "diamonds", label: qsTr("Diamonds") }], def: "dots" },
             { key: "barOpacity", label: qsTr("Bar opacity"), kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", def: Theme.themeBar.a, advanced: true }
         ] },
-        { id: "text", title: qsTr("Text & motion"), glyph: 0xF06D6, rows: [
+        { id: "text", title: qsTr("Text & motion"), glyph: Icons.formatFont, rows: [
             { key: "scale", label: qsTr("Interface scale"), kind: "slider", min: 0.75, max: 1.5, step: 0.05, unit: "pct", def: 1, onRelease: true },
             { key: "font", label: qsTr("Font family"), kind: "font", def: "" },
             { key: "fontSize", label: qsTr("Text size"), kind: "slider", min: 9, max: 20, step: 1, unit: "px", def: Theme.defaultFontSize },
@@ -65,10 +66,10 @@ Scope {
             { key: "iconSize", label: qsTr("Icon size"), kind: "slider", min: 12, max: 24, step: 1, unit: "px", def: 16, advanced: true },
             { key: "animationSpeed", label: qsTr("Animation speed"), kind: "slider", min: 0.25, max: 3, step: 0.05, unit: "x", def: 1, advanced: true, available: !Theme.reduceMotion }
         ] },
-        { id: "privacy", title: qsTr("Privacy"), glyph: 0xF033E, rows: [
+        { id: "privacy", title: qsTr("Privacy"), glyph: Icons.lock, rows: [
             { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true }
         ] },
-        { id: "about", title: qsTr("About"), glyph: 0xF02FD, rows: [] }
+        { id: "about", title: qsTr("About"), glyph: Icons.information, rows: [] }
     ]
 
     readonly property var currentSection: {
@@ -147,7 +148,7 @@ Scope {
 
                         MdIcon {
                             anchors.centerIn: parent
-                            codepoint: 0xF062E // md-tune
+                            codepoint: Icons.tune
                             color: Theme.textPrimaryContainer
                             font.pixelSize: Theme.iconPx(20)
                         }
@@ -174,7 +175,7 @@ Scope {
                     IconButton {
                         implicitWidth: Theme.px(30)
                         radius: Theme.radiusFull
-                        codepoint: 0xF0156 // md-close
+                        codepoint: Icons.close
                         onClicked: ShellState.close()
                     }
                 }
@@ -378,7 +379,7 @@ Scope {
                                             // checkmark never shifts the text.
                                             MdIcon {
                                                 opacity: themeCard.isCurrent ? 1 : 0
-                                                codepoint: 0xF012C // md-check
+                                                codepoint: Icons.check
                                                 color: Theme.accent
                                                 font.pixelSize: Theme.iconPx(18)
                                             }

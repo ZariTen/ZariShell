@@ -1,4 +1,5 @@
 import QtQuick
+import "Icons.js" as Icons
 import "UserAccounts.js" as UserAccounts
 import QtQuick.Layouts
 import Quickshell
@@ -107,7 +108,7 @@ Item {
                 MdIcon {
                     anchors.centerIn: parent
                     visible: !face.visible
-                    codepoint: 0xF0004 // md-account
+                    codepoint: Icons.account
                     font.pixelSize: Theme.iconPx(56)
                 }
             }
@@ -181,7 +182,7 @@ Item {
 
                     MdIcon {
                         anchors.centerIn: parent
-                        codepoint: surface.lock.busy ? 0xF0450 : 0xF0054 // md-refresh / md-arrow_right
+                        codepoint: surface.lock.busy ? Icons.refresh : Icons.arrowRight
                         font.pixelSize: Theme.iconPx(18)
                         RotationAnimation on rotation {
                             running: surface.lock.busy
@@ -227,7 +228,7 @@ Item {
             spacing: Theme.spacingM
 
             MdIcon {
-                codepoint: 0xF1105
+                codepoint: Icons.nixos
                 color: Theme.accent
                 font.pixelSize: Theme.iconPx(20)
             }
@@ -250,7 +251,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: Theme.spacingS
                     MdIcon {
-                        codepoint: ShellState.player && ShellState.player.isPlaying ? 0xF03E4 : 0xF040A
+                        codepoint: ShellState.player && ShellState.player.isPlaying ? Icons.pause : Icons.play
                         color: Theme.accent
                     }
                     StyledText {
@@ -266,7 +267,7 @@ Item {
                 visible: UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery
                 spacing: Theme.spacingXs
                 MdIcon {
-                    codepoint: UPower.displayDevice.state === UPowerDeviceState.Charging ? 0xF0084 : 0xF0079
+                    codepoint: UPower.displayDevice.state === UPowerDeviceState.Charging ? Icons.batteryCharging : Icons.batteryFull
                 }
                 StyledText {
                     text: Math.round(UPower.displayDevice.percentage) + "%"

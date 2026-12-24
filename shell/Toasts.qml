@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
+import "Icons.js" as Icons
 
 Scope {
     id: root
@@ -128,7 +129,7 @@ Scope {
 
                                         MdIcon {
                                             anchors.centerIn: parent
-                                            codepoint: 0xF0156 // md-close
+                                            codepoint: Icons.close
                                             font.pixelSize: Theme.iconPx(14)
                                             color: Theme.textSurfaceVariant
                                         }
