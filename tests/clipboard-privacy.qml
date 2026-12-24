@@ -12,7 +12,7 @@ ShellRoot {
         onTriggered: {
             try {
                 if (step === 0) {
-                    check(Theme.clipboardHistory === true, "History must default to enabled");
+                    check(Settings.clipboardHistory === true, "History must default to enabled");
                     check(watcher.restartPending, "Exited fake watcher must have a pending restart");
                     Settings.set("clipboardHistory", false);
                 } else if (step === 1) {

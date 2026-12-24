@@ -16,7 +16,7 @@ ShellRoot {
                 if (!loader.item) throw new Error("A reusable notification expiry policy must load without NotificationServer");
                 if (step === 0) {
                     Settings.set("notificationTimeout", 60);
-                    if (Theme.notificationTimeout !== 60) throw new Error("Default timeout setting is not reactive");
+                    if (Settings.notificationTimeout !== 60) throw new Error("Default timeout setting is not reactive");
                     loader.item.hovered = true;
                     loader.item.hovered = false;
                     if (loader.item.running) throw new Error("Sender-persistent notification restarted after hover");
@@ -31,7 +31,7 @@ ShellRoot {
                     if (expirations !== 2) throw new Error("Sender timeout must be honored");
                     Settings.set("notificationHistoryLimit", -5);
                     Settings.set("notificationPopupLimit", 9999);
-                    if (Theme.notificationHistoryLimit !== 1 || Theme.notificationPopupLimit !== 20) throw new Error("Caps must be bounded");
+                    if (Settings.notificationHistoryLimit !== 1 || Settings.notificationPopupLimit !== 20) throw new Error("Caps must be bounded");
                     console.log("PASS QML regression tests: notification expiry, hover and settings bounds");
                     Qt.quit();
                 }

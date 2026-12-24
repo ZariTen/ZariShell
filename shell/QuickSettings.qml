@@ -5,6 +5,7 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "Icons.js" as Icons
+import "WifiLogic.js" as WifiLogic
 
 // Quick settings: keyboard layout (with more than one), Wi-Fi and Bluetooth
 // (tiles open their pickers), sound, DND, brightness, power.
@@ -22,38 +23,8 @@ Scope {
     readonly property var sink: Pipewire.defaultAudioSink
 
     // -- Helper functions ---------------------------------------------------
-    function wifiTileShowsEthernet() {
-        return wifi.wired !== "" && wifi.activeSsid === "" && wifi.connecting === "";
-    }
-
-    function wifiTileIcon() {
-        if (wifiTileShowsEthernet())
-            return Icons.ethernet;
-        if (!wifi.radioOn)
-            return Icons.wifiOff;
-        if (wifi.activeSsid !== "")
-            return ShellState.wifiGlyph(wifi.activeSignal / 100);
-        return Icons.wifi;
-    }
-
-    function wifiTileLabel() {
-        return wifiTileShowsEthernet() ? qsTr("Ethernet") : qsTr("Wi-Fi");
-    }
-
-    function wifiTileSublabel() {
-        if (wifi.connecting !== "")
-            return qsTr("Connecting to %1\u2026").arg(wifi.connecting);
-        if (wifi.activeSsid !== "")
-            return wifi.activeSsid;
-        if (wifiTileShowsEthernet())
-            return qsTr("Connected");
-        if (wifi.radioOn)
-            return qsTr("Not connected");
-        return qsTr("Off");
-    }
-
     function refresh() {
-        wifi.refresh(false);
+        WifiService.refresh(false);
         backlightQuery.running = true;
         KeyboardLayout.refresh();
     }
@@ -127,11 +98,12 @@ Scope {
                 // Tile body toggles the radio; the chevron opens the picker.
                 // When wired, the tile reports Ethernet and opens the picker.
                 ExpandTile {
-                    codepoint: root.wifiTileIcon()
-                    label: root.wifiTileLabel()
-                    sublabel: root.wifiTileSublabel()
-                    active: wifi.radioOn || root.wifiTileShowsEthernet()
-                    onClicked: root.wifiTileShowsEthernet() ? ShellState.quickSettingsPage = "wifi" : wifi.setRadio()
+                    readonly property bool showsEthernet: WifiLogic.tileShowsEthernet(WifiService)
+                    codepoint: WifiLogic.tileIcon(WifiService, Icons, ShellState.wifiGlyph)
+                    label: WifiLogic.tileLabel(WifiService, text => qsTr(text))
+                    sublabel: WifiLogic.tileSublabel(WifiService, text => qsTr(text))
+                    active: WifiService.radioOn || showsEthernet
+                    onClicked: showsEthernet ? ShellState.quickSettingsPage = "wifi" : WifiService.setRadio()
                     onExpand: ShellState.quickSettingsPage = "wifi"
                 }
 
@@ -200,7 +172,6 @@ Scope {
         }
 
         WifiPage {
-            id: wifi
             shown: root.open && root.page === "wifi"
             onBack: ShellState.quickSettingsPage = "main"
         }

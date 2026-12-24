@@ -8,6 +8,12 @@ import Quickshell
 Singleton {
     readonly property var values: ({})
     readonly property bool invalid: false
+    readonly property string useSystemdScope: "auto"
+    readonly property int notificationTimeout: 5000
+    readonly property int notificationHistoryLimit: 50
+    readonly property int notificationPopupLimit: 4
+    readonly property var diskMounts: ["/"]
+    readonly property bool clipboardHistory: true
 
     function get(key, fallback) {
         return fallback;

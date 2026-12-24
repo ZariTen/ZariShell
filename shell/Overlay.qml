@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import "Icons.js" as Icons
+import "OverlayLogic.js" as OverlayLogic
 
 Scope {
     id: root
@@ -36,56 +37,11 @@ Scope {
     })
     readonly property var currentLabels: modeLabels[mode] || modeLabels.launcher
 
-    readonly property var apps: {
-        var allApps = DesktopEntries.applications.values;
-        var needle = root.query.toLowerCase();
-        var prefixMatches = [];
-        var otherMatches = [];
-        for (var i = 0; i < allApps.length; i++) {
-            var app = allApps[i];
-            var appName = app.name.toLowerCase();
-            if (needle === "")
-                otherMatches.push(app);
-            else if (appName.indexOf(needle) === 0)
-                prefixMatches.push(app);
-            else if (appName.indexOf(needle) !== -1
-                || (app.genericName || "").toLowerCase().indexOf(needle) !== -1
-                || app.keywords.join(" ").toLowerCase().indexOf(needle) !== -1)
-                otherMatches.push(app);
-        }
-        var compareApps = (firstApp, secondApp) => root.launchCount(secondApp) - root.launchCount(firstApp) || firstApp.name.localeCompare(secondApp.name);
-        prefixMatches.sort(compareApps);
-        otherMatches.sort(compareApps);
-        return prefixMatches.concat(otherMatches).slice(0, 60);
-    }
-
-    readonly property var windows: {
-        var allToplevels = Hyprland.toplevels.values;
-        var matchingWindows = [];
-        var needle = root.query.toLowerCase();
-        for (var i = 0; i < allToplevels.length; i++) {
-            var title = allToplevels[i].title.toLowerCase();
-            if (needle === "" || title.indexOf(needle) !== -1)
-                matchingWindows.push(allToplevels[i]);
-        }
-        return matchingWindows;
-    }
-
-    readonly property var clipHits: {
-        var matchingIndices = [];
-        var needle = root.query.toLowerCase();
-        for (var i = 0; i < root.clipPreviews.length && matchingIndices.length < 40; i++) {
-            if (needle === "" || root.clipPreviews[i].toLowerCase().indexOf(needle) !== -1)
-                matchingIndices.push(i);
-        }
-        return matchingIndices;
-    }
+    readonly property var apps: OverlayLogic.filterApps(DesktopEntries.applications.values, root.query, root.rankCounts)
+    readonly property var windows: OverlayLogic.filterWindows(Hyprland.toplevels.values, root.query)
+    readonly property var clipHits: OverlayLogic.filterClipboard(root.clipPreviews, root.query)
 
     // -- Helper functions ---------------------------------------------------
-    function launchCount(app) {
-        return root.rankCounts[app.id] || 0;
-    }
-
     function recordLaunch(app) {
         var updatedCounts = Object.assign({}, root.launchCounts);
         updatedCounts[app.id] = (updatedCounts[app.id] || 0) + 1;
@@ -94,46 +50,21 @@ Scope {
     }
 
     function itemCount() {
-        if (mode === "launcher")
-            return apps.length + (calculator.result !== "" ? 1 : 0);
-        if (mode === "clipboard")
-            return clipHits.length;
-        return windows.length;
+        return OverlayLogic.itemCount(mode, apps.length, clipHits.length, windows.length, calculator.result);
     }
 
     // { title, subtitle, icon (theme icon name or ""), glyph (codepoint) }
     function item(index) {
-        if (mode === "launcher") {
-            if (calculator.result !== "" && index === 0)
-                return { title: calculator.result, subtitle: qsTr("Press Enter to copy result"), icon: "", glyph: Icons.calculator };
-            var app = apps[index - (calculator.result !== "" ? 1 : 0)];
-            return {
-                title: app.name,
-                subtitle: app.comment || app.genericName || "",
-                icon: app.icon,
-                glyph: Icons.apps
-            };
-        }
-        if (mode === "clipboard") {
-            var previewText = clipPreviews[clipHits[index]].replace(/\s+/g, " ");
-            var isBinaryImage = /^\[\[ binary data/.test(previewText);
-            return {
-                title: previewText,
-                subtitle: "",
-                icon: "",
-                glyph: isBinaryImage ? Icons.image : Icons.clipboard
-            };
-        }
-        var windowItem = windows[index];
-        var appId = windowItem.wayland ? windowItem.wayland.appId : "";
-        var desktopEntry = appId !== "" ? DesktopEntries.heuristicLookup(appId) : null;
-        var workspaceSuffix = windowItem.workspace ? qsTr("  \u00b7  workspace %1").arg(windowItem.workspace.name) : "";
-        return {
-            title: windowItem.title,
-            subtitle: (desktopEntry ? desktopEntry.name : appId) + workspaceSuffix,
-            icon: desktopEntry ? desktopEntry.icon : appId,
-            glyph: Icons.application
-        };
+        return OverlayLogic.buildItem(mode, index, {
+            apps: apps,
+            clipPreviews: clipPreviews,
+            clipHits: clipHits,
+            windows: windows,
+            calcResult: calculator.result,
+            icons: Icons,
+            tr: text => qsTr(text),
+            lookupDesktopEntry: appId => DesktopEntries.heuristicLookup(appId)
+        });
     }
 
     function activate(index) {
@@ -146,14 +77,11 @@ Scope {
                 return;
             }
             var app = apps[index - (calculator.result !== "" ? 1 : 0)];
-            // Keep app lifetimes separate from quickshell.service when supported.
-            if (app.runInTerminal || !app.command || app.command.length === 0)
+            var launchSpec = OverlayLogic.buildLaunchSpec(app, Quickshell.shellDir, Settings.useSystemdScope);
+            if (launchSpec === null)
                 app.execute();
             else
-                Quickshell.execDetached({
-                    command: ["sh", Quickshell.shellDir + "/scripts/launch-app.sh", Theme.useSystemdScope].concat(app.command),
-                    workingDirectory: app.workingDirectory || ""
-                });
+                Quickshell.execDetached(launchSpec);
             root.recordLaunch(app);
         } else if (mode === "clipboard") {
             if (ClipboardHistory.clearing)

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import "NotifLogic.js" as NotifLogic
 
 // Notification server plus two views of it:
 //  - popups:  what Toasts shows right now (expire after a few seconds)
@@ -81,22 +82,15 @@ Singleton {
     }
 
     function appLabel(notification) {
-        var rawAppName = notification.appName || "";
-        if (rawAppName === "" || rawAppName === "notify-send")
-            return qsTr("System");
-        return rawAppName;
+        return NotifLogic.appLabel(notification, text => qsTr(text));
     }
 
-    // Actions that get a button. The spec's "default" action is invoked by
-    // clicking the notification itself, and an empty label would be a blank button.
     function buttonActions(notification) {
-        return notification.actions.filter(action => action.identifier !== "default" && action.text.trim() !== "");
+        return NotifLogic.buttonActions(notification);
     }
 
-    // What clicking the notification invokes: its "default" action, else the first one.
     function clickAction(notification) {
-        var actions = notification.actions;
-        return actions.find(action => action.identifier === "default") ?? actions[0] ?? null;
+        return NotifLogic.clickAction(notification);
     }
 
     function without(list, targetNotification) {
@@ -128,20 +122,13 @@ Singleton {
     }
 
     function relativeTime(timestamp, now) {
-        var elapsedSeconds = Math.max(0, Math.floor((now - timestamp) / 1000));
-        if (elapsedSeconds < 60)
-            return qsTr("now");
-        if (elapsedSeconds < 3600)
-            return qsTr("%1m ago").arg(Math.floor(elapsedSeconds / 60));
-        if (elapsedSeconds < 86400)
-            return qsTr("%1h ago").arg(Math.floor(elapsedSeconds / 3600));
-        return qsTr("%1 %2").arg(ClockFormat.date(timestamp, false)).arg(ClockFormat.time(timestamp));
+        return NotifLogic.relativeTime(timestamp, now, ClockFormat.date, ClockFormat.time, text => qsTr(text));
     }
 
     Connections {
-        target: Theme
-        function onNotificationHistoryLimitChanged() { root.history = root.history.slice(0, Theme.notificationHistoryLimit); }
-        function onNotificationPopupLimitChanged() { root.popups = root.popups.slice(Math.max(0, root.popups.length - Theme.notificationPopupLimit)); }
+        target: Settings
+        function onNotificationHistoryLimitChanged() { root.history = NotifLogic.applyHistoryCap(root.history, Settings.notificationHistoryLimit); }
+        function onNotificationPopupLimitChanged() { root.popups = NotifLogic.applyPopupCap(root.popups, Settings.notificationPopupLimit); }
     }
 
     // -- Background objects -------------------------------------------------
@@ -160,11 +147,17 @@ Singleton {
                 root.history = root.without(root.history, notification);
                 delete root.times[notification.id];
             });
-            root.history = [notification].concat(root.history).slice(0, Theme.notificationHistoryLimit);
-            if (!root.dnd || notification.urgency === NotificationUrgency.Critical) {
-                let nextPopups = root.popups.concat([notification]);
-                root.popups = nextPopups.slice(Math.max(0, nextPopups.length - Theme.notificationPopupLimit));
-            }
+            var next = NotifLogic.appendNotification(
+                root.history,
+                root.popups,
+                notification,
+                Settings.notificationHistoryLimit,
+                Settings.notificationPopupLimit,
+                root.dnd,
+                notification.urgency === NotificationUrgency.Critical
+            );
+            root.history = next.history;
+            root.popups = next.popups;
             if (ShellState.panel !== "notifications")
                 root.unread++;
         }

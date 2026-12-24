@@ -2,59 +2,17 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
-import Quickshell.Services.UPower
 import Quickshell.Wayland
-import Quickshell.Widgets
 import "Icons.js" as Icons
 
+// Top panel across all monitors: workspaces & windows, media, system status, clock.
 Scope {
     id: root
 
     readonly property alias windows: bars.instances
-
-    // -- Derived state ------------------------------------------------------
     property var sink: Pipewire.defaultAudioSink
-    readonly property var player: ShellState.player
-
-    // Connected network device (wifi preferred for the signal icon).
-    readonly property var netDevice: {
-        var devices = Networking.devices.values;
-        var fallbackWired = null;
-        for (var i = 0; i < devices.length; i++) {
-            var device = devices[i];
-            if (!device.connected)
-                continue;
-            if (device.type === DeviceType.Wired && fallbackWired === null)
-                fallbackWired = device;
-            else if (device.type === DeviceType.Wifi)
-                return device;
-        }
-        return fallbackWired;
-    }
-
-    readonly property var wifiNetwork: {
-        if (!netDevice || netDevice.type !== DeviceType.Wifi)
-            return null;
-        var networks = netDevice.networks.values;
-        for (var i = 0; i < networks.length; i++) {
-            if (networks[i].connected)
-                return networks[i];
-        }
-        return null;
-    }
-
-    readonly property int volumeIcon: ShellState.sinkGlyph(sink)
-
-    readonly property int networkIcon: {
-        if (!netDevice)
-            return Icons.wifiOff;
-        if (netDevice.type === DeviceType.Wired)
-            return Icons.ethernet;
-        return ShellState.wifiGlyph(wifiNetwork ? wifiNetwork.signalStrength : 1);
-    }
 
     // -- Visual tree --------------------------------------------------------
     Variants {
@@ -158,154 +116,16 @@ Scope {
                     }
                 }
 
-                // Windows on this monitor's active workspace, as icons.
-                Divider { implicitHeight: Theme.px(26); visible: windowRepeater.count > 0 }
-
-                Island {
-                    visible: windowRepeater.count > 0
-                    spacing: Theme.spacingXs
-
-                    Repeater {
-                        id: windowRepeater
-                        model: ScriptModel {
-                            values: {
-                                var activeWorkspace = bar.monitor ? bar.monitor.activeWorkspace : null;
-                                if (!activeWorkspace)
-                                    return [];
-                                return Hyprland.toplevels.values.filter(toplevel => toplevel.workspace === activeWorkspace);
-                            }
-                        }
-
-                        delegate: Button {
-                            id: windowButton
-                            required property var modelData
-                            readonly property string appId: modelData.wayland ? modelData.wayland.appId : ""
-                            readonly property var desktopEntry: appId !== "" ? DesktopEntries.heuristicLookup(appId) : null
-                            readonly property string iconName: desktopEntry ? desktopEntry.icon : appId
-
-                            implicitWidth: Theme.px(38)
-                            implicitHeight: Theme.px(30)
-                            active: modelData.activated || Hyprland.activeToplevel === modelData
-                            restyleContent: false
-                            onClicked: {
-                                if (windowButton.modelData.wayland) {
-                                    windowButton.modelData.wayland.activate();
-                                } else {
-                                    var windowAddress = windowButton.modelData.address;
-                                    var normalizedAddress = windowAddress.indexOf("0x") === 0 ? windowAddress : "0x" + windowAddress;
-                                    Hyprland.dispatch("focuswindow address:" + normalizedAddress);
-                                }
-                            }
-
-                            IconImage {
-                                id: windowIcon
-                                anchors.centerIn: parent
-                                implicitSize: 20
-                                visible: windowButton.iconName !== "" && status === Image.Ready
-                                source: windowButton.iconName !== "" ? Quickshell.iconPath(windowButton.iconName, true) : ""
-                                asynchronous: true
-                            }
-
-                            MdIcon {
-                                anchors.centerIn: parent
-                                visible: !windowIcon.visible
-                                codepoint: Icons.application
-                                color: Theme.textSurfaceVariant
-                            }
-                        }
-                    }
+                BarWindowList {
+                    monitor: bar.monitor
                 }
             }
 
             // -- Center: media ----------------------------------------------
-            Button {
+            BarMediaButton {
                 id: mediaButton
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: strip.verticalCenter
-                visible: root.player !== null
-                implicitWidth: mediaRow.implicitWidth + Theme.spacingM * 2
-                implicitHeight: Theme.px(32)
-                framed: true
-                active: ShellState.panel === "media"
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-                // Left: media panel; middle: play/pause; right: next track.
-                onClicked: mouse => {
-                    if (mouse.button === Qt.LeftButton)
-                        ShellState.toggle("media");
-                    else if (!root.player)
-                        return;
-                    else if (mouse.button === Qt.MiddleButton && root.player.canTogglePlaying)
-                        root.player.togglePlaying();
-                    else if (mouse.button === Qt.RightButton && root.player.canGoNext)
-                        root.player.next();
-                }
-
-                RowLayout {
-                    id: mediaRow
-                    anchors.centerIn: parent
-                    spacing: Theme.spacingS
-
-                    // Album art (a music note without art). Paused: art dimmed
-                    // under a centered pause glyph; playing: just the art.
-                    Item {
-                        id: mediaArt
-                        readonly property bool paused: !root.player || !root.player.isPlaying
-                        implicitWidth: Theme.px(24)
-                        implicitHeight: Theme.px(24)
-
-                        Fill {
-                            anchors.fill: parent
-                            visible: !albumArtClip.visible
-                            role: "orb"
-                            bordered: true
-
-                            MdIcon {
-                                anchors.centerIn: parent
-                                codepoint: mediaArt.paused ? Icons.pause : Icons.music
-                                font.pixelSize: Theme.iconPx(14)
-                            }
-                        }
-
-                        ClippingRectangle {
-                            id: albumArtClip
-                            anchors.fill: parent
-                            visible: albumArtImage.status === Image.Ready
-                            radius: Theme.radiusSmall
-                            color: "transparent"
-                            border.width: 1
-                            border.color: Theme.borderLight
-
-                            Image {
-                                id: albumArtImage
-                                anchors.fill: parent
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                sourceSize.width: 64
-                                sourceSize.height: 64
-                                source: root.player ? root.player.trackArtUrl : ""
-                            }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                visible: mediaArt.paused
-                                color: Theme.scrimStrong
-
-                                MdIcon {
-                                    anchors.centerIn: parent
-                                    codepoint: Icons.pause
-                                    color: "#ffffff"
-                                    font.pixelSize: Theme.iconPx(14)
-                                }
-                            }
-                        }
-                    }
-
-                    StyledText {
-                        Layout.maximumWidth: Theme.px(260)
-                        color: mediaArt.paused ? Theme.textSurfaceVariant : Theme.textSurface
-                        text: root.player ? (root.player.trackTitle || root.player.identity) : ""
-                    }
-                }
             }
 
             // -- Right: notification area -----------------------------------
@@ -376,82 +196,8 @@ Scope {
                         }
                     }
 
-                    // Network, battery and speaker share one Quick Settings target.
-                    Button {
-                        id: systemButton
-                        implicitWidth: systemRow.implicitWidth + Theme.spacingS * 2
-                        implicitHeight: Theme.px(26)
-                        active: ShellState.panel === "quicksettings"
-                        passWheel: true
-                        activeFocusOnTab: true
-                        framed: activeFocus
-                        Accessible.name: qsTr("Quick settings")
-                        onClicked: ShellState.toggle("quicksettings")
-                        onWheel: wheel => {
-                            var pos = speakerStatus.mapFromItem(systemButton, wheel.x, wheel.y);
-                            if (!speakerStatus.contains(pos) || wheel.angleDelta.y === 0)
-                                return;
-                            var audio = root.sink?.ready ? root.sink.audio : null;
-                            if (!audio)
-                                return;
-                            wheel.accepted = true;
-                            if (wheel.angleDelta.y < 0)
-                                audio.volume = Math.max(0, audio.volume - 0.05);
-                            else if (audio.volume < 1.5)
-                                audio.volume = Math.min(1.5, audio.volume + 0.05);
-                        }
-
-                        RowLayout {
-                            id: systemRow
-                            anchors.centerIn: parent
-                            spacing: Theme.spacingXs
-
-                            MdIcon {
-                                objectName: "networkStatus"
-                                codepoint: root.networkIcon
-                                color: root.netDevice ? Theme.textSurface : Theme.outline
-                            }
-
-                            // Battery: icon only, plus the percentage when low or charging.
-                            RowLayout {
-                                id: battery
-                                readonly property var device: UPower.displayDevice
-                                readonly property bool charging: device.state === UPowerDeviceState.Charging || device.state === UPowerDeviceState.FullyCharged
-                                readonly property bool low: device.percentage <= 15 && device.state === UPowerDeviceState.Discharging
-                                visible: device.ready && device.isLaptopBattery
-                                spacing: Theme.px(2)
-
-                                MdIcon {
-                                    codepoint: battery.charging ? Icons.batteryCharging : ShellState.batteryGlyph(battery.device.percentage / 100)
-                                    color: {
-                                        if (battery.low)
-                                            return Theme.textBarError;
-                                        if (battery.charging)
-                                            return Theme.success;
-                                        return Theme.textSurface;
-                                    }
-                                }
-                                StyledText {
-                                    visible: battery.low || battery.device.state === UPowerDeviceState.Charging
-                                    text: Math.round(battery.device.percentage) + "%"
-                                    font.pixelSize: Theme.fontSmall
-                                    color: battery.low ? Theme.textBarError : Theme.textSurface
-                                }
-                            }
-
-                            Item {
-                                id: speakerStatus
-                                objectName: "speakerStatus"
-                                implicitWidth: Theme.px(22)
-                                implicitHeight: systemButton.implicitHeight
-
-                                MdIcon {
-                                    anchors.centerIn: parent
-                                    codepoint: root.volumeIcon
-                                    color: root.sink?.audio?.muted ? Theme.outline : Theme.textSurface
-                                }
-                            }
-                        }
+                    BarSystemStatus {
+                        sink: root.sink
                     }
 
                     // Notification center (bell + unread badge)

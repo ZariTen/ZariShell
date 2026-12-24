@@ -5,6 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
+const { loadJs } = require('./lib/load-js.cjs');
+
+const WifiLogic = loadJs('shell/WifiLogic.js');
 
 assert.ok(process.env.TMPDIR, 'Set TMPDIR to a scratch directory');
 const scratch = fs.mkdtempSync(path.join(process.env.TMPDIR, 'zs-wifi.'));
@@ -31,13 +34,14 @@ const childEnv = {
     ZS_WIFI_TRACE: traceFile,
     LC_ALL: 'C'
 };
-const source = fs.readFileSync(path.join(__dirname, '../shell/WifiPage.qml'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../shell/WifiService.qml'), 'utf8');
 const processes = [...source.matchAll(/^    Process \{\n([\s\S]*?)^    \}/gm)];
 
 function harness(calls, settings = {}) {
     fs.writeFileSync(stateFile, JSON.stringify({ calls }));
     const queue = [];
     const context = vm.createContext({
+        WifiLogic,
         qsTr: text => text,
         Settings: { get: (key, fallback) => settings[key] ?? fallback },
         connectGuard: { restart() {}, stop() {} },
@@ -53,7 +57,7 @@ function harness(calls, settings = {}) {
         },
         Qt: { callLater: (fn, ...args) => queue.push(() => fn(...args)) }
     });
-    context.page = context;
+    context.service = context;
     for (const [, key, value] of source.matchAll(/^    property \w+ (\w+): (.+)$/gm))
         context[key] = vm.runInContext(value, context);
     for (const match of source.matchAll(/^    function (\w+)\([^\n]*\) \{\n[\s\S]*?^    \}/gm))

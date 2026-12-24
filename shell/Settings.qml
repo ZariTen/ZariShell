@@ -23,6 +23,14 @@ Singleton {
     property var values: ({})
     property bool invalid: false
 
+    // -- App preferences (non-visual shell behavior) ------------------------
+    readonly property string useSystemdScope: get("useSystemdScope") === true ? "true" : get("useSystemdScope") === false ? "false" : "auto"
+    readonly property int notificationTimeout: bounded("notificationTimeout", 5000, 0, 600000)
+    readonly property int notificationHistoryLimit: bounded("notificationHistoryLimit", 50, 1, 1000)
+    readonly property int notificationPopupLimit: bounded("notificationPopupLimit", 4, 0, 20)
+    readonly property var diskMounts: diskMountList()
+    readonly property bool clipboardHistory: get("clipboardHistory", true)
+
     // -- Internal state -----------------------------------------------------
     property string lastWrittenText: ""
     property string lastWarnedText: ""
@@ -36,6 +44,20 @@ Singleton {
         if (fallbackValue !== undefined && typeof rawValue !== typeof fallbackValue)
             return fallbackValue;
         return rawValue;
+    }
+
+    function bounded(key, fallback, minimum, maximum) {
+        var value = get(key, fallback);
+        return Number.isFinite(value) ? Math.round(Math.max(minimum, Math.min(maximum, value))) : fallback;
+    }
+
+    function diskMountList() {
+        var home = Quickshell.env("HOME") || "/";
+        var defaults = home === "/" ? ["/"] : ["/", home];
+        var mounts = get("diskMounts");
+        if (!Array.isArray(mounts) || !mounts.every(path => typeof path === "string" && path[0] === "/" && !/[\x00-\x1f\x7f]/.test(path)))
+            return defaults;
+        return mounts.filter((path, index) => mounts.indexOf(path) === index);
     }
 
     function isModified(key, defaultValue) {

@@ -1,5 +1,6 @@
 import QtQuick
 import "Command.js" as Command
+import "GreeterLogic.js" as GreeterLogic
 import "Icons.js" as Icons
 import "UserAccounts.js" as UserAccounts
 import QtQuick.Layouts
@@ -16,7 +17,7 @@ Item {
     // -- State and derived properties ---------------------------------------
     readonly property real originX: Math.min.apply(null, Quickshell.screens.map(screen => screen.x).concat([1e9])) % 1e9
     readonly property real originY: Math.min.apply(null, Quickshell.screens.map(screen => screen.y).concat([1e9])) % 1e9
-    readonly property var mainScreen: pickMain(Quickshell.screens)
+    readonly property var mainScreen: GreeterLogic.pickMain(Quickshell.screens, GreeterConfig.mainMonitor)
 
     property var users: []               // [{ name, real, home }]
     property string userName: ""
@@ -43,45 +44,8 @@ Item {
     readonly property Item password: passwordRow.input
 
     // -- Helper functions ---------------------------------------------------
-    function isInternal(screen) {
-        return /^(eDP|LVDS|DSI)/i.test(screen.name || "");
-    }
-
-    function pickMain(screenList) {
-        if (screenList.length === 0)
-            return null;
-        if (GreeterConfig.mainMonitor !== "") {
-            for (var i = 0; i < screenList.length; i++) {
-                if (screenList[i].name === GreeterConfig.mainMonitor)
-                    return screenList[i];
-            }
-        }
-        var sortedScreens = screenList.slice();
-        sortedScreens.sort(function (firstScreen, secondScreen) {
-            var firstIsInternal = isInternal(firstScreen) ? 1 : 0;
-            var secondIsInternal = isInternal(secondScreen) ? 1 : 0;
-            if (firstIsInternal !== secondIsInternal)
-                return firstIsInternal - secondIsInternal; // external first
-            var firstPixels = firstScreen.width * firstScreen.height * firstScreen.devicePixelRatio * firstScreen.devicePixelRatio;
-            var secondPixels = secondScreen.width * secondScreen.height * secondScreen.devicePixelRatio * secondScreen.devicePixelRatio;
-            if (firstPixels !== secondPixels)
-                return secondPixels - firstPixels;         // most physical pixels
-            var firstAtOrigin = (firstScreen.x === 0 && firstScreen.y === 0) ? 0 : 1;
-            var secondAtOrigin = (secondScreen.x === 0 && secondScreen.y === 0) ? 0 : 1;
-            if (firstAtOrigin !== secondAtOrigin)
-                return firstAtOrigin - secondAtOrigin;     // at 0,0
-            return (firstScreen.x - secondScreen.x) || (firstScreen.y - secondScreen.y); // leftmost
-        });
-        return sortedScreens[0];
-    }
-
     function pickDefaultUser() {
-        if (userName !== "")
-            return;
-        if (savedUser !== "" && (users.length === 0 || users.some(userEntry => userEntry.name === savedUser)))
-            userName = savedUser;
-        else if (users.length > 0)
-            userName = users[0].name;
+        userName = GreeterLogic.pickDefaultUser(userName, savedUser, users);
     }
 
     function cycleUser(step) {
@@ -109,17 +73,7 @@ Item {
     }
 
     function pickDefaultSession() {
-        if (sessions.length === 0)
-            return;
-        var preferredName = savedSession;
-        var matchedIndex = preferredName !== "" ? sessions.findIndex(sessionEntry => sessionEntry.name === preferredName) : -1;
-        if (matchedIndex < 0) {
-            var defaultCommand = GreeterConfig.sessionCommand[0];
-            matchedIndex = sessions.findIndex(sessionEntry => sessionEntry.exec[0] === defaultCommand || sessionEntry.exec[0].endsWith("/" + defaultCommand));
-        }
-        if (matchedIndex < 0)
-            matchedIndex = sessions.findIndex(sessionEntry => sessionEntry.name === GreeterConfig.sessionName);
-        sessionIndex = matchedIndex; // -1 keeps the GreeterConfig fallback
+        sessionIndex = GreeterLogic.pickDefaultSession(sessions, savedSession, GreeterConfig.sessionCommand[0], GreeterConfig.sessionName);
     }
 
     function cycleSession() {
@@ -480,47 +434,7 @@ Item {
         command: [Quickshell.shellDir + "/scripts/greeter-sessions.sh", GreeterConfig.sessionsDir]
         stdout: StdioCollector {
             onStreamFinished: {
-                var entriesByFile = {};
-                var fileOrder = [];
-                text.split("\n").forEach(function (line) {
-                    var tabIndex = line.indexOf("\t");
-                    if (tabIndex < 0)
-                        return;
-                    var filePath = line.slice(0, tabIndex);
-                    var keyValue = line.slice(tabIndex + 1);
-                    var equalIndex = keyValue.indexOf("=");
-                    var key = keyValue.slice(0, equalIndex);
-                    var value = keyValue.slice(equalIndex + 1);
-                    if (!entriesByFile[filePath]) {
-                        entriesByFile[filePath] = {};
-                        fileOrder.push(filePath);
-                    }
-                    if (entriesByFile[filePath][key] === undefined)
-                        entriesByFile[filePath][key] = value; // first (unlocalized) key wins
-                });
-                var parsedSessions = [];
-                fileOrder.forEach(function (filePath) {
-                    var desktopEntry = entriesByFile[filePath];
-                    if (!desktopEntry.Exec || desktopEntry.NoDisplay === "true" || desktopEntry.Hidden === "true")
-                        return;
-                    var entryName = Command.decodeString(desktopEntry.Name || "");
-                    var entryIcon = Command.decodeString(desktopEntry.Icon || "");
-                    if (entryName === null || entryIcon === null)
-                        return;
-                    entryName = entryName || filePath.split("/").pop();
-                    var commandArgs = Command.parse(desktopEntry.Exec, true, {
-                        name: entryName,
-                        path: filePath,
-                        icon: entryIcon
-                    });
-                    if (commandArgs.length === 0)
-                        return;
-                    parsedSessions.push({
-                        name: entryName,
-                        exec: commandArgs
-                    });
-                });
-                root.sessions = parsedSessions;
+                root.sessions = GreeterLogic.parseSessions(text, Command);
                 root.pickDefaultSession();
             }
         }

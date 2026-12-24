@@ -5,7 +5,7 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    readonly property bool enabled: Theme.clipboardHistory
+    readonly property bool enabled: Settings.clipboardHistory
     readonly property string lockPath: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/zarishell-clipboard.lock"
     property var ids: []
     property var previews: []

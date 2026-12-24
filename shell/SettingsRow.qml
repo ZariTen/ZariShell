@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import "Icons.js" as Icons
 
 // One row of the settings panel: label, control, value and a reset button.
@@ -17,41 +16,40 @@ Item {
     readonly property var currentValue: Settings.get(modelData.key, modelData.def)
     readonly property real displayedSliderValue: slider.pendingValue >= 0 ? slider.pendingValue : Number(currentValue)
 
-    // Font picker (kind "font"): a searchable list of the installed families
-    // that opens under the row. The families come from Qt when it opens.
+    // Font picker state (kind "font")
     property bool fontListOpen: false
-    property string fontFilter: ""
     readonly property string savedFont: modelData.kind === "font" ? Settings.get(modelData.key, "") : ""
-    readonly property var installedFonts: fontListOpen ? uniqueSorted(Qt.fontFamilies()) : []
     readonly property bool savedFontMissing: savedFont !== "" && !Qt.fontFamilies().some(family => family.toLowerCase() === savedFont.toLowerCase())
-    readonly property var fontChoices: {
-        if (!fontListOpen)
-            return [];
-        var needle = fontFilter.trim().toLowerCase();
-        var families = savedFontMissing ? [savedFont].concat(installedFonts) : installedFonts;
-        var choices = needle === "" ? [{ family: "", label: qsTr("%1 (default)").arg(Theme.defaultFont) }] : [];
-        families.forEach(family => {
-            if (needle === "" || family.toLowerCase().indexOf(needle) >= 0)
-                choices.push({ family: family, label: family });
-        });
-        return choices;
-    }
 
-    // Accent picker (kind "accent"): a saturation/brightness square and a
-    // hue bar under the row, opened from the swatch. Picks apply live.
+    // Accent picker state (kind "accent")
     readonly property string accentMode: currentValue === "" ? "theme" : currentValue === "wallpaper" ? "wallpaper" : "custom"
     property bool colorPickerOpen: false
+    property bool pickingScreenColor: false
     onAccentModeChanged: if (accentMode !== "custom") colorPickerOpen = false
-    property real pickHue: 0
-    property real pickSaturation: 0
-    property real pickValue: 0
-    readonly property real pickMarkerRadius: Theme.px(7)
-    // The accent in use while the picker is open; any change made outside
-    // the picker (hex field, Theme / Wallpaper, reset) reloads the markers.
-    readonly property string pickerSeed: colorPickerOpen ? Theme.accentSeed.toString() : ""
 
     Layout.fillWidth: true
-    implicitHeight: controls.height + (customControls.visible ? customControls.height + Theme.spacingS : 0) + (stackedChoice ? wrappedChoices.height + Theme.spacingS : 0) + (fontListOpen ? fontPicker.height : 0) + (colorPickerOpen ? colorPicker.height + Theme.spacingS : 0)
+    implicitHeight: controls.height
+        + (customControls.visible ? customControls.height + Theme.spacingS : 0)
+        + (stackedChoice ? wrappedChoices.height + Theme.spacingS : 0)
+        + (fontListOpen ? fontPickerLoader.height : 0)
+        + (colorPickerOpen ? accentPickerLoader.height + Theme.spacingS : 0)
+
+    // -- Inline components --------------------------------------------------
+    component ChoiceButton: Button {
+        id: choiceBtn
+        required property var modelData
+        implicitWidth: choiceBtnLabel.implicitWidth + Theme.spacingM * 2
+        implicitHeight: Math.max(Theme.px(30), choiceBtnLabel.implicitHeight + Theme.spacingXs * 2)
+        framed: true
+        active: row.currentValue === modelData.value
+        onClicked: Settings.set(row.modelData.key, modelData.value)
+
+        StyledText {
+            id: choiceBtnLabel
+            anchors.centerIn: parent
+            text: choiceBtn.modelData.label
+        }
+    }
 
     // -- Helper functions ---------------------------------------------------
     function cancelEditing() {
@@ -73,19 +71,6 @@ Item {
         return Math.round(Theme.clamp(stepped, rowSpec.min, rowSpec.max) * 100) / 100;
     }
 
-    function uniqueSorted(names) {
-        var seen = {};
-        var unique = [];
-        names.forEach(name => {
-            var trimmed = String(name).trim();
-            if (trimmed !== "" && !seen[trimmed.toLowerCase()]) {
-                seen[trimmed.toLowerCase()] = true;
-                unique.push(trimmed);
-            }
-        });
-        return unique.sort((first, second) => first.localeCompare(second));
-    }
-
     // An empty family means the theme's font (the key is removed).
     function pickFont(family) {
         if (family === "")
@@ -95,42 +80,10 @@ Item {
         fontListOpen = false;
     }
 
-    // Collapse both pickers and clear the font search when the row is hidden
-    // or the settings panel closes, so they start closed next time.
     function closePickers() {
         fontListOpen = false;
-        filterInput.text = "";
         colorPickerOpen = false;
     }
-
-    // Load the markers from the accent in use, unless it is the picker's own
-    // last pick: reading that back would round the markers, and a gray or
-    // black (no hue) would reset the hue to red.
-    function loadPickerFromAccent() {
-        var seed = Theme.accentSeed;
-        if (seed.toString() === Qt.hsva(pickHue, pickSaturation, pickValue, 1).toString())
-            return;
-        if (seed.hsvHue >= 0)
-            pickHue = seed.hsvHue;
-        pickSaturation = seed.hsvSaturation;
-        pickValue = seed.hsvValue;
-    }
-
-    // Position on a picker track as 0..1. Both ends are inset by the marker
-    // radius, so the marker stays inside and the extremes are easy to hit.
-    function trackRatio(position, length) {
-        return Theme.clamp((position - pickMarkerRadius) / (length - 2 * pickMarkerRadius), 0, 1);
-    }
-
-    // Save every pick as #rrggbb.
-    function pickColor(hue, saturation, value) {
-        pickHue = Theme.clamp(hue, 0, 1);
-        pickSaturation = Theme.clamp(saturation, 0, 1);
-        pickValue = Theme.clamp(value, 0, 1);
-        Settings.set("accent", Qt.hsva(pickHue, pickSaturation, pickValue, 1).toString());
-    }
-
-    onPickerSeedChanged: if (colorPickerOpen) loadPickerFromAccent()
 
     onVisibleChanged: if (!visible) closePickers()
 
@@ -139,28 +92,6 @@ Item {
         function onPanelChanged() {
             if (ShellState.panel !== "settings")
                 row.closePickers();
-
-        }
-    }
-
-    // Eyedropper: hide the panel, let hyprpicker pick from the screen, then
-    // reopen the panel. An empty result (Escape) changes nothing.
-    // The delay lets the panel fade out first so it is not in the frozen frame.
-    Timer {
-        id: eyedropperDelay
-        interval: Theme.durMedium + 100
-        onTriggered: screenColorPicker.running = true
-    }
-    Process {
-        id: screenColorPicker
-        command: ["hyprpicker", "--format=hex", "--lowercase-hex", "--no-fancy", "--quiet"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var pickedHex = text.trim();
-                if (/^#[0-9a-f]{6}$/.test(pickedHex))
-                    Settings.set("accent", pickedHex);
-                ShellState.panel = "settings";
-            }
         }
     }
 
@@ -313,20 +244,7 @@ Item {
             spacing: Theme.spacingXs
             Repeater {
                 model: row.modelData.kind === "choice" && !row.stackedChoice ? row.modelData.choices : []
-                Button {
-                    id: optionButton
-                    required property var modelData
-                    implicitWidth: optionLabel.implicitWidth + Theme.spacingM * 2
-                    implicitHeight: Theme.px(30)
-                    framed: true
-                    active: row.currentValue === modelData.value
-                    onClicked: Settings.set(row.modelData.key, modelData.value)
-                    StyledText {
-                        id: optionLabel
-                        anchors.centerIn: parent
-                        text: optionButton.modelData.label
-                    }
-                }
+                ChoiceButton {}
             }
             Item {
                 Layout.fillWidth: true
@@ -367,105 +285,26 @@ Item {
 
         Repeater {
             model: row.stackedChoice ? row.modelData.choices : []
-            Button {
-                id: wrappedOption
-                required property var modelData
-                implicitWidth: wrappedLabel.implicitWidth + Theme.spacingM * 2
-                implicitHeight: Math.max(Theme.px(30), wrappedLabel.implicitHeight + Theme.spacingXs * 2)
-                framed: true
-                active: row.currentValue === modelData.value
-                onClicked: Settings.set(row.modelData.key, modelData.value)
-                StyledText {
-                    id: wrappedLabel
-                    anchors.centerIn: parent
-                    text: wrappedOption.modelData.label
-                }
-            }
+            ChoiceButton {}
         }
     }
 
-    // Font list: search field and the matching families, each drawn in its
-    // own font. The current one is checked; a saved family that is not
-    // installed is listed first and marked.
-    ColumnLayout {
-        id: fontPicker
-        visible: row.fontListOpen
+    // Lazily loaded font list dropdown.
+    Loader {
+        id: fontPickerLoader
+        active: row.modelData.kind === "font" && row.fontListOpen
         anchors.top: controls.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: Theme.spacingM
         anchors.rightMargin: Theme.spacingM
-        height: Theme.px(260)
-        spacing: Theme.spacingXs
-
-        onVisibleChanged: {
-            if (!visible)
-                return;
-            filterInput.text = "";
-            filterInput.focusInput();
-            var selectedIndex = row.fontChoices.findIndex(choice => choice.family.toLowerCase() === row.savedFont.toLowerCase());
-            fontList.positionViewAtIndex(Math.max(0, selectedIndex), ListView.Center);
-        }
-
-        TextField {
-            id: filterInput
-            Layout.fillWidth: true
-            implicitHeight: Theme.px(30)
-            placeholder: (row.installedFonts.length === 1 ? qsTr("Search %1 installed font") : qsTr("Search %1 installed fonts")).arg(row.installedFonts.length)
-            onTextChanged: row.fontFilter = text
-            onAccepted: if (row.fontChoices.length > 0) row.pickFont(row.fontChoices[0].family)
-            Keys.onEscapePressed: row.fontListOpen = false
-        }
-
-        ListView {
-            id: fontList
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.bottomMargin: Theme.spacingS
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            model: row.fontChoices
-
-            delegate: Button {
-                id: fontChoice
-                required property var modelData
-                readonly property bool selected: modelData.family.toLowerCase() === row.savedFont.toLowerCase()
-                width: ListView.view.width
-                implicitHeight: Theme.px(32)
-                active: selected
-                passWheel: true
-                onClicked: row.pickFont(modelData.family)
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spacingS
-                    anchors.rightMargin: Theme.spacingS
-                    spacing: Theme.spacingS
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: fontChoice.modelData.label
-                        font.family: fontChoice.modelData.family !== "" ? fontChoice.modelData.family : Theme.defaultFont
-                        font.italic: fontChoice.modelData.family === ""
-                    }
-                    StyledText {
-                        visible: fontChoice.selected && row.savedFontMissing
-                        text: qsTr("not installed")
-                        color: Theme.textPanelError
-                        font.pixelSize: Theme.fontSmall
-                    }
-                    MdIcon {
-                        opacity: fontChoice.selected ? 1 : 0
-                        codepoint: Icons.check
-                        color: Theme.accent
-                    }
-                }
-            }
-
-            StyledText {
-                anchors.centerIn: parent
-                visible: fontList.count === 0
-                text: qsTr("No installed font matches")
-                color: Theme.textSurfaceVariant
+        height: active ? Theme.px(260) : 0
+        sourceComponent: Component {
+            SettingsFontPicker {
+                savedFont: row.savedFont
+                savedFontMissing: row.savedFontMissing
+                onPicked: family => row.pickFont(family)
+                onClosed: row.fontListOpen = false
             }
         }
     }
@@ -514,10 +353,10 @@ Item {
         }
     }
 
-    // Accent picker: saturation runs left to right and brightness bottom to
-    // top over the current hue; the bar below chooses the hue.
-    ColumnLayout {
-        id: colorPicker
+    // Lazily loaded HSV color picker + eyedropper (kept alive while picking from screen).
+    Loader {
+        id: accentPickerLoader
+        active: row.modelData.kind === "accent" && (row.colorPickerOpen || row.pickingScreenColor)
         visible: row.colorPickerOpen
         anchors.top: customControls.bottom
         anchors.topMargin: Theme.spacingS
@@ -525,89 +364,11 @@ Item {
         anchors.right: parent.right
         anchors.leftMargin: Theme.spacingM
         anchors.rightMargin: Theme.spacingM
-        height: Theme.px(150)
-        spacing: Theme.spacingS
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            radius: Theme.radius
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "white" }
-                GradientStop { position: 1; color: Qt.hsva(row.pickHue, 1, 1, 1) }
-            }
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                gradient: Gradient {
-                    GradientStop { position: 0; color: "transparent" }
-                    GradientStop { position: 1; color: "black" }
-                }
-            }
-            Rectangle {
-                x: row.pickSaturation * (parent.width - width)
-                y: (1 - row.pickValue) * (parent.height - height)
-                width: row.pickMarkerRadius * 2
-                height: width
-                radius: Theme.radiusFull
-                color: Qt.hsva(row.pickHue, row.pickSaturation, row.pickValue, 1)
-                border.width: 2
-                border.color: "white"
-            }
-            MouseArea {
-                anchors.fill: parent
-                preventStealing: true
-                onPressed: mouse => row.pickColor(row.pickHue, row.trackRatio(mouse.x, width), 1 - row.trackRatio(mouse.y, height))
-                onPositionChanged: mouse => row.pickColor(row.pickHue, row.trackRatio(mouse.x, width), 1 - row.trackRatio(mouse.y, height))
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingS
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: Theme.px(14)
-                radius: Theme.radiusFull
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0 / 6; color: Qt.hsva(0 / 6, 1, 1, 1) }
-                    GradientStop { position: 1 / 6; color: Qt.hsva(1 / 6, 1, 1, 1) }
-                    GradientStop { position: 2 / 6; color: Qt.hsva(2 / 6, 1, 1, 1) }
-                    GradientStop { position: 3 / 6; color: Qt.hsva(3 / 6, 1, 1, 1) }
-                    GradientStop { position: 4 / 6; color: Qt.hsva(4 / 6, 1, 1, 1) }
-                    GradientStop { position: 5 / 6; color: Qt.hsva(5 / 6, 1, 1, 1) }
-                    GradientStop { position: 6 / 6; color: Qt.hsva(0, 1, 1, 1) }
-                }
-                Rectangle {
-                    x: row.pickHue * (parent.width - width)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: row.pickMarkerRadius * 2
-                    height: width
-                    radius: Theme.radiusFull
-                    color: Qt.hsva(row.pickHue, 1, 1, 1)
-                    border.width: 2
-                    border.color: "white"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    preventStealing: true
-                    onPressed: mouse => row.pickColor(row.trackRatio(mouse.x, width), row.pickSaturation, row.pickValue)
-                    onPositionChanged: mouse => row.pickColor(row.trackRatio(mouse.x, width), row.pickSaturation, row.pickValue)
-                }
-            }
-
-            // Eyedropper: pick the accent from anywhere on screen.
-            IconButton {
-                implicitWidth: Theme.px(30)
-                radius: Theme.radiusFull
-                codepoint: Icons.eyedropper
-                icon.color: Theme.textSurfaceVariant
-                onClicked: {
-                    ShellState.close();
-                    eyedropperDelay.start();
-                }
+        height: row.colorPickerOpen ? Theme.px(150) : 0
+        sourceComponent: Component {
+            SettingsAccentPicker {
+                onEyedropperStarted: row.pickingScreenColor = true
+                onEyedropperFinished: row.pickingScreenColor = false
             }
         }
     }
