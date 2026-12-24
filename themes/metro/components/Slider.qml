@@ -27,7 +27,7 @@ Item {
 
     Rectangle {
         visible: control.interactive
-        x: Math.max(0, Math.min(parent.width - width, parent.width * control.shown - width / 2))
+        x: control.thumbX(width)
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.px(8)
         height: parent.height + 8

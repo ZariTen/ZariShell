@@ -14,10 +14,8 @@ Button {
     restyleContent: !modelData.urgent
     onClicked: modelData.activate()
 
-    Accessible.role: Accessible.Button
     Accessible.name: qsTr("Workspace %1").arg(modelData.name)
     Accessible.description: modelData.urgent ? "Urgent" : active ? "Active" : occupied ? "Occupied" : "Empty"
-    Accessible.onPressAction: modelData.activate()
 
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized }

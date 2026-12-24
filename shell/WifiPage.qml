@@ -463,7 +463,7 @@ QsPage {
             Behavior on reveal { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized } }
             onAskingChanged: if (asking) {
                 passwordInput.text = "";
-                passwordInput.forceActiveFocus();
+                passwordInput.focusInput();
             }
 
             QsRow {
@@ -530,56 +530,30 @@ QsPage {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.spacingS
 
-                    Field {
+                    TextField {
+                        id: passwordInput
                         Layout.fillWidth: true
                         implicitHeight: Theme.px(32)
-                        input: passwordInput
-
-                        StyledText {
-                            anchors.left: parent.left
-                            anchors.leftMargin: Theme.spacingS
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: passwordInput.text === ""
-                            text: qsTr("Password")
-                            color: Theme.outline
+                        echoMode: eye.reveal ? TextInput.Normal : TextInput.Password
+                        passwordCharacter: "\u2022"
+                        selectByMouse: true
+                        placeholder: qsTr("Password")
+                        placeholderColor: Theme.outline
+                        placeholderItalic: false
+                        onAccepted: if (text !== "") page.connectTo(entry.networkEntry, text)
+                        Keys.onEscapePressed: event => {
+                            page.askSsid = "";
+                            list.forceActiveFocus();
+                            event.accepted = true;
                         }
-                        TextInput {
-                            id: passwordInput
-                            anchors.left: parent.left
-                            anchors.right: eye.left
-                            anchors.leftMargin: Theme.spacingS
-                            anchors.rightMargin: Theme.spacingXs
-                            anchors.verticalCenter: parent.verticalCenter
-                            clip: true
-                            color: Theme.textSurface
-                            selectionColor: Theme.primary
-                            selectedTextColor: Theme.textPrimary
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontBody
-                            echoMode: eye.reveal ? TextInput.Normal : TextInput.Password
-                            passwordCharacter: "\u2022"
-                            selectByMouse: true
-                            onAccepted: if (text !== "") page.connectTo(entry.networkEntry, text)
-                            Keys.onEscapePressed: event => {
-                                page.askSsid = "";
-                                list.forceActiveFocus();
-                                event.accepted = true;
-                            }
-                        }
-                        IconButton {
+                        trailing: IconButton {
                             id: eye
-
                             property bool reveal: false
-
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.spacingXs
-                            anchors.verticalCenter: parent.verticalCenter
                             implicitWidth: Theme.px(24)
                             codepoint: reveal ? Icons.eyeOff : Icons.eye
                             icon.font.pixelSize: Theme.iconPx(14)
                             onClicked: reveal = !reveal
                         }
-
                     }
 
                     ActionButton {

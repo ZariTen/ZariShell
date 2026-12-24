@@ -30,9 +30,7 @@ GridView {
         active: GridView.isCurrentItem && grid.activeFocus
         restyleContent: false
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        Accessible.role: Accessible.Button
         Accessible.name: modelData.title || modelData.id || qsTr("Tray app")
-        Accessible.onPressAction: clicked({ button: Qt.LeftButton, x: width / 2, y: height / 2 })
 
         IconImage {
             anchors.centerIn: parent

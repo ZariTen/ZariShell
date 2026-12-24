@@ -25,7 +25,7 @@ Rectangle {
         if (control.pressed)
             return Theme.surfaceContainerHigh;
         if (control.hovered)
-            return Qt.tint(look.hover, Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.18));
+            return Qt.tint(look.hover, Theme.withAlpha(control.tint, 0.18));
         return look.rest;
     }
     Behavior on color { ColorAnimation { duration: Theme.durShort } }

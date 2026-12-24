@@ -17,6 +17,6 @@ Rectangle {
         radius: Math.max(0, parent.radius - 3)
         color: "transparent"
         border.width: 1
-        border.color: Qt.rgba(control.color.r, control.color.g, control.color.b, 0.35)
+        border.color: Theme.withAlpha(control.color, 0.35)
     }
 }

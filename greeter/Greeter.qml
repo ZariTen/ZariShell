@@ -40,6 +40,8 @@ Item {
     property bool awaitingPrompt: false  // PAM asked a further question
     readonly property bool busy: submitted && !awaitingPrompt
 
+    readonly property Item password: passwordField.input
+
     // -- Helper functions ---------------------------------------------------
     function isInternal(screen) {
         return /^(eDP|LVDS|DSI)/i.test(screen.name || "");
@@ -213,7 +215,7 @@ Item {
             layer.effect: Theme.effect("Glow")
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: ClockFormat.time(clock.date)
+                text: ClockFormat.time(ClockFormat.now)
                 color: Theme.textSurface
                 font.family: Theme.font
                 font.pixelSize: Theme.fontDisplay
@@ -221,7 +223,7 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: ClockFormat.date(clock.date, true)
+                text: ClockFormat.date(ClockFormat.now, true)
                 color: Theme.textSurfaceVariant
                 font.family: Theme.font
                 font.pixelSize: Theme.fontHeadline
@@ -304,31 +306,15 @@ Item {
                 }
 
                 // Typed user name ("Other user...")
-                Field {
+                TextField {
+                    id: userInput
                     Layout.fillWidth: true
                     visible: root.typingUser
                     prominent: true
-                    input: userInput
-                    TextInput {
-                        id: userInput
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.spacingM
-                        anchors.rightMargin: Theme.spacingM
-                        verticalAlignment: TextInput.AlignVCenter
-                        color: Theme.textSurface
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontBody
-                        clip: true
-                        onAccepted: if (text.trim() !== "") root.selectUser(text.trim())
-                        Keys.onEscapePressed: { root.typingUser = false; password.forceActiveFocus(); }
-                        StyledText {
-                            anchors.fill: parent
-                            visible: userInput.text === ""
-                            text: qsTr("User name")
-                            color: Theme.textSurfaceVariant
-                            font.italic: true
-                        }
-                    }
+                    horizontalPadding: Theme.spacingM
+                    placeholder: qsTr("User name")
+                    onAccepted: if (text.trim() !== "") root.selectUser(text.trim())
+                    Keys.onEscapePressed: { root.typingUser = false; password.forceActiveFocus(); }
                 }
 
                 StyledText {
@@ -344,40 +330,23 @@ Item {
                     Layout.topMargin: Theme.spacingS
                     spacing: Theme.spacingS
 
-                    Field {
+                    TextField {
+                        id: passwordField
                         Layout.fillWidth: true
                         prominent: true
-                        input: password
-                        TextInput {
-                            id: password
-                            anchors.fill: parent
-                            anchors.leftMargin: Theme.spacingM
-                            anchors.rightMargin: Theme.spacingM
-                            verticalAlignment: TextInput.AlignVCenter
-                            echoMode: TextInput.Password
-                            passwordCharacter: "\u25cf"
-                            color: Theme.textSurface
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontBody
-                            enabled: !root.busy
-                            focus: true
-                            clip: true
-                            Component.onCompleted: forceActiveFocus()
-                            onAccepted: root.login()
-                            StyledText {
-                                anchors.fill: parent
-                                visible: password.text === ""
-                                text: {
-                                    if (root.busy)
-                                        return qsTr("Logging on\u2026");
-                                    if (root.awaitingPrompt)
-                                        return root.infoText;
-                                    return qsTr("Password");
-                                }
-                                color: Theme.textSurfaceVariant
-                                font.italic: true
-                            }
+                        horizontalPadding: Theme.spacingM
+                        echoMode: TextInput.Password
+                        inputEnabled: !root.busy
+                        inputFocus: true
+                        placeholder: {
+                            if (root.busy)
+                                return qsTr("Logging on\u2026");
+                            if (root.awaitingPrompt)
+                                return root.infoText;
+                            return qsTr("Password");
                         }
+                        Component.onCompleted: focusInput()
+                        onAccepted: root.login()
                     }
 
                     Button {
@@ -472,7 +441,7 @@ Item {
                         root.pickingUser = false;
                         root.typingUser = true;
                         userInput.text = "";
-                        userInput.forceActiveFocus();
+                        userInput.focusInput();
                     }
                     RowLayout {
                         anchors.fill: parent
@@ -683,10 +652,5 @@ Item {
             lastFile.setText(JSON.stringify({ user: root.userName, session: root.currentSession.name }));
             Greetd.launch(root.currentSession.exec, GreeterConfig.sessionEnv);
         }
-    }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
     }
 }

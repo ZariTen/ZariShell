@@ -203,11 +203,7 @@ Scope {
                                 active: root.currentSection.id === modelData.id
                                 activeFocusOnTab: true
                                 framed: activeFocus
-                                Accessible.role: Accessible.Button
                                 Accessible.name: modelData.title
-                                Accessible.onPressAction: clicked(null)
-                                Keys.onReturnPressed: clicked(null)
-                                Keys.onSpacePressed: clicked(null)
                                 onClicked: ShellState.settingsSection = modelData.id
 
                                 RowLayout {
@@ -258,11 +254,7 @@ Scope {
                                 framed: false
                                 activeFocusOnTab: true
                                 active: activeFocus
-                                Accessible.role: Accessible.Button
                                 Accessible.name: qsTr("Restore defaults in %1").arg(root.currentSection.title)
-                                Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-                                Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-                                Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
                                 onClicked: {
                                     if (enabled) {
                                         primaryGroup.cancelEdits();

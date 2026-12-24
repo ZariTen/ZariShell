@@ -8,7 +8,7 @@ Rectangle {
     readonly property real strength: Math.min(1, control.level)
 
     radius: control.radius
-    color: Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.3 * strength)
+    color: Theme.withAlpha(control.tint, 0.3 * strength)
     border.width: control.bordered ? 2 : 0
-    border.color: Qt.rgba(control.tint.r, control.tint.g, control.tint.b, strength)
+    border.color: Theme.withAlpha(control.tint, strength)
 }

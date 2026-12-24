@@ -90,9 +90,9 @@ Singleton {
         : error
     readonly property color success: color("success", "#7fd45a")
     readonly property color warning: color("warning", "#f2c94c")
-    readonly property color errorContainer: color("errorContainer", Qt.rgba(error.r, error.g, error.b, 0.22))
-    readonly property color errorOutline: color("errorOutline", Qt.rgba(error.r, error.g, error.b, 0.6))
-    readonly property color criticalContainer: color("criticalContainer", Qt.rgba(error.r, error.g, error.b, 0.3)) // critical notification card
+    readonly property color errorContainer: color("errorContainer", withAlpha(error, 0.22))
+    readonly property color errorOutline: color("errorOutline", withAlpha(error, 0.6))
+    readonly property color criticalContainer: color("criticalContainer", withAlpha(error, 0.3)) // critical notification card
     readonly property color danger: color("danger", error)                     // destructive action icon
     readonly property color dangerHighlight: color("dangerHighlight", error)   // destructive action hover
 

@@ -23,7 +23,7 @@ Scope {
     // -- Helper functions ---------------------------------------------------
     function setVolume(volumeLevel) {
         if (hasVolume)
-            player.volume = Math.max(0, Math.min(1, volumeLevel));
+            player.volume = Theme.clamp(volumeLevel, 0, 1);
     }
 
     function toggleMute() {

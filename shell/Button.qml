@@ -24,6 +24,8 @@ Item {
     // active (e.g. dark glyphs on a solid face). Turn off for full-color
     // content such as app icons.
     property bool restyleContent: true
+    // Set false when a caller overrides Return/Enter/Space with custom key logic.
+    property bool keyboardActivate: true
     readonly property bool lit: active || mouse.containsMouse
 
     // 0..1 highlight strength: hover brightens, active stays calm, press dims.
@@ -37,6 +39,18 @@ Item {
 
     signal clicked(var mouse)
     signal wheel(var wheel)
+
+    function activate() {
+        if (!enabled)
+            return;
+        clicked({ button: Qt.LeftButton, x: width / 2, y: height / 2 });
+    }
+
+    Accessible.role: Accessible.Button
+    Accessible.onPressAction: activate()
+    Keys.onReturnPressed: if (keyboardActivate) activate()
+    Keys.onEnterPressed: if (keyboardActivate) activate()
+    Keys.onSpacePressed: if (keyboardActivate) activate()
 
     Loader {
         anchors.fill: parent

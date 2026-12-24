@@ -21,7 +21,7 @@ Shape {
     readonly property color innerGlow: Theme.color("innerGlow", [1, 1, 1, 0.06])
 
     function light(baseColor, factor) {
-        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, baseColor.a * factor * edge.strength);
+        return Theme.withAlpha(baseColor, baseColor.a * factor * edge.strength);
     }
 
     preferredRendererType: Shape.CurveRenderer

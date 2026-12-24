@@ -21,7 +21,7 @@ Singleton {
         var rendition = bingPath.split("-").pop().replace(".jpg", "");
         return rendition === "UHD" ? "3840 × 2160" : rendition.replace("x", " × ");
     }
-    property string day: Qt.formatDate(clock.date, "yyyyMMdd")
+    property string day: Qt.formatDate(ClockFormat.now, "yyyyMMdd")
     readonly property string size: bingEnabled && Quickshell.screens.length ? bingSize(Quickshell.screens) : ""
     readonly property string request: size ? day + "-" + size : ""
     readonly property bool retryPending: retry.running
@@ -41,12 +41,6 @@ Singleton {
         if (width <= 1920 && height <= 1080) return "1920x1080";
         if (width <= 1920 && height <= 1200) return "1920x1200";
         return "UHD";
-    }
-
-    // Watch the local calendar rather than counting 24 hours from startup.
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
     }
 
     onRequestChanged: Qt.callLater(refresh)

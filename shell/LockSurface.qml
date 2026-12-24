@@ -36,7 +36,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: ClockFormat.time(clock.date)
+            text: ClockFormat.time(ClockFormat.now)
             color: Theme.textSurface
             font.family: Theme.font
             font.pixelSize: Theme.fontDisplay
@@ -44,7 +44,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: ClockFormat.date(clock.date, true)
+            text: ClockFormat.date(ClockFormat.now, true)
             color: Theme.textSoft
             font.family: Theme.font
             font.pixelSize: Theme.fontHeadline
@@ -134,36 +134,17 @@ Item {
                 Layout.topMargin: Theme.spacingS
                 spacing: Theme.spacingS
 
-                Field {
+                TextField {
+                    id: password
                     Layout.fillWidth: true
                     prominent: true
-                    input: password
-
-                    TextInput {
-                        id: password
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.spacingM
-                        anchors.rightMargin: Theme.spacingM
-                        verticalAlignment: TextInput.AlignVCenter
-                        echoMode: TextInput.Password
-                        passwordCharacter: "\u25cf"
-                        color: Theme.textSurface
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontBody
-                        enabled: !surface.lock.busy
-                        focus: true
-                        clip: true
-                        Component.onCompleted: forceActiveFocus()
-                        onAccepted: surface.lock.tryUnlock(text)
-
-                        StyledText {
-                            anchors.fill: parent
-                            visible: password.text === ""
-                            text: surface.lock.busy ? qsTr("Checking\u2026") : qsTr("Password")
-                            color: Theme.textSurfaceVariant
-                            font.italic: true
-                        }
-                    }
+                    horizontalPadding: Theme.spacingM
+                    echoMode: TextInput.Password
+                    inputEnabled: !surface.lock.busy
+                    inputFocus: true
+                    placeholder: surface.lock.busy ? qsTr("Checking\u2026") : qsTr("Password")
+                    Component.onCompleted: focusInput()
+                    onAccepted: surface.lock.tryUnlock(text)
                 }
 
                 Button {
@@ -277,11 +258,6 @@ Item {
     }
 
     // -- Background objects -------------------------------------------------
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
-
     // Resolve the account through NSS, including non-local passwd providers.
     Process {
         id: userQuery
@@ -323,7 +299,7 @@ Item {
         function onFailed() {
             password.text = "";
             shakeAnim.restart();
-            password.forceActiveFocus();
+            password.focusInput();
         }
     }
 }

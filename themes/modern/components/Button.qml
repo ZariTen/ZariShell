@@ -12,16 +12,16 @@ Rectangle {
     radius: Math.min(height / 2, Math.max(control.radius, Theme.radiusLarge))
     color: control.framed ? Theme.surfaceContainerHigh : "transparent"
     border.width: control.active ? 1 : 0
-    border.color: Qt.rgba(look.tint.r, look.tint.g, look.tint.b, 0.45)
+    border.color: Theme.withAlpha(look.tint, 0.45)
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: {
             if (control.pressed)
-                return Qt.rgba(look.tint.r, look.tint.g, look.tint.b, 0.12);
+                return Theme.withAlpha(look.tint, 0.12);
             var strength = control.active ? 0.26 : 0.16;
-            return Qt.rgba(look.tint.r, look.tint.g, look.tint.b, strength * control.level / (control.active ? 0.9 : 0.6));
+            return Theme.withAlpha(look.tint, strength * control.level / (control.active ? 0.9 : 0.6));
         }
         Behavior on color { ColorAnimation { duration: Theme.durShort } }
     }

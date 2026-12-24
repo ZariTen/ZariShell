@@ -36,27 +36,16 @@ Item {
                 x: index * (segments.segmentWidth + segments.gap)
                 width: segments.segmentWidth
                 height: segments.height
-                color: index < Math.ceil(control.shown * segments.count) ? look.fill : Qt.rgba(look.fill.r, look.fill.g, look.fill.b, 0.1)
+                color: index < Math.ceil(control.shown * segments.count) ? look.fill : Theme.withAlpha(look.fill, 0.1)
             }
         }
     }
 
-    Bevel {
+    MetalKnob {
         visible: control.interactive
-        x: Math.max(0, Math.min(parent.width - width, parent.width * control.shown - width / 2))
+        x: control.thumbX(width)
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.px(13)
         height: parent.height + Theme.px(8)
-        radius: Theme.radiusSmall
-        face: control.hovered ? Qt.lighter(Theme.color("metal", Theme.textSurfaceVariant), 1.1) : Theme.color("metal", Theme.textSurfaceVariant)
-        light: Theme.color("metalLight", Theme.textSurface)
-        dark: Theme.color("metalDark", Theme.border)
-        sunken: control.pressed
-
-        Rectangle {
-            anchors.centerIn: parent
-            width: 1; height: Math.max(1, parent.height - Theme.px(8))
-            color: Theme.color("metalDark", Theme.border)
-        }
     }
 }

@@ -2,7 +2,11 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-QtObject {
+// Shared minute-precision clock and locale/settings-aware date/time formatting.
+Singleton {
+    id: root
+
+    readonly property alias now: clock.date
     readonly property string timePattern: Settings.get("clockFormat", Quickshell.env("QS_GREETER_CLOCK_FORMAT") || "")
     readonly property string datePattern: Settings.get("dateFormat", Quickshell.env("QS_GREETER_DATE_FORMAT") || "")
     readonly property string longDatePattern: Settings.get("longDateFormat", Quickshell.env("QS_GREETER_LONG_DATE_FORMAT") || "")
@@ -16,5 +20,10 @@ QtObject {
         var language = locale || Qt.locale();
         var pattern = longForm ? longDatePattern : datePattern;
         return language.toString(value, pattern || language.dateFormat(longForm ? Locale.LongFormat : Locale.ShortFormat));
+    }
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
     }
 }

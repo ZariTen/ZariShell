@@ -64,7 +64,7 @@ PanelWindow {
 
         x: {
             if (panel.anchorCenter >= 0 && !panel.centered)
-                return Math.max(Theme.gap, Math.min(panel.width - width - Theme.gap, panel.anchorCenter - width / 2));
+                return Theme.clamp(panel.anchorCenter - width / 2, Theme.gap, panel.width - width - Theme.gap);
             if (panel.align === "left")
                 return Theme.gap;
             if (panel.align === "center" || panel.centered)

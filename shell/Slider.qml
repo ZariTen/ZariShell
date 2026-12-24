@@ -11,14 +11,24 @@ Item {
     property real value: 0
     property bool interactive: true
     property string tone: "normal"
-    readonly property real shown: drag.pressed ? drag.ratio : Math.max(0, Math.min(1, value))
+    property real step: 0.05
+    // Set false when a caller overrides Left/Right for custom ranges (e.g. boosted volume).
+    property bool keyboardStep: true
+    readonly property real shown: drag.pressed ? drag.ratio : Theme.clamp(value, 0, 1)
     readonly property bool hovered: drag.containsMouse
     readonly property bool pressed: drag.pressed
 
     signal moved(real value)
     signal released(real value)
 
+    function thumbX(thumbWidth) {
+        return Theme.clamp(width * shown - thumbWidth / 2, 0, width - thumbWidth);
+    }
+
     implicitHeight: Theme.px(interactive ? 10 : 8)
+    Accessible.role: Accessible.Slider
+    Keys.onLeftPressed: if (interactive && keyboardStep) moved(Theme.clamp(value - step, 0, 1))
+    Keys.onRightPressed: if (interactive && keyboardStep) moved(Theme.clamp(value + step, 0, 1))
 
     Loader {
         anchors.fill: parent
@@ -37,7 +47,7 @@ Item {
         enabled: control.interactive
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        function ratioAt(mouseX) { return Math.max(0, Math.min(1, mouseX / width)); }
+        function ratioAt(mouseX) { return Theme.clamp(mouseX / width, 0, 1); }
         onPressed: mouse => {
             ratio = ratioAt(mouse.x);
             control.moved(ratio);
@@ -50,8 +60,8 @@ Item {
         }
         onReleased: mouse => control.released(ratioAt(mouse.x))
         onWheel: wheel => {
-            var step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-            control.moved(Math.max(0, Math.min(1, control.value + step)));
+            var delta = wheel.angleDelta.y > 0 ? control.step : -control.step;
+            control.moved(Theme.clamp(control.value + delta, 0, 1));
         }
     }
 }

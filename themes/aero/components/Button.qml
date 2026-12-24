@@ -25,7 +25,7 @@ Item {
                 if (control.pressed)
                     return Qt.rgba(1, 1, 1, 0.18);
                 if (control.lit)
-                    return Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.55);
+                    return Theme.withAlpha(control.tint, 0.55);
                 return Theme.borderLight;
             }
             Behavior on border.color { ColorAnimation { duration: Theme.durShort } }

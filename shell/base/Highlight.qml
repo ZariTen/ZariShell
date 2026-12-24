@@ -5,7 +5,7 @@ import qs
 // `control` is the generic Highlight.
 Rectangle {
     radius: control.radius
-    color: Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.22 * Math.min(1, control.level))
+    color: Theme.withAlpha(control.tint, 0.22 * Math.min(1, control.level))
     border.width: control.bordered ? 1 : 0
-    border.color: Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.5 * Math.min(1, control.level))
+    border.color: Theme.withAlpha(control.tint, 0.5 * Math.min(1, control.level))
 }

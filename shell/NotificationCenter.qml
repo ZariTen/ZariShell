@@ -208,7 +208,7 @@ Scope {
                                             color: Theme.readableText(entry.color, entry.critical ? Theme.textPanelError : Theme.primaryIndicator, Theme.textSurface)
                                         }
                                         StyledText {
-                                            text: Notifs.relativeTime(Notifs.timeOf(entry.modelData), clock.date)
+                                            text: Notifs.relativeTime(Notifs.timeOf(entry.modelData), ClockFormat.now)
                                             font.pixelSize: Theme.fontSmall
                                             color: Theme.outline
                                         }
@@ -250,11 +250,6 @@ Scope {
                         }
                     }
                 }
-            }
-
-            SystemClock {
-                id: clock
-                precision: SystemClock.Minutes
             }
         }
     }

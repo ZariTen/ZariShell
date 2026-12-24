@@ -347,12 +347,7 @@ Scope {
                         active: ShellState.panel === "tray"
                         activeFocusOnTab: true
                         framed: activeFocus
-                        Accessible.role: Accessible.Button
                         Accessible.name: active ? qsTr("Hide tray apps") : qsTr("Show tray apps")
-                        Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-                        Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-                        Keys.onEnterPressed: clicked({ button: Qt.LeftButton })
-                        Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
                         onClicked: {
                             ShellState.trayScreen = bar.screen;
                             ShellState.trayAnchorX = trayToggle.mapToItem(bar.contentItem, width / 2, height).x;
@@ -390,12 +385,7 @@ Scope {
                         passWheel: true
                         activeFocusOnTab: true
                         framed: activeFocus
-                        Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Quick settings")
-                        Accessible.onPressAction: clicked(null)
-                        Keys.onReturnPressed: clicked(null)
-                        Keys.onEnterPressed: clicked(null)
-                        Keys.onSpacePressed: clicked(null)
                         onClicked: ShellState.toggle("quicksettings")
                         onWheel: wheel => {
                             var pos = speakerStatus.mapFromItem(systemButton, wheel.x, wheel.y);
@@ -515,21 +505,16 @@ Scope {
 
                         StyledText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: ClockFormat.time(clock.date)
+                            text: ClockFormat.time(ClockFormat.now)
                             font.pixelSize: Theme.fontBody
                         }
                         StyledText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: ClockFormat.date(clock.date, false)
+                            text: ClockFormat.date(ClockFormat.now, false)
                             font.pixelSize: Theme.fontSmall
                         }
                     }
                 }
-            }
-
-            SystemClock {
-                id: clock
-                precision: SystemClock.Minutes
             }
         }
     }

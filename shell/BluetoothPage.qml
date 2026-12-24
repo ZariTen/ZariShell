@@ -84,7 +84,7 @@ QsPage {
 
     // Battery as 0..1 (BlueZ reports a fraction; tolerate a percentage).
     function batteryLevel(device) {
-        return Math.max(0, Math.min(1, device.battery > 1 ? device.battery / 100 : device.battery));
+        return Theme.clamp(device.battery > 1 ? device.battery / 100 : device.battery, 0, 1);
     }
 
     // -- Header actions and visual tree -------------------------------------

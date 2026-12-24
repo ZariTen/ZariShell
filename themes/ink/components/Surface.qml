@@ -20,7 +20,7 @@ Item {
         radius: control.radius
         color: "transparent"
         border.width: 1
-        border.color: Qt.rgba(look.ink.r, look.ink.g, look.ink.b, 0.22)
+        border.color: Theme.withAlpha(look.ink, 0.22)
     }
 
     Rectangle {

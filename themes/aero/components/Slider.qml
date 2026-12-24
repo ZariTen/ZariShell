@@ -33,7 +33,7 @@ Rectangle {
 
     Rectangle {
         visible: control.interactive
-        x: Math.max(0, Math.min(parent.width - width, (parent.width - 2) * control.shown - width / 2))
+        x: Theme.clamp((parent.width - 2) * control.shown - width / 2, 0, parent.width - width)
         anchors.verticalCenter: parent.verticalCenter
         width: parent.height + 2
         height: width

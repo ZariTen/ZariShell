@@ -30,7 +30,7 @@ Item {
         width: size
         height: size
         radius: size / 2
-        x: Math.max(0, Math.min(parent.width - width, parent.width * control.shown - width / 2))
+        x: control.thumbX(width)
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.textSurface
         border.width: 3

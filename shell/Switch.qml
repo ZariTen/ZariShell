@@ -15,7 +15,12 @@ Item {
     implicitHeight: Theme.px(22)
     opacity: enabled ? 1 : Theme.dim(0.45)
     activeFocusOnTab: true
-    Keys.onSpacePressed: control.toggled()
+    Accessible.role: Accessible.CheckBox
+    Accessible.checked: checked
+    Accessible.onToggleAction: if (enabled) control.toggled()
+    Keys.onSpacePressed: if (enabled) control.toggled()
+    Keys.onReturnPressed: if (enabled) control.toggled()
+    Keys.onEnterPressed: if (enabled) control.toggled()
     Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
     Loader {

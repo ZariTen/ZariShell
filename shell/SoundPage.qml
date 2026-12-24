@@ -137,13 +137,13 @@ QsPage {
             objectName: "microphoneVolume"
             Layout.fillWidth: true
             activeFocusOnTab: true
-            Accessible.role: Accessible.Slider
+            keyboardStep: false
             Accessible.name: qsTr("Microphone volume")
             value: page.micAudio?.volume ?? 0
             tone: page.micAudio?.muted ? "muted" : "normal"
             onMoved: ratio => {
                 if (page.micAudio)
-                    page.micAudio.volume = Math.max(0, Math.min(1, ratio));
+                    page.micAudio.volume = Theme.clamp(ratio, 0, 1);
             }
             // The slider sets 0–100%, but a source may already be boosted by
             // another mixer. Step down from that level without jumping to 100%.

@@ -19,12 +19,7 @@ RowLayout {
         visible: !!row.audio
         activeFocusOnTab: true
         framed: activeFocus
-        Accessible.role: Accessible.Button
         Accessible.name: row.audio?.muted ? qsTr("Unmute output") : qsTr("Mute output")
-        Accessible.onPressAction: clicked(null)
-        Keys.onReturnPressed: clicked(null)
-        Keys.onEnterPressed: clicked(null)
-        Keys.onSpacePressed: clicked(null)
         codepoint: ShellState.sinkGlyph(row.sink)
         onClicked: if (row.audio) row.audio.muted = !row.audio.muted
     }
@@ -33,7 +28,7 @@ RowLayout {
         Layout.fillWidth: true
         visible: !!row.audio
         activeFocusOnTab: true
-        Accessible.role: Accessible.Slider
+        keyboardStep: false
         Accessible.name: qsTr("Output volume")
         value: row.audio && !row.audio.muted ? Math.min(1, row.audio.volume) : 0
         onMoved: ratio => {
@@ -67,12 +62,7 @@ RowLayout {
         visible: row.showDetails
         activeFocusOnTab: true
         framed: activeFocus
-        Accessible.role: Accessible.Button
         Accessible.name: qsTr("Sound details")
-        Accessible.onPressAction: clicked(null)
-        Keys.onReturnPressed: clicked(null)
-        Keys.onEnterPressed: clicked(null)
-        Keys.onSpacePressed: clicked(null)
         codepoint: Icons.chevronRight
         onClicked: row.details()
     }

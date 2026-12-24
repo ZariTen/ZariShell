@@ -1,16 +1,17 @@
 .pragma library
 
+var desktopEscapes = { s: " ", n: "\n", t: "\t", r: "\r", "\\": "\\" };
+
 // Decode Desktop Entry string values once, independently of Exec tokenization.
 function decodeString(value) {
     if (typeof value !== "string" || value.indexOf("\u0000") >= 0)
         return null;
-    var escapes = {s: " ", n: "\n", t: "\t", r: "\r", "\\": "\\"};
     var result = "";
     for (var i = 0; i < value.length; i++) {
         if (value[i] !== "\\") {
             result += value[i];
         } else {
-            var decoded = escapes[value[++i]];
+            var decoded = desktopEscapes[value[++i]];
             if (decoded === undefined)
                 return null;
             result += decoded;
@@ -27,7 +28,7 @@ function parse(command, desktop, metadata) {
         // Desktop Entry string escaping precedes Exec quoting (a literal
         // backslash inside double quotes consequently needs four backslashes).
         command = command.replace(/\\([sntr\\])/g, function(match, ch) {
-            return ch === "s" ? " " : ch === "n" ? "\n" : ch === "t" ? "\t" : ch === "r" ? "\r" : ch === "\\" ? "\\" : match;
+            return desktopEscapes[ch] !== undefined ? desktopEscapes[ch] : match;
         });
         if (/[\x00-\x1f\x7f]/.test(command))
             return [];

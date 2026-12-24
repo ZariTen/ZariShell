@@ -159,11 +159,7 @@ Scope {
                         Switch {
                             id: bingSwitch
                             checked: Wallpaper.bingEnabled
-                            Accessible.role: Accessible.CheckBox
                             Accessible.name: bingLabel.text
-                            Accessible.checked: checked
-                            Accessible.onToggleAction: toggled()
-                            Keys.onReturnPressed: toggled()
                             Keys.onEscapePressed: ShellState.close()
                             KeyNavigation.down: grid
                             onToggled: Settings.set("bingWallpaper", !checked)

@@ -105,12 +105,6 @@ Scope {
         }
     }
 
-    component SectionDivider: Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.outlineVariant
-    }
-
     // -- Visual tree --------------------------------------------------------
     DropPanel {
         name: "sysmon"
@@ -188,7 +182,8 @@ Scope {
             }
         }
 
-        SectionDivider {
+        Divider {
+            Layout.fillWidth: true
             visible: SysStats.disks.length > 0
         }
 

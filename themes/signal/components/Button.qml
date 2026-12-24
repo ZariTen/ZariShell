@@ -11,10 +11,10 @@ Item {
         radius: look.corner
         visible: control.framed || control.lit || control.pressed
         sunken: control.pressed || control.active
-        light: control.lit ? Qt.tint(Theme.borderLight, Qt.rgba(control.tint.r, control.tint.g, control.tint.b, 0.3)) : Theme.borderLight
+        light: control.lit ? Qt.tint(Theme.borderLight, Theme.withAlpha(control.tint, 0.3)) : Theme.borderLight
         face: {
-            const base = control.pressed ? Theme.inset : (control.hovered ? Theme.surfaceContainerHigh : Theme.surfaceContainer);
-            return control.lit ? Qt.tint(base, Qt.rgba(control.tint.r, control.tint.g, control.tint.b, control.active ? 0.14 : 0.07)) : base;
+            var base = control.pressed ? Theme.inset : (control.hovered ? Theme.surfaceContainerHigh : Theme.surfaceContainer);
+            return control.lit ? Qt.tint(base, Theme.withAlpha(control.tint, control.active ? 0.14 : 0.07)) : base;
         }
     }
     Rectangle {

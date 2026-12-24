@@ -70,7 +70,7 @@ Item {
 
     function snapValue(rowSpec, ratio) {
         var stepped = rowSpec.min + Math.round(ratio * (rowSpec.max - rowSpec.min) / rowSpec.step) * rowSpec.step;
-        return Math.round(Math.max(rowSpec.min, Math.min(rowSpec.max, stepped)) * 100) / 100;
+        return Math.round(Theme.clamp(stepped, rowSpec.min, rowSpec.max) * 100) / 100;
     }
 
     function uniqueSorted(names) {
@@ -119,14 +119,14 @@ Item {
     // Position on a picker track as 0..1. Both ends are inset by the marker
     // radius, so the marker stays inside and the extremes are easy to hit.
     function trackRatio(position, length) {
-        return Math.max(0, Math.min(1, (position - pickMarkerRadius) / (length - 2 * pickMarkerRadius)));
+        return Theme.clamp((position - pickMarkerRadius) / (length - 2 * pickMarkerRadius), 0, 1);
     }
 
     // Save every pick as #rrggbb.
     function pickColor(hue, saturation, value) {
-        pickHue = Math.max(0, Math.min(1, hue));
-        pickSaturation = Math.max(0, Math.min(1, saturation));
-        pickValue = Math.max(0, Math.min(1, value));
+        pickHue = Theme.clamp(hue, 0, 1);
+        pickSaturation = Theme.clamp(saturation, 0, 1);
+        pickValue = Theme.clamp(value, 0, 1);
         Settings.set("accent", Qt.hsva(pickHue, pickSaturation, pickValue, 1).toString());
     }
 
@@ -285,11 +285,7 @@ Item {
                     active: row.accentMode === accentSource || activeFocus
                     activeFocusOnTab: true
                     passWheel: true
-                    Accessible.role: Accessible.Button
                     Accessible.name: modelData.label
-                    Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-                    Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-                    Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
                     onClicked: {
                         if (accentSource === "theme")
                             Settings.reset("accent");
@@ -350,11 +346,7 @@ Item {
                 icon.color: Theme.textSurfaceVariant
                 activeFocusOnTab: true
                 active: activeFocus
-                Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Restore %1 to default").arg(row.modelData.label)
-                Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-                Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-                Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
                 onClicked: {
                     numberEditor.cancelEditing();
                     Settings.reset(row.modelData.key);
@@ -410,38 +402,19 @@ Item {
             if (!visible)
                 return;
             filterInput.text = "";
-            filterInput.forceActiveFocus();
+            filterInput.focusInput();
             var selectedIndex = row.fontChoices.findIndex(choice => choice.family.toLowerCase() === row.savedFont.toLowerCase());
             fontList.positionViewAtIndex(Math.max(0, selectedIndex), ListView.Center);
         }
 
-        Field {
+        TextField {
+            id: filterInput
             Layout.fillWidth: true
             implicitHeight: Theme.px(30)
-            input: filterInput
-            TextInput {
-                id: filterInput
-                anchors.fill: parent
-                anchors.leftMargin: Theme.spacingS
-                anchors.rightMargin: Theme.spacingS
-                verticalAlignment: TextInput.AlignVCenter
-                color: Theme.textSurface
-                selectionColor: Theme.primary
-                selectedTextColor: Theme.textPrimary
-                font.family: Theme.font
-                font.pixelSize: Theme.fontBody
-                clip: true
-                onTextChanged: row.fontFilter = text
-                onAccepted: if (row.fontChoices.length > 0) row.pickFont(row.fontChoices[0].family)
-                Keys.onEscapePressed: row.fontListOpen = false
-                StyledText {
-                    anchors.fill: parent
-                    visible: filterInput.text === ""
-                    text: (row.installedFonts.length === 1 ? qsTr("Search %1 installed font") : qsTr("Search %1 installed fonts")).arg(row.installedFonts.length)
-                    color: Theme.textSurfaceVariant
-                    font.italic: true
-                }
-            }
+            placeholder: (row.installedFonts.length === 1 ? qsTr("Search %1 installed font") : qsTr("Search %1 installed fonts")).arg(row.installedFonts.length)
+            onTextChanged: row.fontFilter = text
+            onAccepted: if (row.fontChoices.length > 0) row.pickFont(row.fontChoices[0].family)
+            Keys.onEscapePressed: row.fontListOpen = false
         }
 
         ListView {
@@ -509,30 +482,17 @@ Item {
         height: Theme.px(34)
         spacing: Theme.spacingS
 
-        Field {
+        TextField {
+            id: hexInput
             Layout.fillWidth: true
-            input: hexInput
-            TextInput {
-                id: hexInput
-                anchors.fill: parent
-                anchors.leftMargin: Theme.spacingS
-                anchors.rightMargin: Theme.spacingS
-                verticalAlignment: TextInput.AlignVCenter
-                color: Theme.textSurface
-                selectionColor: Theme.primary
-                selectedTextColor: Theme.textPrimary
-                font.family: Theme.font
-                font.pixelSize: Theme.fontBody
-                clip: true
-                maximumLength: 9
-                activeFocusOnTab: true
-                Accessible.name: qsTr("Custom accent hex color")
-                text: /^#/.test(row.currentValue) ? row.currentValue : ""
-                onAccepted: {
-                    var trimmedHex = text.trim();
-                    if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmedHex))
-                        Settings.set("accent", trimmedHex);
-                }
+            maximumLength: 9
+            inputActiveFocusOnTab: true
+            accessibleName: qsTr("Custom accent hex color")
+            text: /^#/.test(row.currentValue) ? row.currentValue : ""
+            onAccepted: {
+                var trimmedHex = text.trim();
+                if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmedHex))
+                    Settings.set("accent", trimmedHex);
             }
         }
         Button {
@@ -541,11 +501,7 @@ Item {
             radius: Theme.radiusFull
             activeFocusOnTab: true
             active: activeFocus
-            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Choose custom accent color")
-            Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-            Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-            Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
             onClicked: row.colorPickerOpen = !row.colorPickerOpen
             Rectangle {
                 anchors.fill: parent

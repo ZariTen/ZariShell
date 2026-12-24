@@ -87,7 +87,7 @@ Scope {
         if (!sink || !sink.audio)
             return;
         sink.audio.muted = false;
-        sink.audio.volume = Math.max(0, Math.min(1.5, sink.audio.volume + delta));
+        sink.audio.volume = Theme.clamp(sink.audio.volume + delta, 0, 1.5);
         showAudio(true);
     }
 

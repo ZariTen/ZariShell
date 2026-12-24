@@ -11,9 +11,9 @@ Rectangle {
 
     gradient: Gradient {
         orientation: look.vertical ? Gradient.Vertical : Gradient.Horizontal
-        GradientStop { position: 0.0; color: Qt.rgba(look.ink.r, look.ink.g, look.ink.b, 0) }
+        GradientStop { position: 0.0; color: Theme.withAlpha(look.ink, 0) }
         GradientStop { position: 0.12; color: look.ink }
         GradientStop { position: 0.88; color: look.ink }
-        GradientStop { position: 1.0; color: Qt.rgba(look.ink.r, look.ink.g, look.ink.b, 0) }
+        GradientStop { position: 1.0; color: Theme.withAlpha(look.ink, 0) }
     }
 }

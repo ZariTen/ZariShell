@@ -14,7 +14,7 @@ ListView {
 
     function step(by) {
         keyActive = true;
-        cursor = Math.max(0, Math.min(count - 1, cursor + by));
+        cursor = Theme.clamp(cursor + by, 0, count - 1);
         positionViewAtIndex(cursor, ListView.Contain);
     }
 

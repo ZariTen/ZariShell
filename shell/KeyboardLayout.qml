@@ -18,7 +18,7 @@ Singleton {
     property string keymap: ""         // active layout's long name
     property bool capsLock: false
     readonly property bool several: codes.length > 1
-    readonly property string code: codes.length > 0 ? codes[Math.max(0, Math.min(index, codes.length - 1))] : ""
+    readonly property string code: codes.length > 0 ? codes[Theme.clamp(index, 0, codes.length - 1)] : ""
 
     signal switched(string code, string keymap)
 

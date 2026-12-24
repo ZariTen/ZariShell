@@ -30,6 +30,8 @@ Scope {
         WlrLayershell.namespace: "shell-polkit"
         WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+        readonly property Item secret: secretField.input
+
         onActiveChanged: {
             if (active) {
                 screen = ShellState.focusedScreen();
@@ -115,38 +117,22 @@ Scope {
                     text: agent.flow ? agent.flow.supplementaryMessage : ""
                 }
 
-                Rectangle {
+                TextField {
+                    id: secretField
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.spacingS
                     visible: agent.flow !== null && agent.flow.isResponseRequired
                     implicitHeight: Theme.px(48)
-                    radius: Theme.radius
-                    color: Theme.surfaceContainerHigh
-                    border.width: secret.activeFocus ? 2 : 1
-                    border.color: secret.activeFocus ? Theme.primaryIndicator : Theme.outlineVariant
-
-                    TextInput {
-                        id: secret
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.spacingL
-                        anchors.rightMargin: Theme.spacingL
-                        verticalAlignment: TextInput.AlignVCenter
-                        echoMode: agent.flow !== null && agent.flow.responseVisible ? TextInput.Normal : TextInput.Password
-                        passwordCharacter: "\u2022"
-                        color: Theme.textSurface
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontTitle
-                        clip: true
-                        onAccepted: window.submit()
-                        Keys.onEscapePressed: window.cancel()
-
-                        StyledText {
-                            anchors.fill: parent
-                            visible: secret.text === ""
-                            color: Theme.outline
-                            text: agent.flow ? agent.flow.inputPrompt : ""
-                        }
-                    }
+                    prominent: true
+                    horizontalPadding: Theme.spacingL
+                    echoMode: agent.flow !== null && agent.flow.responseVisible ? TextInput.Normal : TextInput.Password
+                    passwordCharacter: "\u2022"
+                    font.pixelSize: Theme.fontTitle
+                    placeholder: agent.flow ? agent.flow.inputPrompt : ""
+                    placeholderColor: Theme.outline
+                    placeholderItalic: false
+                    onAccepted: window.submit()
+                    Keys.onEscapePressed: window.cancel()
                 }
 
                 RowLayout {

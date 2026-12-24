@@ -13,9 +13,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: control.radius
-        color: Qt.rgba(look.ink.r, look.ink.g, look.ink.b, 0.08 * look.strength)
+        color: Theme.withAlpha(look.ink, 0.08 * look.strength)
         border.width: control.bordered ? 1 : 0
-        border.color: Qt.rgba(look.ink.r, look.ink.g, look.ink.b, 0.55 * look.strength)
+        border.color: Theme.withAlpha(look.ink, 0.55 * look.strength)
     }
 
     Rectangle {

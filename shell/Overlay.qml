@@ -204,7 +204,7 @@ Scope {
                     root.query = "";
                     search.text = "";
                     list.currentIndex = 0;
-                    search.forceActiveFocus();
+                    search.focusInput();
                 }
             }
 
@@ -259,20 +259,19 @@ Scope {
                             visible: root.mode === "clipboard" && ClipboardHistory.enabled
                             enabled: !ClipboardHistory.clearing
                             active: activeFocus
+                            keyboardActivate: false
                             text: qsTr("Clear clipboard")
-                            Accessible.role: Accessible.Button
                             Accessible.name: text
-                            Accessible.onPressAction: ClipboardHistory.clear()
                             onClicked: ClipboardHistory.clear()
                             Keys.onReturnPressed: clearFromKeyboard()
                             Keys.onEnterPressed: clearFromKeyboard()
                             Keys.onSpacePressed: clearFromKeyboard()
                             Keys.onEscapePressed: ShellState.close()
-                            Keys.onTabPressed: search.forceActiveFocus()
-                            Keys.onBacktabPressed: search.forceActiveFocus()
+                            Keys.onTabPressed: search.focusInput()
+                            Keys.onBacktabPressed: search.focusInput()
 
                             function clearFromKeyboard() {
-                                search.forceActiveFocus();
+                                search.focusInput();
                                 ClipboardHistory.clear();
                             }
                         }
@@ -402,61 +401,36 @@ Scope {
                     }
 
                     // Search box at the bottom
-                    Field {
+                    TextField {
+                        id: search
                         Layout.fillWidth: true
                         implicitHeight: Theme.px(32)
-                        input: search
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theme.spacingS
-                            anchors.rightMargin: Theme.spacingS
-                            spacing: Theme.spacingS
-
-                            TextInput {
-                                id: search
-                                Layout.fillWidth: true
-                                color: Theme.textSurface
-                                selectionColor: Theme.primaryContainer
-                                selectedTextColor: Theme.textPrimaryContainer
-                                font.family: Theme.font
-                                font.pixelSize: Theme.fontBody
-                                clip: true
-
-                                StyledText {
-                                    anchors.fill: parent
-                                    visible: search.text === ""
-                                    color: Theme.textSurfaceVariant
-                                    font.italic: true
-                                    text: root.currentLabels.placeholder
-                                }
-
-                                onTextChanged: {
-                                    root.query = text;
-                                    list.currentIndex = 0;
-                                }
-                                onAccepted: root.activate(list.currentIndex)
-                                Keys.onEscapePressed: ShellState.close()
-                                Keys.onUpPressed: list.decrementCurrentIndex()
-                                Keys.onDownPressed: list.incrementCurrentIndex()
-                                Keys.onTabPressed: {
-                                    if (clearClipboard.visible && clearClipboard.enabled)
-                                        clearClipboard.forceActiveFocus();
-                                    else
-                                        list.incrementCurrentIndex();
-                                }
-                                Keys.onBacktabPressed: {
-                                    if (clearClipboard.visible && clearClipboard.enabled)
-                                        clearClipboard.forceActiveFocus();
-                                    else
-                                        list.decrementCurrentIndex();
-                                }
-                            }
-
-                            MdIcon {
-                                codepoint: Icons.magnify
-                                color: Theme.textSurfaceVariant
-                            }
+                        selectionColor: Theme.primaryContainer
+                        selectedTextColor: Theme.textPrimaryContainer
+                        placeholder: root.currentLabels.placeholder
+                        onTextChanged: {
+                            root.query = text;
+                            list.currentIndex = 0;
+                        }
+                        onAccepted: root.activate(list.currentIndex)
+                        Keys.onEscapePressed: ShellState.close()
+                        Keys.onUpPressed: list.decrementCurrentIndex()
+                        Keys.onDownPressed: list.incrementCurrentIndex()
+                        Keys.onTabPressed: {
+                            if (clearClipboard.visible && clearClipboard.enabled)
+                                clearClipboard.forceActiveFocus();
+                            else
+                                list.incrementCurrentIndex();
+                        }
+                        Keys.onBacktabPressed: {
+                            if (clearClipboard.visible && clearClipboard.enabled)
+                                clearClipboard.forceActiveFocus();
+                            else
+                                list.decrementCurrentIndex();
+                        }
+                        trailing: MdIcon {
+                            codepoint: Icons.magnify
+                            color: Theme.textSurfaceVariant
                         }
                     }
                 }

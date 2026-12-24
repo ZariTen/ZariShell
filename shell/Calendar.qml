@@ -46,20 +46,18 @@ Scope {
             Layout.fillWidth: true
             spacing: 0
             StyledText {
-                text: ClockFormat.time(clock.date)
+                text: ClockFormat.time(ClockFormat.now)
                 font.pixelSize: Theme.fontLarge
                 font.weight: Theme.fontDisplayWeight
             }
             StyledText {
-                text: ClockFormat.date(clock.date, true)
+                text: ClockFormat.date(ClockFormat.now, true)
                 color: Theme.accent
             }
         }
 
-        Rectangle {
+        Divider {
             Layout.fillWidth: true
-            implicitHeight: 1
-            color: Theme.outlineVariant
         }
 
         // Month navigation
@@ -119,7 +117,7 @@ Scope {
                     id: day
                     required property var modelData
                     readonly property bool inMonth: modelData.getMonth() === root.month
-                    readonly property bool today: modelData.toDateString() === clock.date.toDateString()
+                    readonly property bool today: modelData.toDateString() === ClockFormat.now.toDateString()
 
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
@@ -152,11 +150,6 @@ Scope {
 
     // -- Lifecycle and background objects -----------------------------------
     Component.onCompleted: goToday()
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
 
     Connections {
         target: ShellState

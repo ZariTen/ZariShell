@@ -52,7 +52,7 @@ Item {
         height: parent.height + Theme.px(8)
         width: height * 1.7
         radius: height / 2
-        x: Math.max(0, Math.min(parent.width - width, parent.width * control.shown - width / 2))
+        x: control.thumbX(width)
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.lightSurfaces ? Theme.textSurface : "#ffffff"
         scale: control.pressed ? 1.2 : (control.hovered ? 1.08 : 1)

@@ -36,7 +36,7 @@ Singleton {
             let deltaTotal = totalTicks - previousCpuSample.total;
             let deltaIdle = idleTicks - previousCpuSample.idle;
             if (deltaTotal > 0)
-                cpu = Math.max(0, Math.min(1, 1 - deltaIdle / deltaTotal));
+                cpu = Theme.clamp(1 - deltaIdle / deltaTotal, 0, 1);
         }
         previousCpuSample = { idle: idleTicks, total: totalTicks };
 

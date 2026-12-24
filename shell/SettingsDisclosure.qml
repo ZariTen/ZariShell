@@ -14,11 +14,7 @@ Button {
     activeFocusOnTab: true
     active: expanded || activeFocus
     passWheel: true
-    Accessible.role: Accessible.Button
     Accessible.name: detail ? text + ": " + detail : text
-    Accessible.onPressAction: clicked({ button: Qt.LeftButton })
-    Keys.onReturnPressed: clicked({ button: Qt.LeftButton })
-    Keys.onSpacePressed: clicked({ button: Qt.LeftButton })
 
     RowLayout {
         id: content
