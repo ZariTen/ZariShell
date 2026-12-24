@@ -10,7 +10,6 @@ ColumnLayout {
     property int codepoint: 0
     property string title: ""
     property bool shown: false
-    property bool showBack: true
     default property alias content: body.data
     property alias trailing: tail.data
     signal back
@@ -36,7 +35,6 @@ ColumnLayout {
         spacing: Theme.spacingS
 
         IconButton {
-            visible: page.showBack
             activeFocusOnTab: true
             framed: activeFocus
             Accessible.role: Accessible.Button

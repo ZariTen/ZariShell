@@ -51,7 +51,6 @@ function harness(calls, settings = {}) {
                 vm.runInContext(source.match(/id: finishTimer[\s\S]*?onTriggered: ([^\n]+)/)[1], context);
             }
         },
-        networkChanged() {},
         Qt: { callLater: (fn, ...args) => queue.push(() => fn(...args)) }
     });
     context.page = context;

@@ -14,10 +14,9 @@ function expression(query) {
     if (depth !== 0)
         return "";
     if (text.charAt(0) === "=") {
-        text = text.slice(1).trim();
-        if (text === "" || (text.charAt(0) === "-" && !/^-\s*(?:\d|\(|\.|[a-zA-Z_])/.test(text)))
+        if (candidate === "" || (candidate.charAt(0) === "-" && !/^-\s*(?:\d|\(|\.|[a-zA-Z_])/.test(candidate)))
             return "";
-        return text;
+        return candidate;
     }
     return /\d/.test(text) && /^[\d\s.+\-*/%^()]+$/.test(text)
         && /[+*/%^]|\d\s*-|^-|[()]/.test(text) ? text : "";

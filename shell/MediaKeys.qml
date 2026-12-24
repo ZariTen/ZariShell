@@ -63,7 +63,7 @@ Scope {
         var audio = sink ? sink.audio : null;
         if (!audio)
             return;
-        var text = audio.muted ? "Muted" : Math.round(audio.volume * 100) + "%";
+        var text = audio.muted ? qsTr("Muted") : Math.round(audio.volume * 100) + "%";
         var what = audio.muted ? "muted" : "volume";
         if (!force && open && kind === what && label === text)
             return;

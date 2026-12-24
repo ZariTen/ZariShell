@@ -26,7 +26,8 @@ Item {
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.lighter(control.color, 1.18) }
             GradientStop { position: 1.0; color: control.color }
-        }    }
+        }
+    }
 
     GlassEdge {
         anchors.fill: parent

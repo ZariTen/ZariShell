@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
-import Quickshell.Widgets
 
 // Dropdown media player under the bar's media button.
 Scope {

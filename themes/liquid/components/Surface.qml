@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs
 
 // Liquid Glass surface: a lightly tinted pane (the compositor blurs what is
-// behind it; see the README), light caught in the top of the glass, the
+// behind it; see docs/CONFIGURATION.md), light caught in the top of the glass, the
 // specular GlassEdge rim and a soft drop shadow. `control` is the generic
 // Surface.
 Item {

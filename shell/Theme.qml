@@ -19,7 +19,7 @@ import Quickshell.Io
 // "accent" (the accent seed) or { "h", "s", "l", "a" }: a tone whose hue is
 // offset by h from the accent hue, and whose saturation and lightness follow
 // the accent setting (see accentTone). "accent" is "wallpaper" (hue sampled
-// from the current wallpaper) or a color. Every token is listed in README.md.
+// from the current wallpaper) or a color. Every token is listed in docs/THEMES.md.
 //
 // A theme sets colors, corner radii, motion and component looks.
 // Font preferences, sizes, spacing and bar layout come from user settings.
@@ -200,7 +200,6 @@ Singleton {
     readonly property var activeAccent: resolveAccent(themeAccent, spec.accent === "wallpaper")
     readonly property bool wallpaperPastel: activeAccent.pastel
     readonly property string accentMode: activeAccent.mode
-    readonly property bool wallpaperAccent: accentMode === "wallpaper"
     readonly property color accentSeed: activeAccent.seed
     readonly property real hue: activeAccent.hue
 

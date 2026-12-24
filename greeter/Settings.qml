@@ -12,8 +12,4 @@ Singleton {
     function get(key, fallback) {
         return fallback;
     }
-
-    function has(key) {
-        return false;
-    }
 }

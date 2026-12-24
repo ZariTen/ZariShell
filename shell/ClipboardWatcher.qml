@@ -6,6 +6,7 @@ Scope {
     id: root
     readonly property bool enabled: Theme.clipboardHistory
     readonly property bool shouldWatch: enabled && !ClipboardHistory.clearing
+    // Test hooks: read by tests/clipboard-privacy.qml.
     readonly property bool watching: watcher.running
     readonly property bool restartPending: restart.running
 

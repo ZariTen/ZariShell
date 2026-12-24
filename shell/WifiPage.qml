@@ -46,9 +46,6 @@ QsPage {
         return list;
     }
 
-    // -- Signals ------------------------------------------------------------
-    signal networkChanged
-
     codepoint: 0xF05A9 // md-wifi
     title: qsTr("Wi-Fi")
 
@@ -330,7 +327,6 @@ QsPage {
         if (connectProcess.code === 0) {
             error = "";
             refresh(false);
-            networkChanged();
             return;
         }
         var errorLine = stderrText.split("\n").filter(line => line.trim() !== "")[0] || qsTr("Couldn't connect.");
@@ -743,7 +739,6 @@ QsPage {
         id: radioToggle
         environment: ({ LC_ALL: "C" })
         onExited: {
-            page.networkChanged();
             if (page.radioOn)
                 afterEnable.restart();
             else
@@ -772,9 +767,6 @@ QsPage {
     Process {
         id: disconnectProcess
         environment: ({ LC_ALL: "C" })
-        onExited: {
-            page.refresh(false);
-            page.networkChanged();
-        }
+        onExited: page.refresh(false)
     }
 }

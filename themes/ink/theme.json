@@ -51,9 +51,7 @@
     "radiusSmall": 0,
     "radius": 0,
     "radiusLarge": 0,
-    "radiusFull": 999,
-    "radiusFrame": 0,
-    "barRadius": 0
+    "radiusFrame": 0
   },
   "motion": {
     "durShort": 180,

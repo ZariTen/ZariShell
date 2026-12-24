@@ -11,7 +11,6 @@ Item {
     property color iconColor: Theme.textSurface
     property string title: ""
     property string subtitle: ""
-    property color subtitleColor: Theme.textSurfaceVariant
     property bool highlighted: false   // e.g. the connected entry
     property bool current: false       // keyboard focus ring
     property bool busy: false
@@ -84,7 +83,7 @@ Item {
                 visible: text !== ""
                 text: row.subtitle
                 font.pixelSize: Theme.fontSmall
-                color: row.subtitleColor
+                color: Theme.textSurfaceVariant
             }
         }
 

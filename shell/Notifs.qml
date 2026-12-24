@@ -117,6 +117,7 @@ Singleton {
         var previousHistory = history.slice();
         popups = [];
         history = [];
+        times = {};
         unread = 0;
         for (var i = 0; i < previousHistory.length; i++)
             previousHistory[i].dismiss();
@@ -157,6 +158,7 @@ Singleton {
             notification.closed.connect(() => {
                 root.popups = root.without(root.popups, notification);
                 root.history = root.without(root.history, notification);
+                delete root.times[notification.id];
             });
             root.history = [notification].concat(root.history).slice(0, Theme.notificationHistoryLimit);
             if (!root.dnd || notification.urgency === NotificationUrgency.Critical) {

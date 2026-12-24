@@ -7,8 +7,6 @@ Item {
     property color face: Theme.surfaceContainer
     property real radius: Theme.radius
     property bool sunken: false
-    property bool attachedTop: false
-    property bool attachedSides: false
     property color light: Theme.borderLight
     property color dark: Theme.border
     property real sheen: 1.07

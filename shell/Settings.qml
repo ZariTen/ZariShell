@@ -38,10 +38,6 @@ Singleton {
         return rawValue;
     }
 
-    function has(key) {
-        return values[key] !== undefined && values[key] !== null;
-    }
-
     function isModified(key, defaultValue) {
         var value = get(key, defaultValue);
         if (typeof value === "number" && typeof defaultValue === "number")

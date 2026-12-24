@@ -59,14 +59,12 @@
     "radiusSmall": 8,
     "radius": 14,
     "radiusLarge": 22,
-    "radiusFull": 999,
     "radiusFrame": 28,
     "barRadius": 999
   },
   "motion": {
     "durShort": 160,
     "durMedium": 300,
-    "durLong": 480,
-    "standard": [0.2, 0, 0, 1, 1, 1]
+    "durLong": 480
   }
 }

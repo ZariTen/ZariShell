@@ -4,8 +4,6 @@ import qs
 Bevel {
     face: control.color
     radius: control.radius
-    attachedTop: control.attachedTop
-    attachedSides: control.attachedSides
 
     // headerHeight is nominal, not the bottom of the panel's laid-out title.
     Rectangle {
