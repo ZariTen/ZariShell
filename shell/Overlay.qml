@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Widgets
 import "Icons.js" as Icons
 
@@ -171,31 +170,16 @@ Scope {
     Variants {
         model: Quickshell.screens
 
-        PanelWindow {
+        ModalLayer {
             id: window
 
             required property var modelData
             readonly property bool focusedHere: root.listPanel && ShellState.isFocusedScreen(modelData)
 
             screen: modelData
-            visible: focusedHere || card.animating
-            color: "transparent"
-            aboveWindows: true
-            exclusionMode: ExclusionMode.Ignore
-            // Drop input immediately while fading out so Hyprland refocuses the
-            // current workspace instead of hitting the closing layer surface.
-            mask: focusedHere ? null : emptyMask
-            readonly property Region emptyMask: Region {}
-
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
-            WlrLayershell.namespace: "shell-panel"
-            WlrLayershell.keyboardFocus: focusedHere ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            active: focusedHere
+            keepVisible: card.animating
+            scrimVisible: true
 
             onFocusedHereChanged: {
                 if (focusedHere) {
@@ -206,18 +190,6 @@ Scope {
                     list.currentIndex = 0;
                     search.focusInput();
                 }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.scrim
-                opacity: card.shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.durMedium } }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: ShellState.close()
             }
 
             // Centered window for every list panel.
@@ -233,22 +205,12 @@ Scope {
                     spacing: Theme.spacingS
 
                     // Header (title-bar band)
-                    RowLayout {
-                        Layout.fillWidth: true
+                    PanelHeader {
                         Layout.preferredHeight: Theme.px(28)
-                        spacing: Theme.spacingS
+                        codepoint: root.currentLabels.glyph
+                        title: root.currentLabels.title
+                        trailingSpacing: Theme.spacingS
 
-                        MdIcon {
-                            codepoint: root.currentLabels.glyph
-                            color: Theme.accent
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.currentLabels.title
-                            font.pixelSize: Theme.fontTitle
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
-                        }
                         StyledText {
                             text: (list.count === 1 ? qsTr("%1 item") : qsTr("%1 items")).arg(list.count)
                             color: Theme.textSurfaceVariant

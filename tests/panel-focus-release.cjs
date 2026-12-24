@@ -26,16 +26,18 @@ for (const file of qmlFiles) {
     );
 }
 
-const expectedPanels = [
-    'AuthDialog.qml',
-    'DropPanel.qml',
-    'MediaPanel.qml',
-    'NotificationCenter.qml',
-    'Overlay.qml',
-    'SettingsPanel.qml',
-    'WallpaperPicker.qml',
-];
-assert.deepEqual(interactivePanels.sort(), expectedPanels);
+const expectedKeyboardLayers = ['ModalLayer.qml'];
+assert.deepEqual(interactivePanels.sort(), expectedKeyboardLayers);
+
+// Every interactive modal panel must go through ModalLayer (directly or via DropPanel).
+for (const file of ['AuthDialog.qml', 'DropPanel.qml', 'Overlay.qml', 'SettingsPanel.qml', 'WallpaperPicker.qml']) {
+    const source = fs.readFileSync(path.join(shellDir, file), 'utf8');
+    assert.match(source, /\bModalLayer\s*\{/, `${file} must use ModalLayer for focus-release masking`);
+}
+for (const file of ['MediaPanel.qml', 'NotificationCenter.qml']) {
+    const source = fs.readFileSync(path.join(shellDir, file), 'utf8');
+    assert.match(source, /\bDropPanel\s*\{/, `${file} must use DropPanel (backed by ModalLayer)`);
+}
 
 const barSource = fs.readFileSync(path.join(shellDir, 'Bar.qml'), 'utf8');
 assert.match(

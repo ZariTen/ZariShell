@@ -69,28 +69,15 @@ Scope {
         canGoBack: root.page !== "main"
         onBack: ShellState.quickSettingsPage = "main"
 
-        ColumnLayout {
+        QsPage {
             id: mainPage
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-            visible: root.page === "main"
-            onVisibleChanged: if (visible) mainFade.restart()
+            showBack: false
+            codepoint: Icons.cog
+            title: qsTr("Quick settings")
+            shown: root.page === "main"
+            bodySpacing: Theme.spacingM
 
-            NumberAnimation {
-                id: mainFade
-                target: mainPage
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: Theme.durMedium
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.standard
-            }
-
-            PanelHeader {
-                codepoint: Icons.cog
-                title: qsTr("Quick settings")
-
+            trailing: [
                 // Active keyboard layout; click for the next one.
                 Button {
                     visible: KeyboardLayout.several
@@ -112,17 +99,17 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
-                }
+                },
                 IconButton {
                     codepoint: Icons.tune
                     onClicked: ShellState.toggle("settings")
-                }
+                },
                 IconButton {
                     codepoint: Icons.power
                     icon.color: Theme.error
                     onClicked: ShellState.toggle("power")
                 }
-            }
+            ]
 
             OutputVolume {
                 sink: root.sink

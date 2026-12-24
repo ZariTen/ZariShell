@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
-import Quickshell.Wayland
 import "Icons.js" as Icons
 
 // Dropdown media player under the bar's media button.
@@ -65,313 +64,233 @@ Scope {
     }
 
     // -- Visual tree --------------------------------------------------------
-    Variants {
-        model: Quickshell.screens
+    DropPanel {
+        name: "media"
+        align: "center"
+        cardWidth: Theme.widthPx(440)
 
-        PanelWindow {
-            id: window
+        PanelHeader {
+            codepoint: Icons.music
+            title: root.player ? (root.player.identity || qsTr("Media")) : qsTr("Nothing playing")
+        }
 
-            required property var modelData
-            readonly property bool focusedHere: root.open && ShellState.isFocusedScreen(modelData)
+        // Player switcher (only with several players)
+        Flow {
+            Layout.fillWidth: true
+            visible: root.players.length > 1
+            spacing: Theme.spacingXs
 
-            screen: modelData
-            visible: focusedHere || card.opacity > 0
-            color: "transparent"
-            aboveWindows: true
-            exclusionMode: ExclusionMode.Ignore
-            mask: focusedHere ? null : emptyMask
-            readonly property Region emptyMask: Region {}
+            Repeater {
+                model: root.players
 
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
+                delegate: Button {
+                    id: chip
+                    required property var modelData
+                    implicitWidth: chipText.implicitWidth + Theme.spacingM * 2
+                    implicitHeight: Theme.px(26)
+                    framed: true
+                    active: modelData === root.player
+                    onClicked: ShellState.chosenPlayer = chip.modelData
+
+                    StyledText {
+                        id: chipText
+                        anchors.centerIn: parent
+                        text: (chip.modelData.isPlaying ? "\u25b6 " : "") + (chip.modelData.identity || qsTr("Player"))
+                        font.pixelSize: Theme.fontSmall
+                    }
+                }
             }
+        }
 
-            WlrLayershell.namespace: "shell-panel"
-            WlrLayershell.keyboardFocus: focusedHere ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-            onFocusedHereChanged: if (focusedHere) card.forceActiveFocus()
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: ShellState.close()
-            }
+        // Art + metadata
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingL
 
             Item {
-                id: card
-
-                readonly property bool shown: window.focusedHere
-                readonly property var activePlayer: root.player
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Theme.barSpace + Theme.gap + (shown ? 0 : -16)
-                width: Theme.widthPx(440)
-                height: column.implicitHeight + Theme.spacingL * 2
-                opacity: shown ? 1 : 0
-                focus: true
-                Keys.onEscapePressed: ShellState.close()
-
-                Behavior on opacity { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.standard } }
-                Behavior on y { NumberAnimation { duration: Theme.durLong; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized } }
-                Behavior on height { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.standard } }
+                implicitWidth: Theme.px(128)
+                implicitHeight: Theme.px(128)
 
                 Surface {
                     anchors.fill: parent
-                    color: Theme.panel
-                    headerHeight: Theme.px(44)
+                    radius: Theme.radiusLarge
+                    visible: !art.visible
+
+                    MdIcon {
+                        anchors.centerIn: parent
+                        codepoint: Icons.music
+                        font.pixelSize: Theme.iconPx(56)
+                        color: Theme.accent
+                    }
                 }
 
-                MouseArea {
+                Frame {
+                    id: art
                     anchors.fill: parent
-                }
+                    visible: artImage.status === Image.Ready
+                    radius: Theme.radiusLarge
+                    color: "transparent"
+                    bordered: true
 
-                ColumnLayout {
-                    id: column
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Theme.spacingL
-                    spacing: Theme.spacingM
-
-                    // Header
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.spacingS
-
-                        MdIcon {
-                            codepoint: Icons.music
-                            color: Theme.accent
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: card.activePlayer ? (card.activePlayer.identity || qsTr("Media")) : qsTr("Nothing playing")
-                            font.pixelSize: Theme.fontTitle
-                            font.weight: Font.DemiBold
-                        }
-                    }
-
-                    // Player switcher (only with several players)
-                    Flow {
-                        Layout.fillWidth: true
-                        visible: root.players.length > 1
-                        spacing: Theme.spacingXs
-
-                        Repeater {
-                            model: root.players
-
-                            delegate: Button {
-                                id: chip
-                                required property var modelData
-                                implicitWidth: chipText.implicitWidth + Theme.spacingM * 2
-                                implicitHeight: Theme.px(26)
-                                framed: true
-                                active: modelData === card.activePlayer
-                                onClicked: ShellState.chosenPlayer = chip.modelData
-
-                                StyledText {
-                                    id: chipText
-                                    anchors.centerIn: parent
-                                    text: (chip.modelData.isPlaying ? "\u25b6 " : "") + (chip.modelData.identity || qsTr("Player"))
-                                    font.pixelSize: Theme.fontSmall
-                                }
-                            }
-                        }
-                    }
-
-                    // Art + metadata
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.spacingL
-
-                        Item {
-                            implicitWidth: Theme.px(128)
-                            implicitHeight: Theme.px(128)
-
-                            Surface {
-                                anchors.fill: parent
-                                radius: Theme.radiusLarge
-                                visible: !art.visible
-
-                                MdIcon {
-                                    anchors.centerIn: parent
-                                    codepoint: Icons.music
-                                    font.pixelSize: Theme.iconPx(56)
-                                    color: Theme.accent
-                                }
-                            }
-
-                            Frame {
-                                id: art
-                                anchors.fill: parent
-                                visible: artImage.status === Image.Ready
-                                radius: Theme.radiusLarge
-                                color: "transparent"
-                                bordered: true
-
-                                Image {
-                                    id: artImage
-                                    anchors.fill: parent
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    sourceSize.width: 256
-                                    sourceSize.height: 256
-                                    source: card.activePlayer ? card.activePlayer.trackArtUrl : ""
-                                }
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: Theme.px(2)
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: card.activePlayer ? (card.activePlayer.trackTitle || qsTr("Unknown title")) : ""
-                                font.pixelSize: Theme.fontTitle + 2
-                                font.weight: Font.Bold
-                                wrapMode: Text.WordWrap
-                                maximumLineCount: 2
-                            }
-                            StyledText {
-                                Layout.fillWidth: true
-                                visible: text !== ""
-                                text: card.activePlayer ? card.activePlayer.trackArtist : ""
-                                color: Theme.accent
-                            }
-                            StyledText {
-                                Layout.fillWidth: true
-                                visible: text !== ""
-                                text: card.activePlayer ? card.activePlayer.trackAlbum : ""
-                                color: Theme.textSurfaceVariant
-                                font.pixelSize: Theme.fontSmall + 1
-                            }
-                        }
-                    }
-
-                    // Seek bar
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        visible: card.activePlayer !== null && card.activePlayer.lengthSupported && card.activePlayer.length > 0
-                        spacing: Theme.px(2)
-
-                        Slider {
-                            id: seek
-                            Layout.fillWidth: true
-                            implicitHeight: Theme.px(12)
-                            tone: "accent"
-                            interactive: card.activePlayer !== null && card.activePlayer.canSeek
-                            value: card.activePlayer && card.activePlayer.length > 0 ? Math.min(1, card.activePlayer.position / card.activePlayer.length) : 0
-                            onReleased: ratio => {
-                                if (card.activePlayer && card.activePlayer.canSeek)
-                                    card.activePlayer.position = ratio * card.activePlayer.length;
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: root.formatDuration(card.activePlayer ? (seek.pressed ? seek.shown * card.activePlayer.length : card.activePlayer.position) : 0)
-                                font.pixelSize: Theme.fontSmall
-                                color: Theme.textSurfaceVariant
-                            }
-                            StyledText {
-                                text: root.formatDuration(card.activePlayer ? card.activePlayer.length : 0)
-                                font.pixelSize: Theme.fontSmall
-                                color: Theme.textSurfaceVariant
-                            }
-                        }
-                    }
-
-                    // Per-player volume (MPRIS)
-                    RowLayout {
-                        Layout.fillWidth: true
-                        visible: root.hasVolume
-                        spacing: Theme.spacingS
-
-                        IconButton {
-                            codepoint: ShellState.volumeGlyph(root.volume, root.muted)
-                            icon.color: root.muted ? Theme.outline : Theme.textSurface
-                            onClicked: root.toggleMute()
-                        }
-
-                        Slider {
-                            id: volSlider
-                            Layout.fillWidth: true
-                            value: root.volume
-                            onMoved: ratio => root.setVolume(ratio)
-                        }
-
-                        StyledText {
-                            Layout.preferredWidth: Theme.px(40)
-                            horizontalAlignment: Text.AlignRight
-                            text: root.muted ? qsTr("Muted") : Math.round((volSlider.pressed ? volSlider.shown : root.volume) * 100) + "%"
-                            font.pixelSize: Theme.fontSmall
-                            color: Theme.textSurfaceVariant
-                        }
-                    }
-
-                    // Transport controls
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: Theme.spacingS
-
-                        IconButton {
-                            visible: card.activePlayer !== null && card.activePlayer.shuffleSupported
-                            implicitWidth: Theme.px(34)
-                            active: card.activePlayer !== null && card.activePlayer.shuffle
-                            codepoint: active ? Icons.shuffle : Icons.shuffleDisabled
-                            icon.color: active ? Theme.accent : Theme.textSurfaceVariant
-                            onClicked: card.activePlayer.shuffle = !card.activePlayer.shuffle
-                        }
-
-                        IconButton {
-                            implicitWidth: Theme.px(44)
-                            implicitHeight: Theme.px(40)
-                            framed: true
-                            enabled: card.activePlayer !== null && card.activePlayer.canGoPrevious
-                            opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: Icons.skipPrevious
-                            icon.font.pixelSize: Theme.iconPx(22)
-                            onClicked: card.activePlayer.previous()
-                        }
-
-                        IconButton {
-                            implicitWidth: Theme.px(56)
-                            implicitHeight: Theme.px(48)
-                            framed: true
-                            active: true
-                            enabled: card.activePlayer !== null && card.activePlayer.canTogglePlaying
-                            opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: card.activePlayer && card.activePlayer.isPlaying ? Icons.pause : Icons.play
-                            icon.font.pixelSize: Theme.iconPx(28)
-                            onClicked: card.activePlayer.togglePlaying()
-                        }
-
-                        IconButton {
-                            implicitWidth: Theme.px(44)
-                            implicitHeight: Theme.px(40)
-                            framed: true
-                            enabled: card.activePlayer !== null && card.activePlayer.canGoNext
-                            opacity: enabled ? 1 : Theme.dim(0.4)
-                            codepoint: Icons.skipNext
-                            icon.font.pixelSize: Theme.iconPx(22)
-                            onClicked: card.activePlayer.next()
-                        }
-
-                        IconButton {
-                            visible: card.activePlayer !== null && card.activePlayer.loopSupported
-                            implicitWidth: Theme.px(34)
-                            active: card.activePlayer !== null && card.activePlayer.loopState !== MprisLoopState.None
-                            codepoint: root.loopStateGlyph(card.activePlayer ? card.activePlayer.loopState : MprisLoopState.None)
-                            icon.color: active ? Theme.accent : Theme.textSurfaceVariant
-                            onClicked: card.activePlayer.loopState = root.nextLoopState(card.activePlayer.loopState)
-                        }
+                    Image {
+                        id: artImage
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize.width: 256
+                        sourceSize.height: 256
+                        source: root.player ? root.player.trackArtUrl : ""
                     }
                 }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: Theme.px(2)
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: root.player ? (root.player.trackTitle || qsTr("Unknown title")) : ""
+                    font.pixelSize: Theme.fontTitle + 2
+                    font.weight: Font.Bold
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.player ? root.player.trackArtist : ""
+                    color: Theme.accent
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.player ? root.player.trackAlbum : ""
+                    color: Theme.textSurfaceVariant
+                    font.pixelSize: Theme.fontSmall + 1
+                }
+            }
+        }
+
+        // Seek bar
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.player !== null && root.player.lengthSupported && root.player.length > 0
+            spacing: Theme.px(2)
+
+            Slider {
+                id: seek
+                Layout.fillWidth: true
+                implicitHeight: Theme.px(12)
+                tone: "accent"
+                interactive: root.player !== null && root.player.canSeek
+                value: root.player && root.player.length > 0 ? Math.min(1, root.player.position / root.player.length) : 0
+                onReleased: ratio => {
+                    if (root.player && root.player.canSeek)
+                        root.player.position = ratio * root.player.length;
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                StyledText {
+                    Layout.fillWidth: true
+                    text: root.formatDuration(root.player ? (seek.pressed ? seek.shown * root.player.length : root.player.position) : 0)
+                    font.pixelSize: Theme.fontSmall
+                    color: Theme.textSurfaceVariant
+                }
+                StyledText {
+                    text: root.formatDuration(root.player ? root.player.length : 0)
+                    font.pixelSize: Theme.fontSmall
+                    color: Theme.textSurfaceVariant
+                }
+            }
+        }
+
+        // Per-player volume (MPRIS)
+        RowLayout {
+            Layout.fillWidth: true
+            visible: root.hasVolume
+            spacing: Theme.spacingS
+
+            IconButton {
+                codepoint: ShellState.volumeGlyph(root.volume, root.muted)
+                icon.color: root.muted ? Theme.outline : Theme.textSurface
+                onClicked: root.toggleMute()
+            }
+
+            Slider {
+                id: volSlider
+                Layout.fillWidth: true
+                value: root.volume
+                onMoved: ratio => root.setVolume(ratio)
+            }
+
+            StyledText {
+                Layout.preferredWidth: Theme.px(40)
+                horizontalAlignment: Text.AlignRight
+                text: root.muted ? qsTr("Muted") : Math.round((volSlider.pressed ? volSlider.shown : root.volume) * 100) + "%"
+                font.pixelSize: Theme.fontSmall
+                color: Theme.textSurfaceVariant
+            }
+        }
+
+        // Transport controls
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Theme.spacingS
+
+            IconButton {
+                visible: root.player !== null && root.player.shuffleSupported
+                implicitWidth: Theme.px(34)
+                active: root.player !== null && root.player.shuffle
+                codepoint: active ? Icons.shuffle : Icons.shuffleDisabled
+                icon.color: active ? Theme.accent : Theme.textSurfaceVariant
+                onClicked: root.player.shuffle = !root.player.shuffle
+            }
+
+            IconButton {
+                implicitWidth: Theme.px(44)
+                implicitHeight: Theme.px(40)
+                framed: true
+                enabled: root.player !== null && root.player.canGoPrevious
+                opacity: enabled ? 1 : Theme.dim(0.4)
+                codepoint: Icons.skipPrevious
+                icon.font.pixelSize: Theme.iconPx(22)
+                onClicked: root.player.previous()
+            }
+
+            IconButton {
+                implicitWidth: Theme.px(56)
+                implicitHeight: Theme.px(48)
+                framed: true
+                active: true
+                enabled: root.player !== null && root.player.canTogglePlaying
+                opacity: enabled ? 1 : Theme.dim(0.4)
+                codepoint: root.player && root.player.isPlaying ? Icons.pause : Icons.play
+                icon.font.pixelSize: Theme.iconPx(28)
+                onClicked: root.player.togglePlaying()
+            }
+
+            IconButton {
+                implicitWidth: Theme.px(44)
+                implicitHeight: Theme.px(40)
+                framed: true
+                enabled: root.player !== null && root.player.canGoNext
+                opacity: enabled ? 1 : Theme.dim(0.4)
+                codepoint: Icons.skipNext
+                icon.font.pixelSize: Theme.iconPx(22)
+                onClicked: root.player.next()
+            }
+
+            IconButton {
+                visible: root.player !== null && root.player.loopSupported
+                implicitWidth: Theme.px(34)
+                active: root.player !== null && root.player.loopState !== MprisLoopState.None
+                codepoint: root.loopStateGlyph(root.player ? root.player.loopState : MprisLoopState.None)
+                icon.color: active ? Theme.accent : Theme.textSurfaceVariant
+                onClicked: root.player.loopState = root.nextLoopState(root.player.loopState)
             }
         }
     }

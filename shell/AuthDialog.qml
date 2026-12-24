@@ -2,33 +2,19 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Polkit
-import Quickshell.Wayland
 import "Icons.js" as Icons
 
 Scope {
     // -- Visual tree --------------------------------------------------------
-    PanelWindow {
+    ModalLayer {
         id: window
 
-        readonly property bool active: agent.isActive && agent.flow !== null
-
-        screen: ShellState.focusedScreen()
-        visible: active || card.animating
-        color: "transparent"
-        aboveWindows: true
-        exclusionMode: ExclusionMode.Ignore
-        mask: active ? null : emptyMask
-        readonly property Region emptyMask: Region {}
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        WlrLayershell.namespace: "shell-polkit"
-        WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        active: agent.isActive && agent.flow !== null
+        keepVisible: card.animating
+        layerNamespace: "shell-polkit"
+        scrimVisible: true
+        scrimColor: Theme.scrimStrong
+        dismissOnScrim: false
 
         readonly property Item secret: secretField.input
 
@@ -48,13 +34,6 @@ Scope {
         function cancel() {
             if (agent.flow)
                 agent.flow.cancelAuthenticationRequest();
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.scrimStrong
-            opacity: card.shown ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durMedium } }
         }
 
         PanelCard {

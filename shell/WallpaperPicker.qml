@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Widgets
 import "Icons.js" as Icons
 
@@ -30,45 +29,20 @@ Scope {
         id: panels
         model: Quickshell.screens
 
-        PanelWindow {
+        ModalLayer {
             id: window
 
             required property var modelData
             readonly property bool focusedHere: ShellState.panel === "wallpaper" && ShellState.isFocusedScreen(modelData)
 
             screen: modelData
-            visible: focusedHere || card.animating
-            color: "transparent"
-            aboveWindows: true
-            exclusionMode: ExclusionMode.Ignore
-            mask: focusedHere ? null : emptyMask
-            readonly property Region emptyMask: Region {}
-
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
-            WlrLayershell.namespace: "shell-panel"
-            WlrLayershell.keyboardFocus: focusedHere ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            active: focusedHere
+            keepVisible: card.animating
+            scrimVisible: true
 
             onFocusedHereChanged: {
                 if (focusedHere)
                     (Wallpaper.bingEnabled ? bingSwitch : grid).forceActiveFocus();
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.scrim
-                opacity: card.shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.durMedium } }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: ShellState.close()
             }
 
             PanelCard {
@@ -82,36 +56,11 @@ Scope {
                     anchors.margins: Theme.spacingXl
                     spacing: Theme.spacingL
 
-                    RowLayout {
-                        spacing: Theme.spacingM
-
-                        Rectangle {
-                            implicitWidth: Theme.px(40)
-                            implicitHeight: Theme.px(40)
-                            radius: Theme.radiusFull
-                            color: Theme.primaryContainer
-
-                            MdIcon {
-                                anchors.centerIn: parent
-                                codepoint: Icons.image
-                                color: Theme.textPrimaryContainer
-                                font.pixelSize: Theme.iconPx(20)
-                            }
-                        }
-
-                        ColumnLayout {
-                            spacing: 0
-                            StyledText {
-                                text: qsTr("Wallpapers")
-                                font.pixelSize: Theme.fontHeadline
-                                font.weight: Font.Bold
-                            }
-                            StyledText {
-                                text: (root.files.length === 1 ? qsTr("%1 local image") : qsTr("%1 local images")).arg(root.files.length)
-                                font.pixelSize: Theme.fontSmall
-                                color: Theme.textSurfaceVariant
-                            }
-                        }
+                    PanelHeader {
+                        prominent: true
+                        codepoint: Icons.image
+                        title: qsTr("Wallpapers")
+                        subtitle: (root.files.length === 1 ? qsTr("%1 local image") : qsTr("%1 local images")).arg(root.files.length)
                     }
 
                     RowLayout {

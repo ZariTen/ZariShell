@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import "Icons.js" as Icons
 
 // Global settings dialog (ShellState.panel "settings"; quick settings cog,
@@ -88,38 +87,12 @@ Scope {
     }
 
     // -- Visual tree --------------------------------------------------------
-    PanelWindow {
+    ModalLayer {
         id: window
 
-        screen: ShellState.focusedScreen()
-        visible: root.open || card.animating
-        color: "transparent"
-        aboveWindows: true
-        exclusionMode: ExclusionMode.Ignore
-        mask: root.open ? null : emptyMask
-        readonly property Region emptyMask: Region {}
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        WlrLayershell.namespace: "shell-panel"
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.scrim
-            opacity: card.shown ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durMedium } }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: ShellState.close()
-        }
+        active: root.open
+        keepVisible: card.animating
+        scrimVisible: true
 
         PanelCard {
             id: card
@@ -136,41 +109,12 @@ Scope {
                 spacing: Theme.spacingL
 
                 // Title
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.spacingM
-
-                    Rectangle {
-                        implicitWidth: Theme.px(40)
-                        implicitHeight: Theme.px(40)
-                        radius: Theme.radiusFull
-                        color: Theme.primaryContainer
-
-                        MdIcon {
-                            anchors.centerIn: parent
-                            codepoint: Icons.tune
-                            color: Theme.textPrimaryContainer
-                            font.pixelSize: Theme.iconPx(20)
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: qsTr("Settings")
-                            font.pixelSize: Theme.fontHeadline
-                            font.weight: Font.Bold
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: Settings.invalid
-                            text: qsTr("settings.json is not valid JSON: using defaults, changes are not saved")
-                            color: Theme.textPanelError
-                            font.pixelSize: Theme.fontSmall
-                        }
-                    }
+                PanelHeader {
+                    prominent: true
+                    codepoint: Icons.tune
+                    title: qsTr("Settings")
+                    subtitle: Settings.invalid ? qsTr("settings.json is not valid JSON: using defaults, changes are not saved") : ""
+                    subtitleColor: Theme.textPanelError
 
                     IconButton {
                         implicitWidth: Theme.px(30)

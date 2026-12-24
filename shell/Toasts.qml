@@ -1,9 +1,7 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
-import "Icons.js" as Icons
 
 Scope {
     id: root
@@ -97,84 +95,16 @@ Scope {
                             }
                         }
 
-                        RowLayout {
+                        NotificationContent {
                             id: content
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.margins: Theme.spacingL
-                            spacing: Theme.spacingM
-
-                            NotifIcon {
-                                Layout.alignment: Qt.AlignTop
-                                notification: toast.modelData
-                                critical: toast.critical
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: Theme.px(2)
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        text: Notifs.appLabel(toast.modelData)
-                                        font.pixelSize: Theme.fontSmall
-                                        color: toast.critical ? Theme.error : Theme.accent
-                                    }
-                                    Item {
-                                        implicitWidth: Theme.px(20)
-                                        implicitHeight: Theme.px(20)
-
-                                        MdIcon {
-                                            anchors.centerIn: parent
-                                            codepoint: Icons.close
-                                            font.pixelSize: Theme.iconPx(14)
-                                            color: Theme.textSurfaceVariant
-                                        }
-                                        HoverLayer {
-                                            onClicked: Notifs.dismiss(toast.modelData)
-                                        }
-                                    }
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    visible: text !== ""
-                                    text: toast.modelData.summary
-                                    font.pixelSize: Theme.fontTitle - 1
-                                    font.weight: Font.DemiBold
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    visible: text !== ""
-                                    wrapMode: Text.WordWrap
-                                    maximumLineCount: 4
-                                    textFormat: Text.PlainText
-                                    color: Theme.textSurfaceVariant
-                                    text: toast.modelData.body
-                                }
-
-                                Flow {
-                                    Layout.fillWidth: true
-                                    Layout.topMargin: Theme.spacingS
-                                    visible: buttons.count > 0
-                                    spacing: Theme.spacingS
-
-                                    Repeater {
-                                        id: buttons
-                                        model: Notifs.buttonActions(toast.modelData)
-                                        delegate: ActionButton {
-                                            required property var modelData
-                                            text: modelData.text
-                                            implicitHeight: Theme.px(30)
-                                            onClicked: modelData.invoke()
-                                        }
-                                    }
-                                }
-                            }
+                            notification: toast.modelData
+                            critical: toast.critical
+                            summarySize: Theme.fontTitle - 1
+                            showActions: true
                         }
 
                         // Popup expiry only hides the toast; it stays in the notification center.

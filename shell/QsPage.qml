@@ -11,8 +11,10 @@ ColumnLayout {
     property int codepoint: 0
     property string title: ""
     property bool shown: false
+    property bool showBack: true
+    property alias bodySpacing: body.spacing
     default property alias content: body.data
-    property alias trailing: tail.data
+    property alias trailing: header.trailing
     signal back
 
     Layout.fillWidth: true
@@ -36,26 +38,18 @@ ColumnLayout {
         spacing: Theme.spacingS
 
         IconButton {
+            visible: page.showBack
             activeFocusOnTab: true
             framed: activeFocus
             Accessible.name: qsTr("Back")
             codepoint: Icons.chevronLeft
             onClicked: page.back()
         }
-        MdIcon {
-            Layout.alignment: Qt.AlignVCenter
+        PanelHeader {
+            id: header
             codepoint: page.codepoint
-            color: Theme.accent
-        }
-        StyledText {
-            Layout.fillWidth: true
-            text: page.title
-            font.pixelSize: Theme.fontTitle
-            font.weight: Font.DemiBold
-        }
-        RowLayout {
-            id: tail
-            spacing: Theme.spacingS
+            title: page.title
+            trailingSpacing: page.showBack ? Theme.spacingS : Theme.spacingXs
         }
     }
 
