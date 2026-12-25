@@ -76,7 +76,7 @@ Singleton {
         var entryId = pendingPaste;
         pendingPaste = "";
         pasteInFlight = true;
-        pasteProcess.command = ["bash", Quickshell.shellDir + "/scripts/clipboard-paste.sh", entryId];
+        pasteProcess.command = ["sh", Quickshell.shellDir + "/scripts/clipboard-paste.sh", entryId];
         pasteProcess.running = true;
     }
 
@@ -122,7 +122,7 @@ Singleton {
         id: clearProcess
         property bool startedSuccessfully: false
         // Wait for any old watcher child to finish storing before wiping.
-        command: ["bash", "-c", 'wl-copy --clear; status=$?; mkdir -p -- "${1%/*}" && flock -x -w 5 -F -- "$1" cliphist wipe && exit "$status"', "clipboard-clear", root.lockPath]
+        command: ["sh", "-c", 'wl-copy --clear; status=$?; mkdir -p -- "${1%/*}" && flock -x -w 5 -F -- "$1" cliphist wipe && exit "$status"', "clipboard-clear", root.lockPath]
         onStarted: startedSuccessfully = true
         onRunningChanged: {
             if (!running && root.clearing && !startedSuccessfully)

@@ -8,10 +8,18 @@ sessions_dir="${1:-}"
 
 for desktop_file in "$sessions_dir"/*.desktop; do
     [ -f "$desktop_file" ] || continue
-    while IFS= read -r line; do
+    in_entry=0
+    while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in
+            "[Desktop Entry]")
+                in_entry=1
+                ;;
+            "["*"]")
+                [ "$in_entry" -eq 1 ] && break
+                in_entry=0
+                ;;
             Name=*|Exec=*|Icon=*|NoDisplay=*|Hidden=*)
-                printf "%s\t%s\n" "$desktop_file" "$line"
+                [ "$in_entry" -eq 1 ] && printf "%s\t%s\n" "$desktop_file" "$line"
                 ;;
         esac
     done < "$desktop_file"

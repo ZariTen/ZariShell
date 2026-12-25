@@ -97,8 +97,15 @@ function buildItem(mode, index, state) {
 function buildLaunchSpec(app, shellDir, useSystemdScope) {
     if (app.runInTerminal || !app.command || app.command.length === 0)
         return null;
+    var command;
+    if (useSystemdScope === "false")
+        command = app.command.slice();
+    else if (useSystemdScope === "true")
+        command = ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--"].concat(app.command);
+    else
+        command = ["sh", shellDir + "/scripts/launch-app.sh", useSystemdScope].concat(app.command);
     return {
-        command: ["sh", shellDir + "/scripts/launch-app.sh", useSystemdScope].concat(app.command),
+        command: command,
         workingDirectory: app.workingDirectory || ""
     };
 }

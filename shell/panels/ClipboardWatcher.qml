@@ -21,7 +21,7 @@ Scope {
         id: watcher
         // With no intermediate flock process, stopping the watcher terminates
         // wl-paste itself; already spawned stores still inherit the lock.
-        command: ["bash", "-c", 'if ! command -v flock >/dev/null; then exec wl-paste --watch cliphist store; fi; mkdir -p -- "${1%/*}" && exec flock -s -F -- "$1" wl-paste --watch cliphist store', "clipboard-watch", ClipboardHistory.lockPath]
+        command: ["sh", "-c", 'if ! command -v flock >/dev/null; then exec wl-paste --watch cliphist store; fi; mkdir -p -- "${1%/*}" && exec flock -s -F -- "$1" wl-paste --watch cliphist store', "clipboard-watch", ClipboardHistory.lockPath]
         running: root.shouldWatch
 
         onRunningChanged: {

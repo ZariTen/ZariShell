@@ -15,23 +15,48 @@
 # `extra` uses lsblk and jq when available to find the additional disks.
 
 case ${1:-basic} in
-basic)
-    head -n 1 /proc/stat
-    grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
-    ;;
-extra)
+hwmon)
     for hwmon_dir in /sys/class/hwmon/hwmon*; do
-        case $(cat "$hwmon_dir/name" 2>/dev/null) in
+        [ -r "$hwmon_dir/name" ] || continue
+        IFS= read -r hwmon_name < "$hwmon_dir/name" 2>/dev/null || continue
+        case $hwmon_name in
         coretemp | k10temp | zenpower | cpu_thermal)
-            cat "$hwmon_dir/temp1_input" 2>/dev/null
+            [ -r "$hwmon_dir/temp1_input" ] && printf '%s\n' "$hwmon_dir/temp1_input"
             break
             ;;
         esac
     done
-    echo ---
+    ;;
+basic)
+    IFS= read -r cpu_line < /proc/stat 2>/dev/null && printf '%s\n' "$cpu_line"
+    mem_found=0
+    while IFS= read -r mem_line; do
+        case $mem_line in
+        MemTotal:* | MemAvailable:*)
+            printf '%s\n' "$mem_line"
+            mem_found=$((mem_found + 1))
+            [ "$mem_found" -eq 2 ] && break
+            ;;
+        esac
+    done < /proc/meminfo 2>/dev/null
+    ;;
+extra)
+    for hwmon_dir in /sys/class/hwmon/hwmon*; do
+        [ -r "$hwmon_dir/name" ] || continue
+        IFS= read -r hwmon_name < "$hwmon_dir/name" 2>/dev/null || continue
+        case $hwmon_name in
+        coretemp | k10temp | zenpower | cpu_thermal)
+            if [ -r "$hwmon_dir/temp1_input" ] && IFS= read -r cpu_temp < "$hwmon_dir/temp1_input" 2>/dev/null; then
+                printf '%s\n' "$cpu_temp"
+            fi
+            break
+            ;;
+        esac
+    done
+    printf '%s\n' ---
     shift
     if [ "$#" -gt 0 ]; then
-        LC_ALL=C df -B1 --output=target,size,used -- "$@" 2>/dev/null | tail -n +2
+        LC_ALL=C df -B1 --output=target,size,used -- "$@" 2>/dev/null
         if command -v lsblk >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
             lsblk -J -o NAME,TYPE,MOUNTPOINTS 2>/dev/null |
                 jq -r '
@@ -63,7 +88,7 @@ def collect($disk):
                         fi
                     done
                     [ -z "$already_listed" ] || continue
-                    LC_ALL=C df -B1 --output=target,size,used -- "$mount_path" 2>/dev/null | tail -n +2
+                    LC_ALL=C df -B1 --output=target,size,used -- "$mount_path" 2>/dev/null
                 done
         fi
     fi

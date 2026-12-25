@@ -43,9 +43,11 @@ for size in "${sizes[@]}"; do
         file="$day-$preferred-$size.jpg"
         mv -- "$tmp" "$file"
         printf '%s/%s\n' "$cache" "$file"
+        stale=()
         for old in "${previous[@]}"; do
-            if [[ $old != "$day-"* ]]; then rm -f -- "$old"; fi
+            if [[ $old != "$day-"* ]]; then stale+=("$old"); fi
         done
+        if (( ${#stale[@]} > 0 )); then rm -f -- "${stale[@]}"; fi
         exit 0
     fi
 done
