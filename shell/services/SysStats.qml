@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// System stats. CPU/RAM always (every 3s, 2s while the panel is open);
-// GPU/temps/disks only while the system monitor panel is open.
+// System stats. CPU/RAM polled zero-fork via FileView (every 3s, 2s while the
+// panel is open); CPU temp via FileView and GPU/disks only while sysmon is open.
 Singleton {
     id: root
 
@@ -25,8 +25,27 @@ Singleton {
     readonly property string sysstatsScriptPath: Quickshell.shellDir + "/scripts/sysstats.sh"
     readonly property string gpustatScriptPath: Quickshell.shellDir + "/scripts/gpustat.sh"
     property var previousCpuSample: null
+    property string cpuTempPath: ""
+    property bool cpuTempProbed: false
+    property bool gpuNamesCached: false
 
     // -- Helper functions ---------------------------------------------------
+    function updateCpuStat(statText) {
+        var parsed = SysStatsLogic.parseCpuStat(statText, previousCpuSample);
+        if (parsed.cpu !== null)
+            cpu = parsed.cpu;
+        previousCpuSample = parsed.sample;
+    }
+
+    function updateMeminfo(meminfoText) {
+        var parsed = SysStatsLogic.parseMeminfo(meminfoText);
+        if (parsed.mem !== null) {
+            mem = parsed.mem;
+            memUsedGb = parsed.memUsedGb;
+            memTotalGb = parsed.memTotalGb;
+        }
+    }
+
     function parseBasicStats(outputText) {
         var parsed = SysStatsLogic.parseBasicStats(outputText, previousCpuSample);
         if (parsed.cpu !== null)
@@ -41,17 +60,57 @@ Singleton {
 
     function parseExtraStats(outputText) {
         var parsed = SysStatsLogic.parseExtraStats(outputText);
-        cpuTemp = parsed.cpuTemp;
+        if (parsed.cpuTemp >= 0 || cpuTempPath === "")
+            cpuTemp = parsed.cpuTemp;
         disks = parsed.disks;
     }
 
     function parseGpuStats(outputText) {
-        gpus = SysStatsLogic.parseGpuStats(outputText);
+        var parsed = SysStatsLogic.parseGpuStats(outputText);
+        if (gpuStatsProcess.skippedNames) {
+            var merged = SysStatsLogic.mergeCachedGpuNames(parsed, gpus);
+            gpus = merged.gpus;
+            if (merged.needsLookup) {
+                gpuNamesCached = false;
+                gpuStatsProcess.needsNameRefresh = true;
+            }
+        } else {
+            gpus = parsed;
+            gpuNamesCached = true;
+        }
+    }
+
+    function refreshBasic() {
+        procStatFile.reload();
+        procMeminfoFile.reload();
+    }
+
+    function refreshCpuTemp() {
+        if (cpuTempPath !== "")
+            cpuTempFile.reload();
+        else if (!cpuTempProbed && !hwmonProbeProcess.running)
+            hwmonProbeProcess.running = true;
+    }
+
+    function refreshGpus() {
+        if (gpuStatsProcess.running)
+            return;
+        gpuStatsProcess.skippedNames = gpuNamesCached;
+        gpuStatsProcess.command = gpuNamesCached
+            ? ["sh", root.gpustatScriptPath, "--no-names"]
+            : ["sh", root.gpustatScriptPath];
+        gpuStatsProcess.running = true;
+    }
+
+    function refreshDisks() {
+        if (!extraStatsProcess.running)
+            extraStatsProcess.running = true;
     }
 
     onDetailedChanged: if (detailed) {
-        extraStatsProcess.running = true;
-        gpuStatsProcess.running = true;
+        refreshCpuTemp();
+        refreshGpus();
+        refreshDisks();
     }
 
     // -- Background objects -------------------------------------------------
@@ -61,20 +120,65 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            basicStatsProcess.running = true;
+            root.refreshBasic();
             if (root.detailed) {
-                extraStatsProcess.running = true;
-                gpuStatsProcess.running = true;
+                root.refreshCpuTemp();
+                root.refreshGpus();
             }
         }
     }
 
-    Process {
-        id: basicStatsProcess
-        command: ["sh", root.sysstatsScriptPath, "basic"]
-        stdout: StdioCollector {
-            onStreamFinished: root.parseBasicStats(text)
+    // Disk mounts & capacity change slowly; poll every 15s while sysmon is open.
+    Timer {
+        running: root.detailed
+        interval: 15000
+        repeat: true
+        onTriggered: root.refreshDisks()
+    }
+
+    Connections {
+        target: Settings
+        function onDiskMountsChanged() {
+            if (root.detailed)
+                root.refreshDisks();
         }
+    }
+
+    FileView {
+        id: procStatFile
+        path: "/proc/stat"
+        printErrors: false
+        onLoaded: root.updateCpuStat(text())
+    }
+
+    FileView {
+        id: procMeminfoFile
+        path: "/proc/meminfo"
+        printErrors: false
+        onLoaded: root.updateMeminfo(text())
+    }
+
+    FileView {
+        id: cpuTempFile
+        path: root.cpuTempPath
+        printErrors: false
+        onLoaded: root.cpuTemp = SysStatsLogic.parseCpuTemp(text())
+    }
+
+    Process {
+        id: hwmonProbeProcess
+        command: ["sh", root.sysstatsScriptPath, "hwmon"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.cpuTempProbed = true;
+                var resolved = text.trim();
+                if (resolved !== "") {
+                    root.cpuTempPath = resolved;
+                    cpuTempFile.reload();
+                }
+            }
+        }
+        onExited: root.cpuTempProbed = true
     }
 
     Process {
@@ -87,9 +191,17 @@ Singleton {
 
     Process {
         id: gpuStatsProcess
+        property bool skippedNames: false
+        property bool needsNameRefresh: false
         command: ["sh", root.gpustatScriptPath]
         stdout: StdioCollector {
             onStreamFinished: root.parseGpuStats(text)
+        }
+        onExited: {
+            if (needsNameRefresh) {
+                needsNameRefresh = false;
+                root.refreshGpus();
+            }
         }
     }
 }

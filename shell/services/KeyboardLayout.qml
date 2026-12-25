@@ -1,4 +1,5 @@
 pragma Singleton
+import QtQml
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -6,9 +7,9 @@ import Quickshell.Io
 import qs
 
 // Keyboard layouts of Hyprland's main keyboard, from `hyprctl devices -j`
-// (layout "us,br", variant "intl,abnt2", active_layout_index). Updates on
-// Hyprland's activelayout and configreloaded events. Empty without Hyprland.
-// Shared by the bar, quick settings, and on-screen indicator.
+// (layout "us,br", variant "intl,abnt2", active_layout_index). Layout updates
+// are event-driven (activelayout, configreloaded); Caps Lock reads kernel LED
+// sysfs files via FileView (zero forks) with hyprctl fallback when unavailable.
 Singleton {
     id: root
 
@@ -18,15 +19,54 @@ Singleton {
     property int index: 0              // active layout
     property string keymap: ""         // active layout's long name
     property bool capsLock: false
+    property var capsLedPaths: []
+    property bool ledsProbed: false
+    readonly property bool useSysfsCaps: ledsProbed && capsLedPaths.length > 0
     readonly property bool several: codes.length > 1
     readonly property string code: codes.length > 0 ? codes[Theme.clamp(index, 0, codes.length - 1)] : ""
 
     signal switched(string code, string keymap)
 
+    function arraysEqual(first, second) {
+        if (first.length !== second.length)
+            return false;
+        for (var i = 0; i < first.length; i++) {
+            if (first[i] !== second[i])
+                return false;
+        }
+        return true;
+    }
+
     function refresh() {
         if (available && !query.running) {
             query.startedSuccessfully = false;
             query.running = true;
+        }
+    }
+
+    function probeCapsLeds() {
+        if (available && !ledProbe.running)
+            ledProbe.running = true;
+    }
+
+    function updateCapsFromLeds() {
+        var active = false;
+        for (var i = 0; i < ledViews.count; i++) {
+            var reader = ledViews.objectAt(i);
+            if (reader && reader.capsOn) {
+                active = true;
+                break;
+            }
+        }
+        if (root.capsLock !== active)
+            root.capsLock = active;
+    }
+
+    function pollCapsLeds() {
+        for (var i = 0; i < ledViews.count; i++) {
+            var reader = ledViews.objectAt(i);
+            if (reader)
+                reader.reload();
         }
     }
 
@@ -48,7 +88,10 @@ Singleton {
         });
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        refresh();
+        probeCapsLeds();
+    }
 
     Process {
         id: query
@@ -79,11 +122,22 @@ Singleton {
                 var previousDevice = root.device;
                 var previousCode = root.code;
                 var previousKeymap = root.keymap;
-                root.device = keyboard ? keyboard.name : "";
-                root.codes = keyboard && keyboard.layout ? root.shortCodes(keyboard.layout, keyboard.variant || "") : [];
-                root.index = keyboard ? keyboard.active_layout_index : 0;
-                root.keymap = keyboard ? keyboard.active_keymap || "" : "";
-                root.capsLock = keyboards.some(entry => entry.capsLock === true);
+                var nextDevice = keyboard ? keyboard.name : "";
+                var nextCodes = keyboard && keyboard.layout ? root.shortCodes(keyboard.layout, keyboard.variant || "") : [];
+                var nextIndex = keyboard ? keyboard.active_layout_index : 0;
+                var nextKeymap = keyboard ? keyboard.active_keymap || "" : "";
+                var nextCaps = keyboards.some(entry => entry.capsLock === true);
+
+                if (root.device !== nextDevice)
+                    root.device = nextDevice;
+                if (!root.arraysEqual(root.codes, nextCodes))
+                    root.codes = nextCodes;
+                if (root.index !== nextIndex)
+                    root.index = nextIndex;
+                if (root.keymap !== nextKeymap)
+                    root.keymap = nextKeymap;
+                if (root.capsLock !== nextCaps)
+                    root.capsLock = nextCaps;
                 if (root.device === previousDevice && previousCode && root.code
                     && (root.code !== previousCode || root.keymap !== previousKeymap))
                     root.switched(root.code, root.keymap);
@@ -94,15 +148,64 @@ Singleton {
     }
 
     Process {
+        id: ledProbe
+        command: ["sh", "-c", 'for f in /sys/class/leds/*::capslock/brightness; do [ -r "$f" ] && printf "%s\\n" "$f"; done']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var found = text.trim() === "" ? [] : text.trim().split("\n");
+                if (!root.arraysEqual(root.capsLedPaths, found))
+                    root.capsLedPaths = found;
+                root.ledsProbed = true;
+            }
+        }
+        onExited: root.ledsProbed = true
+    }
+
+    Instantiator {
+        id: ledViews
+        model: root.capsLedPaths
+        delegate: FileView {
+            required property string modelData
+            property bool capsOn: false
+            path: modelData
+            printErrors: false
+            onLoaded: {
+                capsOn = parseInt(text().trim(), 10) > 0;
+                root.updateCapsFromLeds();
+            }
+            onLoadFailed: {
+                // Hot-unplugged keyboard LED: re-discover sysfs LEDs.
+                capsOn = false;
+                root.updateCapsFromLeds();
+                root.probeCapsLeds();
+            }
+        }
+    }
+
+    Process {
         id: switcher
     }
 
-    // Hyprland reports Caps Lock in devices JSON but doesn't emit a lock-key event.
+    // Poll Caps Lock: zero-fork FileView reads when sysfs LEDs exist, falling
+    // back to hyprctl devices -j only when no kernel LED entries are present.
+    Timer {
+        running: root.available && root.ledsProbed
+        repeat: true
+        interval: 1000
+        onTriggered: {
+            if (root.useSysfsCaps)
+                root.pollCapsLeds();
+            else
+                root.refresh();
+        }
+    }
+
+    // Periodically re-check for newly plugged USB/Bluetooth keyboard LEDs.
     Timer {
         running: root.available
         repeat: true
-        interval: 1000
-        onTriggered: root.refresh()
+        interval: 30000
+        onTriggered: root.probeCapsLeds()
     }
 
     // Each keyboard device sends its own event; refresh once per burst.
@@ -120,8 +223,11 @@ Singleton {
     Connections {
         target: root.available ? Hyprland : null
         function onRawEvent(event) {
-            if (event.name === "activelayout" || event.name === "configreloaded")
+            if (event.name === "activelayout" || event.name === "configreloaded") {
                 debounce.restart();
+                if (event.name === "configreloaded")
+                    root.probeCapsLeds();
+            }
         }
     }
 }
