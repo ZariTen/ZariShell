@@ -23,12 +23,13 @@ Scope {
 
     // -- Helper functions ---------------------------------------------------
     function refresh() {
-        WifiService.refresh(false);
+        WifiService.refresh(false, false);
         backlightQuery.running = true;
         KeyboardLayout.refresh();
     }
 
     onOpenChanged: if (open) refresh()
+    Component.onCompleted: if (open) refresh()
 
     // -- Visual tree --------------------------------------------------------
     DropPanel {

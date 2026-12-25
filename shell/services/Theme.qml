@@ -179,8 +179,21 @@ Singleton {
 
     // Optional layer effect a theme may provide (e.g. "Glow"); null when the
     // theme has none, so `layer.enabled: Theme.effect(..) !== null` is a no-op.
+    // Cached per (effectName, url) so Buttons share one QQmlComponent instance.
     function effect(effectName) {
-        return themeProvides(effectName) ? Qt.createComponent(component(effectName)) : null;
+        if (!themeProvides(effectName))
+            return null;
+        var url = component(effectName);
+        var cached = registry.effectCache[effectName];
+        if (cached && cached.url === url)
+            return cached.component;
+        var created = Qt.createComponent(url);
+        registry.effectCache[effectName] = { url: url, component: created };
+        if (cached && cached.component) {
+            var stale = cached.component;
+            Qt.callLater(() => stale.destroy());
+        }
+        return created;
     }
 
     // Whether the active theme ships its own look for a component or effect.
@@ -350,6 +363,7 @@ Singleton {
         // Atomic active-theme snapshot { id, source, dir, spec, revision } so
         // component() never observes a mismatched (dir, spec.components) pair.
         property var loadedThemeState: null
+        property var effectCache: ({})
         property bool isReloadingFile: false
         property string pendingSymlinkTarget: ""
 

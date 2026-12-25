@@ -25,7 +25,8 @@ ColumnLayout {
     // Test hook: read by tests/about-page.qml while awaiting git rev-parse.
     readonly property bool resolvingCommit: checkout.running
 
-    onShownChanged: if (shown && !packagedCommit) checkout.running = true
+    onShownChanged: if (shown && !packagedCommit && !checkoutCommit && !checkout.running) checkout.running = true
+    Component.onCompleted: if (shown && !packagedCommit && !checkoutCommit && !checkout.running) checkout.running = true
 
     FileView {
         id: buildInfo

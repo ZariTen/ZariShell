@@ -83,12 +83,14 @@ Singleton {
     }
 
     // Radio state, device, saved profiles and the cached scan; optionally
-    // followed by a fresh scan.
-    function refresh(rescan) {
+    // followed by a fresh scan. Pass includeProfiles=false to skip the per-UUID
+    // saved profile queries when only the status tile is visible.
+    function refresh(rescan, includeProfiles) {
         wantRescan = rescan;
         probingDevices = true;
         radioQuery.running = true;
-        refreshProfiles();
+        if (includeProfiles !== false)
+            refreshProfiles();
     }
 
     function scan(mode) {

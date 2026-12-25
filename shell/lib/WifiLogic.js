@@ -120,23 +120,36 @@ function parseList(text) {
 }
 
 function savedProfile(saved, ssid, device) {
-    var matches = saved.filter(profile => profile.ssid === ssid
-                               && (profile.ifname === "" || profile.ifname === device));
-    matches.sort((first, second) => {
-        if ((first.ifname === device) !== (second.ifname === device))
-            return first.ifname === device ? -1 : 1;
-        return first.uuid.localeCompare(second.uuid);
-    });
-    return matches.length ? matches[0] : null;
+    var best = null;
+    for (var i = 0; i < saved.length; i++) {
+        var profile = saved[i];
+        if (profile.ssid !== ssid || (profile.ifname !== "" && profile.ifname !== device))
+            continue;
+        if (best === null) {
+            best = profile;
+        } else {
+            var profileBound = profile.ifname === device;
+            var bestBound = best.ifname === device;
+            if (profileBound !== bestBound ? profileBound : profile.uuid.localeCompare(best.uuid) < 0)
+                best = profile;
+        }
+    }
+    return best;
 }
 
 function sortNetworks(networks, saved, device) {
+    var savedSsids = Object.create(null);
+    for (var i = 0; i < saved.length; i++) {
+        var profile = saved[i];
+        if (profile.ifname === "" || profile.ifname === device)
+            savedSsids[profile.ssid] = true;
+    }
     var list = networks.slice();
     list.sort((firstNet, secondNet) => {
         if (firstNet.inUse !== secondNet.inUse)
             return firstNet.inUse ? -1 : 1;
-        var firstSaved = savedProfile(saved, firstNet.ssid, device) !== null;
-        var secondSaved = savedProfile(saved, secondNet.ssid, device) !== null;
+        var firstSaved = !!savedSsids[firstNet.ssid];
+        var secondSaved = !!savedSsids[secondNet.ssid];
         if (firstSaved !== secondSaved)
             return firstSaved ? -1 : 1;
         return secondNet.signal - firstNet.signal || firstNet.ssid.localeCompare(secondNet.ssid);
