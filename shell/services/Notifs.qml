@@ -21,7 +21,7 @@ Singleton {
 
     // -- Helper functions ---------------------------------------------------
     function timeOf(notification) {
-        return times[notification.id] || new Date();
+        return (notification && times[notification.id]) || new Date();
     }
 
     // Turns an icon name, absolute path or file:// URL into an image source.
@@ -44,6 +44,8 @@ Singleton {
 
     // Desktop entry by desktop-entry hint, then by app name (id/name/startupClass).
     function entryFor(notification) {
+        if (!notification)
+            return null;
         var desktopId = notification.desktopEntry || "";
         if (desktopId !== "") {
             var directEntry = DesktopEntries.byId(desktopId) || DesktopEntries.heuristicLookup(desktopId);
@@ -67,6 +69,8 @@ Singleton {
 
     // App icon: named appIcon, else the desktop entry's icon.
     function appIconFor(notification) {
+        if (!notification)
+            return "";
         var namedIcon = isPath(notification.appIcon) ? "" : resolveIcon(notification.appIcon);
         if (namedIcon !== "")
             return namedIcon;
@@ -76,6 +80,8 @@ Singleton {
 
     // Large picture: notification image, else an appIcon given as a file path.
     function imageFor(notification) {
+        if (!notification)
+            return "";
         if (notification.image)
             return resolveIcon(notification.image);
         return isPath(notification.appIcon) ? resolveIcon(notification.appIcon) : "";
@@ -102,6 +108,8 @@ Singleton {
     }
 
     function dismiss(notification) {
+        if (!notification)
+            return;
         popups = without(popups, notification);
         history = without(history, notification);
         notification.dismiss();

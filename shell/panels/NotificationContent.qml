@@ -59,7 +59,7 @@ RowLayout {
         StyledText {
             Layout.fillWidth: true
             visible: text !== ""
-            text: content.notification.summary
+            text: content.notification ? content.notification.summary : ""
             font.pixelSize: content.summarySize
             font.weight: Font.DemiBold
         }
@@ -72,7 +72,7 @@ RowLayout {
             textFormat: Text.PlainText
             color: Theme.textSurfaceVariant
             font.pixelSize: content.bodySize
-            text: content.notification.body
+            text: content.notification ? content.notification.body : ""
         }
 
         Flow {

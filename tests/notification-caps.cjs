@@ -15,4 +15,8 @@ assert.equal(popups.length, 1, 'Popups must honor configured cap');
 
 const zeroCap = NotifLogic.appendNotification(history, popups, { id: 5, urgency: 2 }, 2, 0, false, true);
 assert.equal(zeroCap.popups.length, 0, 'Zero popup cap must disable popups, including critical');
-console.log('PASS notification caps using NotifLogic and fake notification objects');
+
+assert.equal(NotifLogic.appLabel(null), 'System', 'Null notification must fall back to System label');
+assert.deepEqual(NotifLogic.buttonActions(null), [], 'Null notification must return no action buttons');
+assert.equal(NotifLogic.clickAction(null), null, 'Null notification must return no click action');
+console.log('PASS notification caps and null guards using NotifLogic');

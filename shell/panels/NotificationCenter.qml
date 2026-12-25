@@ -84,7 +84,7 @@ Scope {
             delegate: Rectangle {
                 id: entry
                 required property var modelData
-                readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+                readonly property bool critical: modelData !== null && modelData.urgency === NotificationUrgency.Critical
 
                 width: ListView.view.width
                 implicitHeight: content.implicitHeight + Theme.spacingM * 2

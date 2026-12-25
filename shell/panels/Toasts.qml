@@ -56,7 +56,7 @@ Scope {
                     delegate: Rectangle {
                         id: toast
                         required property var modelData
-                        readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+                        readonly property bool critical: modelData !== null && modelData.urgency === NotificationUrgency.Critical
 
                         width: column.width
                         implicitHeight: content.implicitHeight + Theme.spacingL * 2
