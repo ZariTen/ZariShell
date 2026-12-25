@@ -30,12 +30,16 @@ Scope {
                 intersection: Intersection.Xor
             }
 
+            readonly property int maxScreenDim: Math.max(1, Math.round(Math.max(modelData.width, modelData.height) * modelData.devicePixelRatio))
+
             Image {
                 id: bg
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
+                sourceSize.width: maxScreenDim
+                sourceSize.height: maxScreenDim
                 source: Theme.fileUrl(Wallpaper.path)
             }
         }

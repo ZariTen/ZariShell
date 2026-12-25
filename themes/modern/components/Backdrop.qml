@@ -14,9 +14,12 @@ Rectangle {
 
     Image {
         id: wall
+        readonly property int decodeMax: Math.max(480, Math.round(Math.max(control.width, control.height) * 0.5))
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
-        source: control.source
+        sourceSize.width: decodeMax
+        sourceSize.height: decodeMax
+        source: control.width > 0 ? control.source : ""
         asynchronous: true
         visible: false
     }

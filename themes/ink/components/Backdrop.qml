@@ -20,9 +20,12 @@ Item {
 
     Image {
         id: wall
+        readonly property int decodeMax: Math.max(1, Math.round(Math.max(control.width, control.height) * Screen.devicePixelRatio))
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
-        source: control.source
+        sourceSize.width: decodeMax
+        sourceSize.height: decodeMax
+        source: control.width > 0 ? control.source : ""
         asynchronous: true
         visible: false
     }
