@@ -2,13 +2,21 @@
 { lib, runCommandLocal, writeShellScriptBin, hyprpicker, slurp, grim, wl-clipboard, libnotify, coreutils, gawk
 , shellRevision ? null, shellVersion ? null }:
 let
-  src = lib.cleanSource ../.;
+  fs = lib.fileset;
+  shellSrc = fs.toSource {
+    root = ../.;
+    fileset = fs.unions [ ../shell ../themes ];
+  };
+  greeterSrc = fs.toSource {
+    root = ../.;
+    fileset = fs.unions [ ../greeter ../shell ../themes ];
+  };
   buildInfo = builtins.toJSON { commit = shellRevision; version = shellVersion; };
 in
 rec {
   # The desktop shell config dir (quickshell -p / programs.quickshell.configs).
   shell = runCommandLocal "zarishell-shell" { } ''
-    cp -rL ${src}/shell $out
+    cp -rL ${shellSrc}/shell $out
     chmod u+w "$out"
     printf '%s\n' ${lib.escapeShellArg buildInfo} > "$out/build-info.json"
   '';
@@ -17,10 +25,10 @@ rec {
   # dereferenced here so the greeter keeps its own Wallpaper.qml.
   # `wallpaper`: optional image baked in (null = Theme gradient).
   mkGreeter = { wallpaper ? null }: runCommandLocal "zarishell-greeter" { } ''
-    cp -rL ${src}/greeter $out
+    cp -rL ${greeterSrc}/greeter $out
     chmod -R u+w $out
     ${lib.optionalString (wallpaper != null) ''
-      cp ${wallpaper} $out/wallpaper
+      cp ${lib.escapeShellArg "${wallpaper}"} $out/wallpaper
       substituteInPlace $out/Wallpaper.qml --replace-fail "hasWallpaper: false" "hasWallpaper: true"
     ''}
   '';
