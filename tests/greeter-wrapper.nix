@@ -26,6 +26,7 @@ let
     sessionCommand = "session --label '${odd}'";
     sessionName = odd;
     hostLabel = odd;
+    theme = odd;
     cursor.name = odd;
     cursor.size = 36;
   };
@@ -34,7 +35,8 @@ let
   getentBin = builtins.unsafeDiscardStringContext "${pkgs.getent}/bin";
   shellPackages = (import ../nix/hm-module.nix { config = {}; inherit lib pkgs; }).options.programs.zarishell.runtimePackages.default;
   controls = [ "\n" "\r" "\t" (builtins.fromJSON ''"\u0001"'') (builtins.fromJSON ''"\u007f"'') ];
-  keys = [ "stateDir" "mainMonitor" "sessionCommand" "sessionName" "hostLabel" ];
+  keys = [ "stateDir" "mainMonitor" "sessionCommand" "sessionName" "hostLabel" "theme" ];
+  defaultWrapper = (evaluate { }).services.greetd.settings.default_session.command;
   rejected = key: value:
     !(builtins.tryEval (builtins.deepSeq (evaluate { ${key} = value; }).services.greetd.settings.default_session.command true)).success;
 in
@@ -42,6 +44,8 @@ assert lib.assertMsg (lib.hasInfix getentBin wrapper)
   "Greeter PATH must include the output that provides getent";
 assert lib.assertMsg (lib.hasInfix getentBin (lib.makeBinPath shellPackages))
   "Shell runtime PATH must include the output that provides getent";
+assert lib.assertMsg (!(lib.hasInfix "ZARISHELL_THEME=" defaultWrapper))
+  "Default greeter wrapper must not force ZARISHELL_THEME";
 assert lib.assertMsg (builtins.all (key: builtins.all (control: rejected key ("/unsafe" + control)) controls) keys)
   "Greeter string options must reject control characters";
 assert lib.assertMsg (builtins.all (control:

@@ -36,6 +36,9 @@ let
     export QS_GREETER_MAIN_MONITOR=${lib.escapeShellArg cfg.mainMonitor}
     export QS_GREETER_SESSION_COMMAND=${lib.escapeShellArg cfg.sessionCommand}
     export QS_GREETER_SESSION_NAME=${lib.escapeShellArg cfg.sessionName}
+    ${lib.optionalString (cfg.theme != null) ''
+      export ZARISHELL_THEME=${lib.escapeShellArg cfg.theme}
+    ''}
     export QS_GREETER_HOST_LABEL=${lib.escapeShellArg cfg.hostLabel}
     export PATH=${lib.escapeShellArg (lib.makeBinPath [ pkgs.systemd pkgs.coreutils pkgs.bash pkgs.getent ])}:"$PATH"
     exec ${lib.escapeShellArg "${pkgs.cage}/bin/cage"} -s -d -- ${lib.escapeShellArg "${cfg.quickshellPackage}/bin/quickshell"} -p ${lib.escapeShellArg (toString greeterQml)}
@@ -92,6 +95,12 @@ in
       type = singleLine;
       default = "Hyprland";
       description = "Label for the fallback session.";
+    };
+
+    theme = lib.mkOption {
+      type = lib.types.nullOr singleLine;
+      default = null;
+      description = "Bundled theme name for the greeter (`ZARISHELL_THEME`); null uses ZariShell's default (`modern`).";
     };
 
     hostLabel = lib.mkOption {

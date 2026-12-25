@@ -164,6 +164,8 @@ with `programs.zarishell.screenshot.enable = false`.
 
 NixOS options live under `services.zarishell.greeter`:
 
+- `theme`: optional bundled theme name (`ZARISHELL_THEME`); `null` uses the
+  default theme.
 - `sessionCommand`: fallback command; default `start-hyprland`. Quoted arguments
   work, but shell expansion does not.
 - `minUid` / `maxUid`: user-picker range; defaults 1000 / 60000. Standalone
