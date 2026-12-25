@@ -19,6 +19,7 @@ Scope {
     property string detail: ""
     property string kind: "volume"
     property bool open: false
+    property bool osdMounted: false
     readonly property bool keyboard: kind === "keyboard"
     readonly property bool microphone: kind === "microphone"
     readonly property bool meter: !keyboard && !microphone
@@ -41,6 +42,14 @@ Scope {
     }
 
     onSinkChanged: disarm(500)
+    onOpenChanged: {
+        if (open) {
+            osdUnloadTimer.stop();
+            osdMounted = true;
+        } else if (osdMounted) {
+            osdUnloadTimer.restart();
+        }
+    }
 
     // -- Helper functions ---------------------------------------------------
     function disarm(milliseconds) {
@@ -110,7 +119,7 @@ Scope {
 
     // -- Visual tree --------------------------------------------------------
     Variants {
-        model: Quickshell.screens
+        model: root.osdMounted ? Quickshell.screens : []
 
         PanelWindow {
             id: window
@@ -265,6 +274,12 @@ Scope {
         id: hide
         interval: 1400
         onTriggered: root.open = false
+    }
+
+    Timer {
+        id: osdUnloadTimer
+        interval: Theme.durLong + 150
+        onTriggered: if (!root.open) root.osdMounted = false
     }
 
     IpcHandler {

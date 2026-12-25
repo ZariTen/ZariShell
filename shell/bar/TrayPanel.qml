@@ -12,6 +12,7 @@ DropPanel {
     cardWidth: apps.implicitWidth + Theme.spacingL * 2
 
     onOpenChanged: if (open) Qt.callLater(() => apps.forceActiveFocus())
+    Component.onCompleted: if (open) Qt.callLater(() => apps.forceActiveFocus())
 
     TrayItems {
         id: apps

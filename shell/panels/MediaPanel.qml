@@ -139,7 +139,7 @@ Scope {
                         asynchronous: true
                         sourceSize.width: 256
                         sourceSize.height: 256
-                        source: root.player ? root.player.trackArtUrl : ""
+                        source: root.open && root.player ? root.player.trackArtUrl : ""
                     }
                 }
             }

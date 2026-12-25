@@ -21,6 +21,12 @@ QsPage {
         else if (inputs.visible)
             inputs.forceActiveFocus();
     }
+    Component.onCompleted: if (shown) {
+        if (outputs.visible)
+            outputs.forceActiveFocus();
+        else if (inputs.visible)
+            inputs.forceActiveFocus();
+    }
 
     component DeviceList: QsList {
         id: list

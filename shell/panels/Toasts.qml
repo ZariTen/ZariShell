@@ -13,7 +13,7 @@ Scope {
 
     // -- Visual tree --------------------------------------------------------
     Variants {
-        model: Quickshell.screens
+        model: root.live.length > 0 && ShellState.panel !== "notifications" ? Quickshell.screens : []
 
         PanelWindow {
             required property var modelData

@@ -18,6 +18,10 @@ QsPage {
             list.forceActiveFocus();
         }
     }
+    Component.onCompleted: if (shown) {
+        WifiService.refresh(true);
+        list.forceActiveFocus();
+    }
 
     // -- Header actions and visual tree -------------------------------------
     trailing: [

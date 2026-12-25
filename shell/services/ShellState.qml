@@ -71,10 +71,10 @@ Singleton {
     function isFocusedScreen(screen) {
         if (!screen)
             return false;
-        if (Hyprland.focusedMonitor === null)
+        var focusedMonitor = Hyprland.focusedMonitor;
+        if (focusedMonitor === null)
             return screen === Quickshell.screens[0];
-        var monitor = Hyprland.monitorFor(screen);
-        return monitor !== null && monitor.name === Hyprland.focusedMonitor.name;
+        return screen.name === focusedMonitor.name;
     }
 
     function focusedScreen() {

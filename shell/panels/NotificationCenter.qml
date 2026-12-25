@@ -12,6 +12,7 @@ Scope {
     readonly property bool open: ShellState.panel === "notifications"
 
     onOpenChanged: if (open) Notifs.markRead()
+    Component.onCompleted: if (open) Notifs.markRead()
 
     // -- Visual tree --------------------------------------------------------
     DropPanel {

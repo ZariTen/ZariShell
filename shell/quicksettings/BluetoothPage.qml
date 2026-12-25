@@ -41,6 +41,11 @@ QsPage {
             adapter.discovering = false;
         }
     }
+    Component.onCompleted: if (shown) {
+        if (powered)
+            adapter.discovering = true;
+        list.forceActiveFocus();
+    }
 
     // -- Helper functions ---------------------------------------------------
     function deviceRank(device) {

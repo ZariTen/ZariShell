@@ -26,6 +26,7 @@ Scope {
     property point lastPointer: Qt.point(-1, -1)
 
     readonly property bool listPanel: ShellState.panel === "launcher" || ShellState.panel === "clipboard" || ShellState.panel === "switcher"
+    property bool mounted: listPanel
     // Remember the last list panel so contents stay put during the exit animation.
     property string mode: "launcher"
 
@@ -37,9 +38,24 @@ Scope {
     })
     readonly property var currentLabels: modeLabels[mode] || modeLabels.launcher
 
-    readonly property var apps: OverlayLogic.filterApps(DesktopEntries.applications.values, root.query, root.rankCounts)
-    readonly property var windows: OverlayLogic.filterWindows(Hyprland.toplevels.values, root.query)
-    readonly property var clipHits: OverlayLogic.filterClipboard(root.clipPreviews, root.query)
+    readonly property var apps: root.mounted && root.mode === "launcher"
+        ? OverlayLogic.filterApps(DesktopEntries.applications.values, root.query, root.rankCounts) : []
+    readonly property var windows: root.mounted && root.mode === "switcher"
+        ? OverlayLogic.filterWindows(Hyprland.toplevels.values, root.query) : []
+    readonly property var clipHits: root.mounted && root.mode === "clipboard"
+        ? OverlayLogic.filterClipboard(root.clipPreviews, root.query) : []
+
+    onListPanelChanged: {
+        if (listPanel) {
+            unloadTimer.stop();
+            rankCounts = launchCounts;
+            lastPointer = Qt.point(-1, -1);
+            query = "";
+            mounted = true;
+        } else if (mounted) {
+            unloadTimer.restart();
+        }
+    }
 
     // -- Helper functions ---------------------------------------------------
     function recordLaunch(app) {
@@ -95,35 +111,29 @@ Scope {
 
 
     // -- Visual tree --------------------------------------------------------
-    Variants {
-        model: Quickshell.screens
+    LazyLoader {
+        active: root.mounted
 
         ModalLayer {
             id: window
 
-            required property var modelData
-            readonly property bool focusedHere: root.listPanel && ShellState.isFocusedScreen(modelData)
-
-            screen: modelData
-            active: focusedHere
+            active: root.listPanel
             keepVisible: card.animating
             scrimVisible: true
 
-            onFocusedHereChanged: {
-                if (focusedHere) {
-                    root.rankCounts = root.launchCounts;
-                    root.lastPointer = Qt.point(-1, -1);
-                    root.query = "";
-                    search.text = "";
-                    list.currentIndex = 0;
-                    search.focusInput();
-                }
+            function resetInput() {
+                search.text = "";
+                list.currentIndex = 0;
+                search.focusInput();
             }
+
+            onActiveChanged: if (active) resetInput()
+            Component.onCompleted: if (active) resetInput()
 
             // Centered window for every list panel.
             PanelCard {
                 id: card
-                shown: window.focusedHere
+                shown: window.active
                 width: Math.min(window.width - 80, 620)
                 height: Math.min(window.height - Theme.barSpace - 80, 540)
 
@@ -329,13 +339,17 @@ Scope {
     }
 
     // -- Lifecycle and background objects -----------------------------------
+    Timer {
+        id: unloadTimer
+        interval: Theme.durLong + 150
+        onTriggered: if (!root.listPanel) root.mounted = false
+    }
+
     LauncherCalculator {
         id: calculator
         query: root.query
         active: ShellState.panel === "launcher"
     }
-
-    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.stateDir])
 
     Connections {
         target: ShellState
@@ -357,7 +371,10 @@ Scope {
                 root.launchCounts = {};
             }
         }
-        onLoadFailed: root.launchCounts = {}
+        onLoadFailed: {
+            root.launchCounts = {};
+            Quickshell.execDetached(["mkdir", "-p", root.stateDir]);
+        }
     }
 
     IpcHandler {

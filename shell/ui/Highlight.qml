@@ -17,6 +17,7 @@ Item {
 
     Loader {
         anchors.fill: parent
+        active: control.visible
         source: Theme.component("Highlight")
     }
 }

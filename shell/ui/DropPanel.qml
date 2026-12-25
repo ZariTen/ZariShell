@@ -27,6 +27,7 @@ ModalLayer {
     scrimVisible: centered
 
     onOpenChanged: if (open) card.forceActiveFocus()
+    Component.onCompleted: if (open) card.forceActiveFocus()
 
     Item {
         id: card

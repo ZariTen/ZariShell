@@ -11,6 +11,7 @@ Scope {
 
     // -- State --------------------------------------------------------------
     property var files: []
+    property bool mounted: ShellState.panel === "wallpaper"
     readonly property alias windows: panels.instances
 
     // -- Helper functions ---------------------------------------------------
@@ -28,7 +29,7 @@ Scope {
     // -- Visual tree --------------------------------------------------------
     Variants {
         id: panels
-        model: Quickshell.screens
+        model: root.mounted ? Quickshell.screens : []
 
         ModalLayer {
             id: window
@@ -42,6 +43,10 @@ Scope {
             scrimVisible: true
 
             onFocusedHereChanged: {
+                if (focusedHere)
+                    (Wallpaper.bingEnabled ? bingSwitch : grid).forceActiveFocus();
+            }
+            Component.onCompleted: {
                 if (focusedHere)
                     (Wallpaper.bingEnabled ? bingSwitch : grid).forceActiveFocus();
             }
@@ -232,11 +237,27 @@ Scope {
         }
     }
 
+    Timer {
+        id: unloadTimer
+        interval: Theme.durLong + 150
+        onTriggered: {
+            if (ShellState.panel !== "wallpaper") {
+                root.mounted = false;
+                root.files = [];
+            }
+        }
+    }
+
     Connections {
         target: ShellState
         function onPanelChanged() {
-            if (ShellState.panel === "wallpaper")
+            if (ShellState.panel === "wallpaper") {
+                unloadTimer.stop();
+                root.mounted = true;
                 root.refresh();
+            } else if (root.mounted) {
+                unloadTimer.restart();
+            }
         }
     }
 }

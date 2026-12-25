@@ -35,6 +35,10 @@ Scope {
             themePickerOpen = false;
         }
     }
+    Component.onCompleted: if (open) {
+        Theme.scan();
+        themePickerOpen = ShellState.settingsSection === "theme";
+    }
 
     // Rows: key, label, kind ("slider" | "switch" | "font" | "accent"),
     // slider range/step, unit ("pct" | "px" | "x") and the value used when
@@ -101,6 +105,7 @@ Scope {
             height: Math.min(window.height - Theme.px(120), Theme.px(580))
             focus: true
             onShownChanged: if (shown) card.forceActiveFocus()
+            Component.onCompleted: if (shown) card.forceActiveFocus()
             Keys.onEscapePressed: ShellState.close()
 
             ColumnLayout {
