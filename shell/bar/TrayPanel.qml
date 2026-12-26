@@ -10,16 +10,29 @@ DropPanel {
     screen: ShellState.trayScreen || ShellState.focusedScreen()
     anchorCenter: ShellState.trayAnchorX
     cardWidth: apps.implicitWidth + Theme.spacingL * 2
+    property alias model: apps.model
 
-    onOpenChanged: if (open) Qt.callLater(() => apps.forceActiveFocus())
-    Component.onCompleted: if (open) Qt.callLater(() => apps.forceActiveFocus())
+    function focusApps() {
+        if (open)
+            apps.forceActiveFocus();
+    }
+
+    onOpenChanged: if (open) Qt.callLater(focusApps)
+    Component.onCompleted: if (open) Qt.callLater(focusApps)
 
     TrayItems {
         id: apps
+        // GridView emits countChanged(0) before componentComplete() populates the model.
+        property bool ready: false
         menuWindow: panel
         maximumWidth: Math.max(cellWidth, (panel.screen ? panel.screen.width : panel.width) - Theme.gap * 2 - Theme.spacingL * 2)
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(implicitHeight, Math.max(cellHeight, panel.height - Theme.barSpace - Theme.gap * 2 - Theme.spacingL * 2))
-        onCountChanged: if (count === 0 && panel.open) ShellState.close()
+        Component.onCompleted: {
+            ready = true;
+            if (count === 0 && panel.open)
+                ShellState.close();
+        }
+        onCountChanged: if (ready && count === 0 && panel.open) ShellState.close()
     }
 }
