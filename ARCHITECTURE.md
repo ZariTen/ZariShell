@@ -45,7 +45,7 @@ Both `shell/qmldir` and `greeter/qmldir` register every singleton, pure JS libra
 
 | Singleton | Responsibility |
 | --- | --- |
-| `Settings` | Reads/writes `${XDG_CONFIG_HOME:-~/.config}/zarishell/settings.json`; owns non-visual app preferences (`useSystemdScope`, `notificationTimeout`, `notificationHistoryLimit`, `notificationPopupLimit`, `diskMounts`, `clipboardHistory`) and `settings` IPC. |
+| `Settings` | Reads/writes `${XDG_CONFIG_HOME:-~/.config}/zarishell/settings.json`; owns non-visual app preferences (`useSystemdScope`, `notificationTimeout`, `notificationHistoryLimit`, `notificationPopupLimit`, `diskMounts`, `clipboardHistory`, `clipboardHistoryLimit`) and `settings` IPC. |
 | `Theme` | Discovers bundled + user themes, manages `~/.config/zarishell/current`, derives colors (via `ColorPalette.js`), scales metrics/typography/motion, resolves `component(name)` looks, and exposes `theme` IPC. |
 | `ShellState` | Coordinates the active modal panel (`panel`), quick-settings subpage, settings section, `modalInputGuard` focus-release window, active MPRIS player, focused screen lookup, and shared status glyphs. |
 | `Wallpaper` | Tracks the active local or Bing wallpaper path and schedules daily Bing refreshes. |

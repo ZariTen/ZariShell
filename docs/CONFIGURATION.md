@@ -46,6 +46,7 @@ Sizes are in pixels before UI scaling. "Theme" means the active theme's value.
 | `diskMounts` | Root and home | Absolute paths to monitor; mounted disks outside the system disk are added automatically; `[]` hides all disk rows. |
 | `useSystemdScope` | `"auto"` | Auto-detect systemd scopes; `false` bypasses them, `true` requires them. |
 | `clipboardHistory` | true | Enable collection and history access. Disabling does not delete stored entries. |
+| `clipboardHistoryLimit` | 80 | Maximum clipboard history entries to keep and display (1–999). |
 | `wifiDevice` | `""` | Preferred Wi-Fi interface; empty selects automatically. |
 
 On the Clipboard history screen, **Clear clipboard** empties the current

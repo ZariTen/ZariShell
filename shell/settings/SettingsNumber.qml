@@ -74,7 +74,9 @@ Item {
         horizontalAlignment: TextInput.AlignRight
         textColor: control.invalid ? Theme.textPanelError : Theme.textSurface
         inputActiveFocusOnTab: true
-        accessibleName: qsTr("%1 (%2)").arg(control.spec.label).arg(control.spec.unit === "pct" ? "%" : control.spec.unit)
+        accessibleName: control.spec.unit === "items"
+            ? qsTr("%1 (items)").arg(control.spec.label)
+            : control.spec.unit ? qsTr("%1 (%2)").arg(control.spec.label).arg(control.spec.unit === "pct" ? "%" : control.spec.unit) : control.spec.label
         onTextEdited: control.invalid = false
         onAccepted: {
             if (control.editing && control.commitValue(text))
@@ -87,6 +89,7 @@ Item {
             }
         }
         Keys.onEscapePressed: event => {
+            control.invalid = false;
             control.editing = false;
             control.nextItemInFocusChain().forceActiveFocus(Qt.TabFocusReason);
             event.accepted = true;

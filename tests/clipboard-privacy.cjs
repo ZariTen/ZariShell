@@ -21,5 +21,5 @@ console.log(`Retained clipboard scratch: ${work}\n${result.stdout}${result.stder
 assert.equal(result.status, 0, 'Real QML clipboard privacy regression');
 const calls = fs.readFileSync(trace, 'utf8').trim().split('\n');
 assert.equal(calls.filter(x => x === 'cliphist list').length, 1, 'Only enabled refresh may read history');
-assert(calls.every(x => x === 'cliphist list' || x === 'wl-paste --watch cliphist store'), 'No decode, paste, or database clearing');
+assert(calls.every(x => x === 'cliphist list' || x === 'wl-paste --watch cliphist -max-items 80 store'), 'No decode, paste, or database clearing');
 console.log('PASS clipboard fake-command trace');

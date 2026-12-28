@@ -40,8 +40,8 @@ Scope {
         themePickerOpen = ShellState.settingsSection === "theme";
     }
 
-    // Rows: key, label, kind ("slider" | "switch" | "font" | "accent"),
-    // slider range/step, unit ("pct" | "px" | "x") and the value used when
+    // Rows: key, label, kind ("slider" | "switch" | "choice" | "font" | "accent"),
+    // slider range/step, unit ("pct" | "px" | "x" | "items") and the value used when
     // the key is unset.
     readonly property var sections: [
         { id: "appearance", title: qsTr("Appearance"), glyph: Icons.palette, rows: [
@@ -70,7 +70,8 @@ Scope {
             { key: "animationSpeed", label: qsTr("Animation speed"), kind: "slider", min: 0.25, max: 3, step: 0.05, unit: "x", def: 1, advanced: true, available: !Theme.reduceMotion }
         ] },
         { id: "privacy", title: qsTr("Privacy"), glyph: Icons.lock, rows: [
-            { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true }
+            { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true },
+            { key: "clipboardHistoryLimit", label: qsTr("Max history size"), kind: "slider", min: 1, max: 999, step: 1, unit: "items", def: 80, onRelease: true, available: Settings.clipboardHistory }
         ] },
         { id: "about", title: qsTr("About"), glyph: Icons.information, rows: [] }
     ]

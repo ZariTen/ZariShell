@@ -31,6 +31,7 @@ Singleton {
     readonly property int notificationPopupLimit: bounded("notificationPopupLimit", 4, 0, 20)
     readonly property var diskMounts: diskMountList()
     readonly property bool clipboardHistory: get("clipboardHistory", true)
+    readonly property int clipboardHistoryLimit: bounded("clipboardHistoryLimit", 80, 1, 999)
 
     // -- Internal state -----------------------------------------------------
     property string lastWrittenText: ""

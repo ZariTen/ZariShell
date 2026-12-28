@@ -41,7 +41,7 @@ function filterWindows(allToplevels, query) {
 function filterClipboard(clipPreviews, query) {
     var matchingIndices = [];
     var needle = query.toLowerCase();
-    for (var i = 0; i < clipPreviews.length && matchingIndices.length < 40; i++) {
+    for (var i = 0; i < clipPreviews.length; i++) {
         if (needle === "" || clipPreviews[i].toLowerCase().indexOf(needle) !== -1)
             matchingIndices.push(i);
     }

@@ -14,7 +14,14 @@ Item {
     readonly property bool stackedChoice: modelData.kind === "choice" && modelData.choiceLayout === "stacked"
     readonly property bool isModified: Settings.isModified(modelData.key, modelData.def)
     readonly property var currentValue: Settings.get(modelData.key, modelData.def)
-    readonly property real displayedSliderValue: slider.pendingValue >= 0 ? slider.pendingValue : Number(currentValue)
+    readonly property real displayedSliderValue: {
+        if (modelData.kind !== "slider")
+            return 0;
+        if (slider.pendingValue >= 0)
+            return slider.pendingValue;
+        var numeric = Number(currentValue);
+        return Number.isFinite(numeric) ? Theme.clamp(numeric, modelData.min, modelData.max) : modelData.def;
+    }
 
     // Font picker state (kind "font")
     property bool fontListOpen: false
@@ -63,6 +70,10 @@ Item {
             return Math.round(numericValue * 100) + "%";
         if (rowSpec.unit === "px")
             return Math.round(numericValue) + " px";
+        if (rowSpec.unit === "items") {
+            var count = Math.round(numericValue);
+            return (count === 1 ? qsTr("%1 item") : qsTr("%1 items")).arg(count);
+        }
         return numericValue.toFixed(2) + "x";
     }
 
@@ -131,10 +142,12 @@ Item {
             onMoved: ratio => {
                 numberEditor.cancelEditing();
                 var snapped = row.snapValue(row.modelData, ratio);
-                if (row.modelData.onRelease)
+                if (row.modelData.onRelease && pressed) {
                     pendingValue = snapped;
-                else
+                } else {
+                    pendingValue = -1;
                     Settings.set(row.modelData.key, snapped);
+                }
             }
             onReleased: ratio => {
                 if (row.modelData.onRelease) {
@@ -149,7 +162,10 @@ Item {
             spec: row.modelData
             value: row.modelData.kind === "slider" ? row.displayedSliderValue : 0
             displayText: row.modelData.kind === "slider" ? row.formatValue(row.modelData, row.displayedSliderValue) : ""
-            onEdited: value => Settings.set(row.modelData.key, value)
+            onEdited: value => {
+                slider.pendingValue = -1;
+                Settings.set(row.modelData.key, value);
+            }
         }
 
         // Switch
@@ -267,6 +283,7 @@ Item {
                 Accessible.name: qsTr("Restore %1 to default").arg(row.modelData.label)
                 onClicked: {
                     numberEditor.cancelEditing();
+                    slider.pendingValue = -1;
                     Settings.reset(row.modelData.key);
                 }
             }

@@ -14,6 +14,7 @@ Singleton {
     readonly property int notificationPopupLimit: 4
     readonly property var diskMounts: ["/"]
     readonly property bool clipboardHistory: true
+    readonly property int clipboardHistoryLimit: 80
 
     function get(key, fallback) {
         return fallback;

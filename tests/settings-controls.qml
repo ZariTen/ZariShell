@@ -26,6 +26,11 @@ ShellRoot {
                 T.check(spec("animationSpeed").available === false, "Reduced motion must hide animation speed");
                 Settings.set("reduceMotion", false);
                 T.check(spec("animationSpeed").available === true, "Animation speed must return when motion is enabled");
+                T.check(spec("clipboardHistoryLimit").available === true, "Enabled clipboard history must expose max history size");
+                Settings.set("clipboardHistory", false);
+                T.check(spec("clipboardHistoryLimit").available === false, "Disabled clipboard history must hide max history size");
+                Settings.set("clipboardHistory", true);
+                T.check(spec("clipboardHistoryLimit").available === true, "Re-enabled clipboard history must restore max history size");
 
                 var component = Qt.createComponent(Qt.resolvedUrl("settings/SettingsRow.qml"));
                 T.check(component.status === Component.Ready, component.errorString());
@@ -70,6 +75,21 @@ ShellRoot {
                 var scaleEditor = T.find(scaleRow, item => typeof item.commitValue === "function");
                 scaleEditor.commitValue("113");
                 T.check(Math.abs(Settings.get("scale", 1) - 1.15) < 0.000001, "Typed percentages must use slider units and steps");
+                var clipLimitRow = component.createObject(scene, {modelData: spec("clipboardHistoryLimit"), width: 480});
+                var clipLimitEditor = T.find(clipLimitRow, item => typeof item.commitValue === "function");
+                var clipLimitSlider = T.find(clipLimitRow, item => typeof item.thumbX === "function");
+                T.check(clipLimitRow && clipLimitEditor && clipLimitSlider, "Clipboard history size row must load");
+                T.check(clipLimitEditor.displayText === "80 items", "Default clipboard limit must display as 80 items");
+                T.check(clipLimitEditor.commitValue("1") && Settings.clipboardHistoryLimit === 1 && clipLimitEditor.displayText === "1 item", "Limit 1 must format singular item");
+                T.check(clipLimitEditor.commitValue("321") && Settings.clipboardHistoryLimit === 321 && clipLimitEditor.displayText === "321 items", "Any typed number up to 999 must be preserved");
+                T.check(clipLimitEditor.commitValue("999") && Settings.clipboardHistoryLimit === 999 && clipLimitEditor.displayText === "999 items", "Maximum typed limit 999 must be accepted");
+                T.check(clipLimitEditor.commitValue("1500") && Settings.get("clipboardHistoryLimit", 80) === 999, "Typed limit above 999 must clamp to 999");
+                T.check(clipLimitEditor.commitValue("0") && Settings.get("clipboardHistoryLimit", 80) === 1, "Typed limit below 1 must clamp to 1");
+                T.check(!clipLimitEditor.commitValue("abc") && Settings.get("clipboardHistoryLimit", 80) === 1, "Invalid text must not change clipboard limit");
+                clipLimitSlider.moved(0.5);
+                T.check(Settings.clipboardHistoryLimit === 500 && clipLimitSlider.pendingValue === -1, "Non-drag slider move must commit immediately even with onRelease");
+                Settings.reset("clipboardHistoryLimit");
+                T.check(Settings.clipboardHistoryLimit === 80 && clipLimitEditor.displayText === "80 items", "Resetting clipboard limit must restore default 80");
                 var groupComponent = Qt.createComponent(Qt.resolvedUrl("settings/SettingsGroup.qml"));
                 var group = groupComponent.createObject(scene, {rows: [spec("spacing")], width: 480});
                 var spacingEditor = T.find(group, item => typeof item.commitValue === "function");

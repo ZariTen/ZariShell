@@ -8,6 +8,7 @@ import qs
 Singleton {
     id: root
     readonly property bool enabled: Settings.clipboardHistory
+    readonly property int maxItems: Settings.clipboardHistoryLimit
     readonly property string lockPath: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/zarishell-clipboard.lock"
     property var ids: []
     property var previews: []
@@ -24,6 +25,13 @@ Singleton {
             pasteProcess.running = false;
             ids = [];
             previews = [];
+        }
+    }
+
+    onMaxItemsChanged: {
+        if (ids.length > maxItems) {
+            ids = ids.slice(0, maxItems);
+            previews = previews.slice(0, maxItems);
         }
     }
 
@@ -96,7 +104,7 @@ Singleton {
                 var lines = trimmed === "" ? [] : trimmed.split("\n");
                 var ids = [];
                 var previews = [];
-                for (var i = 0; i < lines.length && ids.length < 80; i++) {
+                for (var i = 0; i < lines.length && ids.length < root.maxItems; i++) {
                     var tabIndex = lines[i].indexOf("\t");
                     if (tabIndex < 1)
                         continue;

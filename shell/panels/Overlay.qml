@@ -359,6 +359,14 @@ Scope {
         }
     }
 
+    Connections {
+        target: ClipboardHistory
+        function onMaxItemsChanged() {
+            if (root.listPanel && root.mode === "clipboard")
+                ClipboardHistory.refresh();
+        }
+    }
+
     FileView {
         id: launchFile
         path: root.stateDir + "/launches.json"
