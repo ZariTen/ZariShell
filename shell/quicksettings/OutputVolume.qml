@@ -21,6 +21,7 @@ RowLayout {
         framed: activeFocus
         Accessible.name: row.audio?.muted ? qsTr("Unmute output") : qsTr("Mute output")
         codepoint: ShellState.sinkGlyph(row.sink)
+        icon.color: row.audio?.muted ? Theme.outline : Theme.textSurface
         onClicked: if (row.audio) row.audio.muted = !row.audio.muted
     }
 

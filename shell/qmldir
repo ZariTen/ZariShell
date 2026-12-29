@@ -19,6 +19,7 @@ GreeterLogic 1.0 lib/GreeterLogic.js
 Icons 1.0 lib/Icons.js
 NotifLogic 1.0 lib/NotifLogic.js
 OverlayLogic 1.0 lib/OverlayLogic.js
+SoundLogic 1.0 lib/SoundLogic.js
 SysStatsLogic 1.0 lib/SysStatsLogic.js
 UserAccounts 1.0 lib/UserAccounts.js
 WifiLogic 1.0 lib/WifiLogic.js

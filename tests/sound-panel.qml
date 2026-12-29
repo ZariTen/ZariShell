@@ -43,18 +43,21 @@ ShellRoot {
                     details.Accessible.pressAction();
                     phase = 2;
                 } else if (phase === 2) {
-                    if (!T.find(content, visibleLabel("Sound output"))) return;
+                    if (!T.find(content, visibleLabel("Output"))) return;
                     T.check(quickSettings.open && quickButton.active, "Sound must stay in the active Quick Settings panel");
                     T.check(!home, "The Quick Settings home must be hidden when viewing Sound");
-                    T.check(T.find(content, visibleLabel("Microphone input")), "Sound must show the microphone picker");
-                    T.check(T.find(content, visibleLabel("No sound outputs available")), "Sound must show the empty state");
+                    T.check(T.find(content, visibleLabel("Input")), "Sound must show the input section");
+                    T.check(T.find(content, visibleLabel("No output devices")), "Sound must show the empty output state");
+                    T.check(T.find(content, visibleLabel("No input devices")), "Sound must show the empty input state");
+                    T.check(T.find(content, visibleLabel("Apps")), "Sound must show the apps section");
+                    T.check(T.find(content, visibleLabel("No apps playing")), "Sound must show the empty apps state");
                     var back = T.find(content, visibleLabel("Back"));
                     T.check(back, "Sound must have an accessible Back button");
                     back.Accessible.pressAction();
                     phase = 3;
                 } else if (phase === 3) {
                     if (!home) return;
-                    T.check(!T.find(content, visibleLabel("Sound output")), "Back must return to the Quick Settings home");
+                    T.check(!T.find(content, visibleLabel("Output")), "Back must return to the Quick Settings home");
                     quickButton.Accessible.pressAction();
                     T.check(!quickSettings.open, "The shared button must toggle Quick Settings closed");
                     // This is the same action used by `ipc call panel toggle sound`.
@@ -62,7 +65,7 @@ ShellRoot {
                     T.check(quickSettings.open, "The existing Sound shortcut must open Quick Settings");
                     phase = 4;
                 } else {
-                    if (!T.find(content, visibleLabel("Sound output"))) return;
+                    if (!T.find(content, visibleLabel("Output"))) return;
                     ShellState.toggle("sound");
                     T.check(!quickSettings.open, "The Sound shortcut must toggle the panel closed");
                     quickButton.Accessible.pressAction();
