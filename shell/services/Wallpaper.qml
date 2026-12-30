@@ -23,26 +23,13 @@ Singleton {
         return rendition === "UHD" ? "3840 × 2160" : rendition.replace("x", " × ");
     }
     property string day: Qt.formatDate(ClockFormat.now, "yyyyMMdd")
-    readonly property string size: bingEnabled && Quickshell.screens.length ? bingSize(Quickshell.screens) : ""
+    // One UHD image feeds all backgrounds, the lock screen and the accent
+    // sampler; Bing's lower-resolution renditions are heavily compressed or
+    // watermarked, and Background/Backdrop cap decode size per display.
+    readonly property string size: bingEnabled ? "UHD" : ""
     readonly property string request: size ? day + "-" + size : ""
     readonly property bool retryPending: retry.running
     readonly property bool downloading: download.running
-
-    // One image feeds all backgrounds, the lock screen and the accent sampler.
-    // Choose the smallest Bing rendition that covers every physical pixel.
-    function bingSize(screens) {
-        var width = 0, height = 0;
-        for (var screen of screens) {
-            width = Math.max(width, Math.round(screen.width * screen.devicePixelRatio));
-            height = Math.max(height, Math.round(screen.height * screen.devicePixelRatio));
-        }
-        if (height > width && width <= 1080 && height <= 1920) return "1080x1920";
-        if (width <= 1280 && height <= 720) return "1280x720";
-        if (width <= 1366 && height <= 768) return "1366x768";
-        if (width <= 1920 && height <= 1080) return "1920x1080";
-        if (width <= 1920 && height <= 1200) return "1920x1200";
-        return "UHD";
-    }
 
     onRequestChanged: Qt.callLater(refresh)
     Component.onCompleted: Qt.callLater(refresh)
@@ -73,7 +60,7 @@ Singleton {
             }
         }
         onExited: (code, status) => {
-            // A screen change or midnight may have superseded this download.
+            // Midnight or toggling Bing may have superseded this download.
             if (key !== root.request)
                 Qt.callLater(root.refresh);
             else if (code !== 0 || status !== 0)

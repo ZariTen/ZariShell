@@ -101,7 +101,7 @@ Scope {
                                 color: Theme.textSurfaceVariant
                                 text: {
                                     if (!Wallpaper.bingEnabled)
-                                        return qsTr("Automatically match your display and update at midnight");
+                                        return qsTr("Download in UHD and update at midnight");
                                     if (Wallpaper.retryPending)
                                         return qsTr("Today's image is unavailable. Will retry automatically.");
                                     if (Wallpaper.downloading || !Wallpaper.bingPath)

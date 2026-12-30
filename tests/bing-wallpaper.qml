@@ -26,30 +26,14 @@ ShellRoot {
             }
             var original = Wallpaper.path;
             toggle.Accessible.toggleAction();
-            if (!toggle.checked || !Settings.get("bingWallpaper", false)) {
-                console.error("FAIL: Turning Bing on must save the preference");
+            if (!toggle.checked || !Settings.get("bingWallpaper", false) || Wallpaper.size !== "UHD") {
+                console.error("FAIL: Turning Bing on must save the preference and request UHD");
                 Qt.exit(1);
                 return;
             }
             toggle.Accessible.toggleAction();
-            if (toggle.checked || Wallpaper.path !== original) {
+            if (toggle.checked || Wallpaper.path !== original || Wallpaper.size !== "") {
                 console.error("FAIL: Turning Bing off must restore the local wallpaper");
-                Qt.exit(1);
-                return;
-            }
-            function size(w, h, scale = 1) {
-                return { width: w, height: h, devicePixelRatio: scale };
-            }
-            var hd = size(1920, 1080);
-            var portrait = size(1080, 1920);
-            if (!Wallpaper.bingSize || Wallpaper.bingSize([hd]) !== "1920x1080"
-                || Wallpaper.bingSize([portrait]) !== "1080x1920"
-                || Wallpaper.bingSize([size(1920, 1200)]) !== "1920x1200"
-                || Wallpaper.bingSize([size(1366, 768)]) !== "1366x768"
-                || Wallpaper.bingSize([hd, portrait]) !== "UHD"
-                || Wallpaper.bingSize([hd, size(1920, 1080, 2)]) !== "UHD"
-                || Wallpaper.bingSize([size(2560, 1440)]) !== "UHD") {
-                console.error("FAIL: Choose a Bing image covering all physical screen sizes");
                 Qt.exit(1);
                 return;
             }
@@ -74,13 +58,23 @@ ShellRoot {
             if (++attempts > 100) {
                 console.error("FAIL: daily wallpaper step", step, Wallpaper.path);
                 Qt.exit(1);
-            } else if (step === 0 && Wallpaper.path.includes("20261231-")) {
+            } else if (step === 0 && Wallpaper.path.endsWith("/20261231-UHD-UHD.jpg")) {
+                if (Wallpaper.bingResolution !== "3840 × 2160") {
+                    console.error("FAIL: Expected UHD resolution label, got", Wallpaper.bingResolution);
+                    Qt.exit(1);
+                    return;
+                }
                 Wallpaper.day = "20270101";
                 step++;
-            } else if (step === 1 && Wallpaper.path.includes("20270101-")) {
+            } else if (step === 1 && Wallpaper.path.endsWith("/20270101-UHD-1920x1080.jpg")) {
+                if (Wallpaper.bingResolution !== "1920 × 1080") {
+                    console.error("FAIL: Expected fallback resolution label, got", Wallpaper.bingResolution);
+                    Qt.exit(1);
+                    return;
+                }
                 Wallpaper.day = "20270102";
                 step++;
-            } else if (step === 2 && Wallpaper.retryPending && Wallpaper.path.includes("20270101-")) {
+            } else if (step === 2 && Wallpaper.retryPending && Wallpaper.path.endsWith("/20270101-UHD-1920x1080.jpg")) {
                 var panel = picker.windows[0].contentItem;
                 if (!T.find(panel, item => item.visible && item.text?.includes("retry") && item.width > 0)
                     || !T.find(panel, item => item.visible && item.source?.toString().includes("20270101-") && item.status === Image.Ready)) {

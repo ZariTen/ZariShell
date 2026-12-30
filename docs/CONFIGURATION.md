@@ -63,8 +63,9 @@ local wallpaper, or pick a local image to stop automatic updates.
 ZariShell checks Bing's regional archive at startup and when the local date
 changes. If the image isn't available, it keeps the cached or local wallpaper
 and retries every 15 minutes. The desktop and lock screen share one image.
-The download size accounts for all connected displays and their scaling, up to
-UHD. Changing displays can trigger a new download. The greeter is unchanged.
+ZariShell downloads Bing's UHD (`3840 × 2160`) rendition (falling back to
+`1920 × 1080` if UHD is unavailable), and each display decodes it to its own
+physical size. The greeter is unchanged.
 
 Home Manager includes the required tools. Standalone installations and custom
 `runtimePackages` need Bash, coreutils, curl, jq and `djpeg` (libjpeg-turbo).

@@ -2,7 +2,7 @@
 # Print the last good path immediately, then today's path once it's complete.
 # A nonzero exit asks the shell to retry (including a late regional feed).
 set -euo pipefail
-cache=$1 day=$2 preferred=$3
+cache=$1 day=$2 preferred=${3:-UHD}
 [[ $day =~ ^[0-9]{8}$ && $preferred =~ ^(UHD|[0-9]+x[0-9]+)$ ]] || exit 1
 mkdir -p -- "$cache"
 cd -- "$cache"
@@ -45,7 +45,7 @@ for size in "${sizes[@]}"; do
         printf '%s/%s\n' "$cache" "$file"
         stale=()
         for old in "${previous[@]}"; do
-            if [[ $old != "$day-"* ]]; then stale+=("$old"); fi
+            if [[ $old != "$file" ]]; then stale+=("$old"); fi
         done
         if (( ${#stale[@]} > 0 )); then rm -f -- "${stale[@]}"; fi
         exit 0
