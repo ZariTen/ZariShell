@@ -87,6 +87,20 @@ Singleton {
         return screens[0];
     }
 
+    // Collapse line breaks and repeated whitespace so external MPRIS metadata
+    // renders cleanly on one line and cannot defeat Text.ElideRight.
+    function mediaText(value) {
+        if (typeof value !== "string")
+            return "";
+        return value.replace(/[\r\n\u0085\u2028\u2029\s]+/g, " ").trim();
+    }
+
+    function mediaTitle(mediaPlayer) {
+        if (!mediaPlayer)
+            return "";
+        return mediaText(mediaPlayer.trackTitle) || mediaText(mediaPlayer.identity);
+    }
+
     function volumeGlyph(volumeLevel, isMuted) {
         if (isMuted || volumeLevel <= 0)
             return Icons.volumeOff;

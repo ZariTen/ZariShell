@@ -84,22 +84,41 @@ Item {
         Item { Layout.fillWidth: true }
 
         Button {
-            visible: ShellState.player !== null
-            implicitWidth: lockMedia.implicitWidth + Theme.spacingM * 2
+            id: lockMediaButton
+            property var player: ShellState.player
+            readonly property real maxTitleWidth: Theme.px(320)
+            readonly property string titleText: ShellState.mediaTitle(player)
+
+            visible: player !== null
+            implicitWidth: lockMediaIcon.implicitWidth
+                + (lockMediaTitle.visible ? lockMedia.spacing + Math.min(Math.ceil(lockMediaTitle.implicitWidth), maxTitleWidth) : 0)
+                + Theme.spacingM * 2
             implicitHeight: Theme.px(32)
-            onClicked: if (ShellState.player && ShellState.player.canTogglePlaying) ShellState.player.togglePlaying()
+            onClicked: if (player && player.canTogglePlaying) player.togglePlaying()
 
             RowLayout {
                 id: lockMedia
-                anchors.centerIn: parent
+                anchors.fill: parent
+                anchors.leftMargin: Theme.spacingM
+                anchors.rightMargin: Theme.spacingM
                 spacing: Theme.spacingS
+                clip: true
                 MdIcon {
-                    codepoint: ShellState.player && ShellState.player.isPlaying ? Icons.pause : Icons.play
+                    id: lockMediaIcon
+                    Layout.alignment: Qt.AlignVCenter
+                    codepoint: lockMediaButton.player && lockMediaButton.player.isPlaying ? Icons.pause : Icons.play
                     color: Theme.accent
                 }
                 StyledText {
-                    Layout.maximumWidth: Theme.px(320)
-                    text: ShellState.player ? (ShellState.player.trackTitle || ShellState.player.identity) : ""
+                    id: lockMediaTitle
+                    visible: text !== ""
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.maximumWidth: lockMediaButton.maxTitleWidth
+                    Layout.alignment: Qt.AlignVCenter
+                    maximumLineCount: 1
+                    textFormat: Text.PlainText
+                    text: lockMediaButton.titleText
                 }
             }
         }

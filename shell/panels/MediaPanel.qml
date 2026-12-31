@@ -10,7 +10,8 @@ Scope {
 
     // -- State and derived properties ---------------------------------------
     readonly property bool open: ShellState.panel === "media"
-    readonly property var player: ShellState.player
+    readonly property alias window: panel
+    property var player: ShellState.player
     readonly property var players: Mpris.players.values
 
     // Per-player volume via MPRIS (slider hidden when the player lacks it).
@@ -65,13 +66,14 @@ Scope {
 
     // -- Visual tree --------------------------------------------------------
     DropPanel {
+        id: panel
         name: "media"
         align: "center"
         cardWidth: Theme.widthPx(440)
 
         PanelHeader {
             codepoint: Icons.music
-            title: root.player ? (root.player.identity || qsTr("Media")) : qsTr("Nothing playing")
+            title: root.player ? (ShellState.mediaText(root.player.identity) || qsTr("Media")) : qsTr("Nothing playing")
         }
 
         // Player switcher (only with several players)
@@ -86,7 +88,8 @@ Scope {
                 delegate: Button {
                     id: chip
                     required property var modelData
-                    implicitWidth: chipText.implicitWidth + Theme.spacingM * 2
+                    readonly property real maxChipTextWidth: Theme.widthPx(200)
+                    implicitWidth: Math.min(Math.ceil(chipText.implicitWidth), maxChipTextWidth) + Theme.spacingM * 2
                     implicitHeight: Theme.px(26)
                     framed: true
                     active: modelData === root.player
@@ -94,8 +97,13 @@ Scope {
 
                     StyledText {
                         id: chipText
-                        anchors.centerIn: parent
-                        text: (chip.modelData.isPlaying ? "\u25b6 " : "") + (chip.modelData.identity || qsTr("Player"))
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.spacingM
+                        anchors.rightMargin: Theme.spacingM
+                        horizontalAlignment: Text.AlignHCenter
+                        maximumLineCount: 1
+                        textFormat: Text.PlainText
+                        text: (chip.modelData.isPlaying ? "\u25b6 " : "") + (ShellState.mediaText(chip.modelData.identity) || qsTr("Player"))
                         font.pixelSize: Theme.fontSmall
                     }
                 }
@@ -151,22 +159,27 @@ Scope {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.player ? (root.player.trackTitle || qsTr("Unknown title")) : ""
+                    text: root.player ? (ShellState.mediaText(root.player.trackTitle) || qsTr("Unknown title")) : ""
+                    textFormat: Text.PlainText
                     font.pixelSize: Theme.fontTitle + 2
                     font.weight: Font.Bold
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     maximumLineCount: 2
                 }
                 StyledText {
                     Layout.fillWidth: true
                     visible: text !== ""
-                    text: root.player ? root.player.trackArtist : ""
+                    text: root.player ? ShellState.mediaText(root.player.trackArtist) : ""
+                    textFormat: Text.PlainText
+                    maximumLineCount: 1
                     color: Theme.accent
                 }
                 StyledText {
                     Layout.fillWidth: true
                     visible: text !== ""
-                    text: root.player ? root.player.trackAlbum : ""
+                    text: root.player ? ShellState.mediaText(root.player.trackAlbum) : ""
+                    textFormat: Text.PlainText
+                    maximumLineCount: 1
                     color: Theme.textSurfaceVariant
                     font.pixelSize: Theme.fontSmall + 1
                 }

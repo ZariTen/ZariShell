@@ -8,10 +8,14 @@ import qs
 Button {
     id: mediaButton
 
-    readonly property var player: ShellState.player
+    property var player: ShellState.player
+    readonly property real maxTitleWidth: Theme.px(260)
+    readonly property string titleText: ShellState.mediaTitle(player)
 
     visible: player !== null
-    implicitWidth: mediaRow.implicitWidth + Theme.spacingM * 2
+    implicitWidth: mediaArt.implicitWidth
+        + (mediaTitle.visible ? mediaRow.spacing + Math.min(Math.ceil(mediaTitle.implicitWidth), maxTitleWidth) : 0)
+        + Theme.spacingM * 2
     implicitHeight: Theme.px(32)
     framed: true
     active: ShellState.panel === "media"
@@ -30,14 +34,20 @@ Button {
 
     RowLayout {
         id: mediaRow
-        anchors.centerIn: parent
+        anchors.fill: parent
+        anchors.leftMargin: Theme.spacingM
+        anchors.rightMargin: Theme.spacingM
         spacing: Theme.spacingS
+        clip: true
 
         // Album art (a music note without art). Paused: art dimmed
         // under a centered pause glyph; playing: just the art.
         Item {
             id: mediaArt
             readonly property bool paused: !mediaButton.player || !mediaButton.player.isPlaying
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: Theme.px(24)
+            Layout.preferredHeight: Theme.px(24)
             implicitWidth: Theme.px(24)
             implicitHeight: Theme.px(24)
 
@@ -89,9 +99,16 @@ Button {
         }
 
         StyledText {
-            Layout.maximumWidth: Theme.px(260)
+            id: mediaTitle
+            visible: text !== ""
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.maximumWidth: mediaButton.maxTitleWidth
+            Layout.alignment: Qt.AlignVCenter
+            maximumLineCount: 1
+            textFormat: Text.PlainText
             color: mediaArt.paused ? Theme.textSurfaceVariant : Theme.textSurface
-            text: mediaButton.player ? (mediaButton.player.trackTitle || mediaButton.player.identity) : ""
+            text: mediaButton.titleText
         }
     }
 }
