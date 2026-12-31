@@ -25,7 +25,7 @@ Sizes are in pixels before UI scaling. "Theme" means the active theme's value.
 | `scale` | 1 | Overall UI scale. |
 | `radius` | 1 | Corner radius multiplier; 0 makes corners square. |
 | `spacing` | 1 | Spacing multiplier. |
-| `barHeight` | 42 | Bar height. |
+| `barHeight` | 34 | Bar height. |
 | `barStyle` | `"full"` | `"full"` (one strip) or `"pills"` (separate groups). |
 | `barFloating` | false | Float either bar style away from the screen edges. Existing floating layouts are preserved. |
 | `workspaceStyle` | `"dots"` | `"dots"`, `"numbers"`, `"pills"` or `"diamonds"`. |

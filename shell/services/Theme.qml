@@ -135,7 +135,12 @@ Singleton {
     readonly property int spacingL: spacing(16)
     readonly property int spacingXl: spacing(24)
     readonly property int gap: spacing(8)                                // screen edge / bar to panels
-    readonly property int barHeight: px(clamp(Settings.get("barHeight", 42), 24, 96))
+    readonly property int defaultBarHeight: 34
+    readonly property int barHeight: px(clamp(Settings.get("barHeight", defaultBarHeight), 24, 96))
+    readonly property int barItemHeight: Math.max(px(20), Math.min(px(30), barHeight - px(8)))
+    readonly property int barTrayHeight: Math.max(px(20), Math.min(px(32), barHeight - px(6)))
+    readonly property int barTrayItemHeight: Math.max(px(18), Math.min(px(26), barTrayHeight - px(4)))
+    readonly property int barIconSize: Math.min(iconPx(16), Math.max(iconPx(12), barTrayItemHeight - px(8)))
     readonly property string barStyle: Settings.get("barStyle", "full") === "pills" ? "pills" : "full"
     readonly property string workspaceStyle: ["dots", "numbers", "pills", "diamonds"].indexOf(Settings.get("workspaceStyle", "")) >= 0 ? Settings.get("workspaceStyle", "") : "dots"
     readonly property bool barPills: barStyle === "pills"

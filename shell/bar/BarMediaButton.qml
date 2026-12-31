@@ -10,13 +10,15 @@ Button {
 
     property var player: ShellState.player
     readonly property real maxTitleWidth: Theme.px(260)
+    readonly property int horizontalPadding: Theme.spacingS + Theme.px(2)
+    readonly property int artSize: Math.max(Theme.px(16), Math.min(Theme.px(24), implicitHeight - Theme.px(8)))
     readonly property string titleText: ShellState.mediaTitle(player)
 
     visible: player !== null
     implicitWidth: mediaArt.implicitWidth
         + (mediaTitle.visible ? mediaRow.spacing + Math.min(Math.ceil(mediaTitle.implicitWidth), maxTitleWidth) : 0)
-        + Theme.spacingM * 2
-    implicitHeight: Theme.px(32)
+        + horizontalPadding * 2
+    implicitHeight: Theme.barTrayHeight
     framed: true
     active: ShellState.panel === "media"
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
@@ -35,8 +37,8 @@ Button {
     RowLayout {
         id: mediaRow
         anchors.fill: parent
-        anchors.leftMargin: Theme.spacingM
-        anchors.rightMargin: Theme.spacingM
+        anchors.leftMargin: mediaButton.horizontalPadding
+        anchors.rightMargin: mediaButton.horizontalPadding
         spacing: Theme.spacingS
         clip: true
 
@@ -45,11 +47,12 @@ Button {
         Item {
             id: mediaArt
             readonly property bool paused: !mediaButton.player || !mediaButton.player.isPlaying
+            readonly property int glyphSize: Math.min(Theme.iconPx(14), Math.max(Theme.iconPx(10), Math.round(mediaButton.artSize * 0.6)))
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: Theme.px(24)
-            Layout.preferredHeight: Theme.px(24)
-            implicitWidth: Theme.px(24)
-            implicitHeight: Theme.px(24)
+            Layout.preferredWidth: mediaButton.artSize
+            Layout.preferredHeight: mediaButton.artSize
+            implicitWidth: mediaButton.artSize
+            implicitHeight: mediaButton.artSize
 
             Fill {
                 anchors.fill: parent
@@ -60,7 +63,7 @@ Button {
                 MdIcon {
                     anchors.centerIn: parent
                     codepoint: mediaArt.paused ? Icons.pause : Icons.music
-                    font.pixelSize: Theme.iconPx(14)
+                    font.pixelSize: mediaArt.glyphSize
                 }
             }
 
@@ -92,7 +95,7 @@ Button {
                         anchors.centerIn: parent
                         codepoint: Icons.pause
                         color: "#ffffff"
-                        font.pixelSize: Theme.iconPx(14)
+                        font.pixelSize: mediaArt.glyphSize
                     }
                 }
             }

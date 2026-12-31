@@ -15,7 +15,7 @@ RowLayout {
     spacing: Theme.spacingS
 
     Divider {
-        implicitHeight: Theme.px(26)
+        implicitHeight: Math.max(Theme.px(16), Theme.barItemHeight - Theme.px(4))
     }
 
     Island {
@@ -39,8 +39,8 @@ RowLayout {
                 readonly property var desktopEntry: appId !== "" ? DesktopEntries.heuristicLookup(appId) : null
                 readonly property string iconName: desktopEntry ? desktopEntry.icon : appId
 
-                implicitWidth: Theme.px(38)
-                implicitHeight: Theme.px(30)
+                implicitWidth: Math.min(Theme.px(38), implicitHeight + Theme.px(8))
+                implicitHeight: Theme.barItemHeight
                 active: modelData.activated || Hyprland.activeToplevel === modelData
                 restyleContent: false
                 onClicked: {
@@ -56,7 +56,7 @@ RowLayout {
                 IconImage {
                     id: windowIcon
                     anchors.centerIn: parent
-                    implicitSize: 20
+                    implicitSize: Math.min(20, Math.max(14, Math.round(windowButton.implicitHeight - Theme.px(8))))
                     visible: windowButton.iconName !== "" && status === Image.Ready
                     source: windowButton.iconName !== "" ? Quickshell.iconPath(windowButton.iconName, true) : ""
                     asynchronous: true
@@ -66,6 +66,7 @@ RowLayout {
                     anchors.centerIn: parent
                     visible: !windowIcon.visible
                     codepoint: Icons.application
+                    font.pixelSize: Theme.barIconSize
                     color: Theme.textSurfaceVariant
                 }
             }

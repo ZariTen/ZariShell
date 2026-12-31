@@ -48,7 +48,7 @@ Button {
     }
 
     implicitWidth: systemRow.implicitWidth + Theme.spacingS * 2
-    implicitHeight: Theme.px(26)
+    implicitHeight: Theme.barTrayItemHeight
     active: ShellState.panel === "quicksettings"
     passWheel: true
     activeFocusOnTab: true
@@ -77,6 +77,7 @@ Button {
         MdIcon {
             objectName: "networkStatus"
             codepoint: systemButton.networkIcon
+            font.pixelSize: Theme.barIconSize
             color: systemButton.netDevice ? Theme.textSurface : Theme.outline
         }
 
@@ -91,6 +92,7 @@ Button {
 
             MdIcon {
                 codepoint: battery.charging ? Icons.batteryCharging : ShellState.batteryGlyph(battery.device.percentage / 100)
+                font.pixelSize: Theme.barIconSize
                 color: {
                     if (battery.low)
                         return Theme.textBarError;
@@ -116,6 +118,7 @@ Button {
             MdIcon {
                 anchors.centerIn: parent
                 codepoint: systemButton.volumeIcon
+                font.pixelSize: Theme.barIconSize
                 color: systemButton.sink?.audio?.muted ? Theme.outline : Theme.textSurface
             }
         }

@@ -69,10 +69,10 @@ ShellRoot {
         T.check(mediaTitle.width <= mediaButton.maxTitleWidth + 0.5, label + ": title width must respect maxTitleWidth");
         T.check(mediaTitle.paintedWidth <= mediaTitle.width + 1, label + ": painted text (" + mediaTitle.paintedWidth + ") escaped title width (" + mediaTitle.width + ")");
         T.check(mediaTitle.truncated === expectTruncated, label + ": expected truncated=" + expectTruncated + ", got " + mediaTitle.truncated);
-        var maxButtonWidth = Theme.px(24) + Theme.spacingS + mediaButton.maxTitleWidth + Theme.spacingM * 2;
+        var maxButtonWidth = mediaButton.artSize + Theme.spacingS + mediaButton.maxTitleWidth + mediaButton.horizontalPadding * 2;
         T.check(mediaButton.width <= maxButtonWidth + 1, label + ": button width (" + mediaButton.width + ") exceeded max (" + maxButtonWidth + ")");
         var titlePos = mediaTitle.mapToItem(mediaButton, 0, 0);
-        T.check(titlePos.x + mediaTitle.paintedWidth <= mediaButton.width - Theme.spacingM + 1, label + ": painted text escaped right padding of button");
+        T.check(titlePos.x + mediaTitle.paintedWidth <= mediaButton.width - mediaButton.horizontalPadding + 1, label + ": painted text escaped right padding of button");
     }
 
     Timer {
@@ -140,7 +140,7 @@ ShellRoot {
                     phase = 7;
                 } else if (phase === 7) {
                     assertContained("narrow explicit button width", true);
-                    T.check(mediaTitle.width <= 160 - Theme.spacingM * 2 - Theme.px(24) - Theme.spacingS + 1, "title must shrink when button width is constrained");
+                    T.check(mediaTitle.width <= 160 - mediaButton.horizontalPadding * 2 - mediaButton.artSize - Theme.spacingS + 1, "title must shrink when button width is constrained");
 
                     // Also verify MediaPanel metadata stays contained for multiline + HTML metadata.
                     mockPlayer.trackTitle = "\n\nYou can see enemies through walls & terrain and mark them for your teammates to see where they are going right now";

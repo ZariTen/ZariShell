@@ -19,8 +19,8 @@ RowLayout {
         required property color tone
         property bool active: apps.length > 0
         visible: active
-        implicitHeight: Theme.px(26)
-        implicitWidth: Math.max(Theme.px(22), icon.implicitWidth + Theme.spacingXs)
+        implicitHeight: Theme.barTrayItemHeight
+        implicitWidth: Math.max(Theme.px(20), icon.implicitWidth + Theme.spacingXs)
         Accessible.role: Accessible.StaticText
         Accessible.name: apps.length ? qsTr("%1: %2").arg(label).arg(apps.join(", ")) : label
 
@@ -28,7 +28,7 @@ RowLayout {
             id: icon
             anchors.centerIn: parent
             codepoint: badge.glyph
-            font.pixelSize: Theme.iconPx(14)
+            font.pixelSize: Math.min(Theme.iconPx(14), Theme.barIconSize)
             color: Theme.readableStatusText(badge.tone, indicators.trayColor)
         }
 

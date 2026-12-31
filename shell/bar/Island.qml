@@ -11,7 +11,7 @@ Rectangle {
     readonly property int padding: framed ? Theme.spacingXs : 0
 
     implicitWidth: row.implicitWidth + padding * 2
-    implicitHeight: Theme.barHeight - 10
+    implicitHeight: framed ? Theme.barTrayHeight : Theme.barItemHeight
     radius: Theme.radius
     color: framed ? Theme.inset : "transparent"
     border.width: framed ? 1 : 0

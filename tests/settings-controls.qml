@@ -56,6 +56,7 @@ ShellRoot {
                 T.check(Settings.values.accent === undefined && restore.visible && !restore.enabled, "Accessible restore must remove the override and disable the action");
                 ShellState.settingsSection = "layout";
                 Settings.reset("barFloating");
+                T.check(spec("barHeight").def === Theme.defaultBarHeight && Theme.barHeight === 34, "Default bar height must be compact (34px)");
                 Settings.set("barHeight", 50);
                 T.check(panel.sectionModified, "Section restore must include changed values");
                 Settings.set("barHeight", spec("barHeight").def);
@@ -64,13 +65,14 @@ ShellRoot {
                 var heightEditor = T.find(heightRow, item => typeof item.commitValue === "function");
                 T.check(heightEditor, "Slider values must offer numeric editing");
                 heightEditor.commitValue("51");
-                T.check(Settings.get("barHeight", 42) === 51, "Typed pixels must update the setting");
-                T.check(!heightEditor.commitValue("not a number") && Settings.get("barHeight", 42) === 51, "Invalid text must not change a setting");
+                T.check(Settings.get("barHeight", Theme.defaultBarHeight) === 51, "Typed pixels must update the setting");
+                T.check(!heightEditor.commitValue("not a number") && Settings.get("barHeight", Theme.defaultBarHeight) === 51, "Invalid text must not change a setting");
                 heightEditor.commitValue("999");
-                T.check(Settings.get("barHeight", 42) === spec("barHeight").max, "Typed values must respect the slider range");
+                T.check(Settings.get("barHeight", Theme.defaultBarHeight) === spec("barHeight").max, "Typed values must respect the slider range");
                 heightEditor.startEditing();
                 Settings.set("barHeight", 60);
                 T.check(!heightEditor.editing, "A newer slider or reset value must cancel a pending numeric edit");
+                Settings.reset("barHeight");
                 var scaleRow = component.createObject(scene, {modelData: spec("scale"), width: 480});
                 var scaleEditor = T.find(scaleRow, item => typeof item.commitValue === "function");
                 scaleEditor.commitValue("113");

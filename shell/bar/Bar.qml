@@ -139,7 +139,7 @@ Scope {
                 // System monitor indicator (CPU / RAM)
                 Button {
                     implicitWidth: sysRow.implicitWidth + Theme.spacingS * 2
-                    implicitHeight: Theme.px(26)
+                    implicitHeight: Theme.barItemHeight
                     active: ShellState.panel === "sysmon"
                     onClicked: ShellState.toggle("sysmon")
 
@@ -148,9 +148,9 @@ Scope {
                         anchors.centerIn: parent
                         spacing: Theme.spacingXs
 
-                        MdIcon { codepoint: Icons.chip; font.pixelSize: Theme.iconPx(14); color: Theme.accent }
+                        MdIcon { codepoint: Icons.chip; font.pixelSize: Math.min(Theme.iconPx(14), Theme.barIconSize); color: Theme.accent }
                         StyledText { text: Math.round(SysStats.cpu * 100) + "%"; font.pixelSize: Theme.fontSmall }
-                        MdIcon { Layout.leftMargin: Theme.spacingXs; codepoint: Icons.memory; font.pixelSize: Theme.iconPx(14); color: Theme.accent }
+                        MdIcon { Layout.leftMargin: Theme.spacingXs; codepoint: Icons.memory; font.pixelSize: Math.min(Theme.iconPx(14), Theme.barIconSize); color: Theme.accent }
                         StyledText { text: Math.round(SysStats.mem * 100) + "%"; font.pixelSize: Theme.fontSmall }
                     }
                 }
@@ -162,8 +162,8 @@ Scope {
                     Button {
                         id: trayToggle
                         visible: SystemTray.items.values.length > 0
-                        implicitWidth: Theme.px(26)
-                        implicitHeight: Theme.px(26)
+                        implicitWidth: Theme.barTrayItemHeight
+                        implicitHeight: Theme.barTrayItemHeight
                         active: ShellState.panel === "tray"
                         activeFocusOnTab: true
                         framed: activeFocus
@@ -177,6 +177,7 @@ Scope {
                         MdIcon {
                             anchors.centerIn: parent
                             codepoint: trayToggle.active ? Icons.chevronUp : Icons.chevronDown
+                            font.pixelSize: Theme.barIconSize
                         }
                     }
 
@@ -187,7 +188,7 @@ Scope {
                     Button {
                         visible: KeyboardLayout.several
                         implicitWidth: layoutCode.implicitWidth + Theme.spacingS * 2
-                        implicitHeight: Theme.px(26)
+                        implicitHeight: Theme.barTrayItemHeight
                         onClicked: KeyboardLayout.next()
 
                         LayoutCode {
@@ -202,14 +203,15 @@ Scope {
 
                     // Notification center (bell + unread badge)
                     Button {
-                        implicitWidth: Theme.px(26)
-                        implicitHeight: Theme.px(26)
+                        implicitWidth: Theme.barTrayItemHeight
+                        implicitHeight: Theme.barTrayItemHeight
                         active: ShellState.panel === "notifications"
                         onClicked: ShellState.toggle("notifications")
 
                         MdIcon {
                             anchors.centerIn: parent
                             codepoint: Notifs.unread > 0 ? Icons.bellBadge : Icons.bell
+                            font.pixelSize: Theme.barIconSize
                             color: Notifs.unread > 0 ? Theme.accent : Theme.textSurface
                         }
 
@@ -237,27 +239,34 @@ Scope {
                     }
                 }
 
-                // Clock: time over date
+                // Clock: inline time + date on compact bars, stacked time over date when tall enough.
                 Button {
-                    implicitWidth: clockColumn.implicitWidth + Theme.spacingS * 2
-                    implicitHeight: Theme.px(34)
+                    id: clockButton
+                    objectName: "barClock"
+                    readonly property bool stacked: Theme.barHeight >= (clockTime.implicitHeight + clockDate.implicitHeight + Theme.px(8))
+                    implicitWidth: (stacked ? Math.ceil(Math.max(clockTime.implicitWidth, clockDate.implicitWidth)) : Math.ceil(clockTime.implicitWidth + clockDate.implicitWidth) + Theme.spacingXs) + Theme.spacingS * 2
+                    implicitHeight: stacked ? Math.min(Theme.px(34), Theme.barHeight - Theme.px(6)) : Theme.barItemHeight
                     active: ShellState.panel === "calendar"
                     onClicked: ShellState.toggle("calendar")
 
-                    Column {
-                        id: clockColumn
+                    GridLayout {
                         anchors.centerIn: parent
-                        spacing: Theme.px(-2)
+                        columns: clockButton.stacked ? 1 : 2
+                        rowSpacing: Theme.px(-2)
+                        columnSpacing: Theme.spacingXs
 
                         StyledText {
-                            anchors.horizontalCenter: parent.horizontalCenter
+                            id: clockTime
+                            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
                             text: ClockFormat.time(ClockFormat.now)
                             font.pixelSize: Theme.fontBody
                         }
                         StyledText {
-                            anchors.horizontalCenter: parent.horizontalCenter
+                            id: clockDate
+                            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
                             text: ClockFormat.date(ClockFormat.now, false)
                             font.pixelSize: Theme.fontSmall
+                            color: clockButton.stacked ? Theme.textSurface : Theme.textSurfaceVariant
                         }
                     }
                 }

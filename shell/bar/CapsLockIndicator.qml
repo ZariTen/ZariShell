@@ -8,7 +8,7 @@ Item {
 
     visible: KeyboardLayout.capsLock
     implicitWidth: implicitHeight + Theme.spacingXs * 2
-    implicitHeight: Theme.iconPx(16)
+    implicitHeight: Theme.barIconSize
     Accessible.role: Accessible.StaticText
     Accessible.name: qsTr("Caps Lock is on")
 

@@ -57,7 +57,7 @@ Scope {
             { key: "barStyle", label: qsTr("Bar style"), kind: "choice", choices: [{ value: "full", label: qsTr("Full width") }, { value: "pills", label: qsTr("Pills") }], def: "full" },
             { key: "barFloating", label: qsTr("Floating"), kind: "switch", def: false },
             { key: "barGap", label: qsTr("Floating gap"), kind: "slider", min: 0, max: 24, step: 1, unit: "px", def: 8, onRelease: true, available: Theme.barFloating },
-            { key: "barHeight", label: qsTr("Bar height"), kind: "slider", min: 28, max: 64, step: 1, unit: "px", def: 42, onRelease: true },
+            { key: "barHeight", label: qsTr("Bar height"), kind: "slider", min: 28, max: 64, step: 1, unit: "px", def: Theme.defaultBarHeight, onRelease: true },
             { key: "workspaceStyle", label: qsTr("Workspace style"), kind: "choice", choiceLayout: "stacked", choices: [{ value: "dots", label: qsTr("Dots") }, { value: "numbers", label: qsTr("Numbers") }, { value: "pills", label: qsTr("Pills") }, { value: "diamonds", label: qsTr("Diamonds") }], def: "dots" },
             { key: "barOpacity", label: qsTr("Bar opacity"), kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", def: Theme.themeBar.a, advanced: true }
         ] },
