@@ -30,8 +30,8 @@ greeter/                 greetd login screen config (`quickshell -p greeter`)
 
 themes/                  Bundled themes: modern (default), aero, ink, liquid, metro, signal
 nix/                     Nix packages, Home Manager module, and NixOS greeter module
-tests/                   Node (.cjs), QML regression (.qml), PipeWire, and Nix evaluation tests
-└── lib/                 Shared test helpers (`load-js.cjs`, `TestHelpers.js`, `pipewire.sh`)
+tests/                   Node (.cjs), QML regression (.qml), and Nix evaluation tests
+└── lib/                 Shared test helpers (`load-js.cjs`, `TestHelpers.js`)
 ```
 
 ## Module & Import Model
@@ -72,7 +72,7 @@ Interactive modal panels are mutually exclusive and opened/toggled via `ShellSta
 - `"wallpaper"` — `panels/WallpaperPicker.qml`
 - `"tray"` — `bar/TrayPanel.qml`
 
-Every interactive layer-shell panel uses `ui/ModalLayer.qml` (directly or via `ui/DropPanel.qml`), which drops its input mask to an empty `Region` immediately on close so Hyprland refocuses the current workspace rather than a fading layer surface. `tests/panel-focus-release.cjs` enforces this invariant statically.
+Every interactive layer-shell panel uses `ui/ModalLayer.qml` (directly or via `ui/DropPanel.qml`), which drops its input mask to an empty `Region` immediately on close so Hyprland refocuses the current workspace rather than a fading layer surface. `tests/panel-focus-release.qml` verifies this behavior at runtime.
 
 ## Theme Component Contract
 
@@ -84,11 +84,8 @@ Each themeable primitive in `shell/ui/` (`Backdrop`, `Button`, `Divider`, `Field
 
 ## Running Tests
 
-- **Node unit & static invariant tests**: `TMPDIR=/tmp/zs-test node tests/<name>.cjs`
-- **Standalone QML regression tests**: `TMPDIR=/tmp/zs-test bash tests/run-qml-regression.sh <fixture>.qml`
-- **Multi-phase / PipeWire / Bing suites**:
-  - `TMPDIR=/tmp/zs-test bash tests/run-workspaces.sh`
-  - `TMPDIR=/tmp/zs-test bash tests/run-audio-settings.sh`
-  - `TMPDIR=/tmp/zs-test bash tests/run-bing-wallpaper.sh`
-  - `TMPDIR=/tmp/zs-test bash tests/run-privacy.sh`
-- **Nix module evaluation tests**: `nix-instantiate --eval tests/pam-home-manager.nix` and `tests/pam-nixos.nix`
+- **Node unit, script & wrapper suites**: `TMPDIR=/tmp/zs-test node tests/<name>.cjs`
+  - Pure/script tests: `calculator-query.cjs`, `launcher-scope.cjs`, `screenshot-directory.cjs`, `greeter-commands.cjs`, `external-disks.cjs`
+  - Driven QML / Nix suites: `calculator-async.cjs`, `clipboard-cancel.cjs`, `clipboard-clear.cjs`, `greeter-wrapper.cjs`
+- **Standalone QML regression tests**: `TMPDIR=/tmp/zs-test bash tests/run-qml-regression.sh <fixture>.qml` (`launcher-calculator.qml`, `panel-focus-release.qml`, `tray-items.qml`)
+- **Bing wallpaper suite**: `TMPDIR=/tmp/zs-test bash tests/run-bing-wallpaper.sh`

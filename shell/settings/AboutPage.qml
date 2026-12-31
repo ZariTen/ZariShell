@@ -22,8 +22,6 @@ ColumnLayout {
     }
     readonly property string packagedCommit: typeof metadata.commit === "string" ? metadata.commit.trim() : ""
     property string checkoutCommit: ""
-    // Test hook: read by tests/about-page.qml while awaiting git rev-parse.
-    readonly property bool resolvingCommit: checkout.running
 
     onShownChanged: if (shown && !packagedCommit && !checkoutCommit && !checkout.running) checkout.running = true
     Component.onCompleted: if (shown && !packagedCommit && !checkoutCommit && !checkout.running) checkout.running = true

@@ -10,9 +10,6 @@ Scope {
     readonly property int maxItems: Settings.clipboardHistoryLimit
     readonly property bool shouldWatch: enabled && !ClipboardHistory.clearing
     property bool restartOnExit: false
-    // Test hooks: read by tests/clipboard-privacy.qml.
-    readonly property bool watching: watcher.running
-    readonly property bool restartPending: restart.running
 
     onShouldWatchChanged: {
         restart.stop();
