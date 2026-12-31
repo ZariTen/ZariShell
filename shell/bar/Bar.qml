@@ -239,34 +239,35 @@ Scope {
                     }
                 }
 
-                // Clock: inline time + date on compact bars, stacked time over date when tall enough.
+                // Clock: time over date, scaled to fit compact bar heights cleanly.
                 Button {
                     id: clockButton
                     objectName: "barClock"
-                    readonly property bool stacked: Theme.barHeight >= (clockTime.implicitHeight + clockDate.implicitHeight + Theme.px(8))
-                    implicitWidth: (stacked ? Math.ceil(Math.max(clockTime.implicitWidth, clockDate.implicitWidth)) : Math.ceil(clockTime.implicitWidth + clockDate.implicitWidth) + Theme.spacingXs) + Theme.spacingS * 2
-                    implicitHeight: stacked ? Math.min(Theme.px(34), Theme.barHeight - Theme.px(6)) : Theme.barItemHeight
+                    readonly property int timeSize: Math.min(Theme.fontBody, Math.max(Theme.px(9), Math.round(Theme.barTrayHeight * 0.42)))
+                    readonly property int dateSize: Math.min(Theme.fontSmall, Math.max(Theme.px(8), Math.round(Theme.barTrayHeight * 0.36)))
+                    implicitWidth: clockColumn.implicitWidth + Theme.spacingS * 2
+                    implicitHeight: Theme.barTrayHeight
                     active: ShellState.panel === "calendar"
                     onClicked: ShellState.toggle("calendar")
 
-                    GridLayout {
+                    Column {
+                        id: clockColumn
                         anchors.centerIn: parent
-                        columns: clockButton.stacked ? 1 : 2
-                        rowSpacing: Theme.px(-2)
-                        columnSpacing: Theme.spacingXs
+                        spacing: Theme.barHeight < Theme.px(38) ? Theme.px(-4) : Theme.px(-2)
 
                         StyledText {
                             id: clockTime
-                            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                            objectName: "barClockTime"
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: ClockFormat.time(ClockFormat.now)
-                            font.pixelSize: Theme.fontBody
+                            font.pixelSize: clockButton.timeSize
                         }
                         StyledText {
                             id: clockDate
-                            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                            objectName: "barClockDate"
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: ClockFormat.date(ClockFormat.now, false)
-                            font.pixelSize: Theme.fontSmall
-                            color: clockButton.stacked ? Theme.textSurface : Theme.textSurfaceVariant
+                            font.pixelSize: clockButton.dateSize
                         }
                     }
                 }
