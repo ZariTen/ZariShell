@@ -162,6 +162,29 @@ Quickshell; updating the lockfile alone does not.
 The wallpaper picker overrides the default image. Disable the screenshot helper
 with `programs.zarishell.screenshot.enable = false`.
 
+### Home Manager runtime options & standalone tuning
+
+The Home Manager service sets `MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:1000`
+to curb `jemalloc` arena bloat across Qt/EGL threads, and sets
+`QT_LOGGING_RULES=quickshell.dbus.properties.warning=false;qt.qpa.services.warning=false`
+to silence noisy D-Bus property warnings (for example, Flatpak Electron tray
+icons failing `IconName` or Firefox MPRIS teardown races). Standalone
+installations running `quickshell -p shell` directly can export the same two
+variables in their launcher or user service.
+
+Two optional Home Manager knobs live under `programs.zarishell`:
+
+- `iconTheme`: XDG icon theme name baked into `shell.qml` via
+  `//@ pragma IconTheme`. Defaults to `config.gtk.iconTheme.name` when
+  `gtk.enable` is true (otherwise `null`). Whenever non-null, the service clears
+  `QT_QPA_PLATFORMTHEME` so Qt skips loading GTK3/Pango/Cairo while still
+  resolving themed app icons. Set `iconTheme = null` to keep the session's Qt
+  platform theme.
+- `renderLoop`: optional `QSG_RENDER_LOOP` value (`"basic"`, `"threaded"`, or
+  `null` for Qt's default). `"basic"` shares one OpenGL context across shell
+  windows for lower RAM and GPU memory on single-monitor or matched-refresh
+  setups; keep `null` on mixed-refresh multi-monitor setups.
+
 ## Greeter
 
 NixOS options live under `services.zarishell.greeter`:

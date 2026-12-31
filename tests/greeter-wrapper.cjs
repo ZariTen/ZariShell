@@ -25,7 +25,10 @@ for (const [key, value] of Object.entries({HOME: expected.stateDir, QS_GREETER_S
     QS_GREETER_MIN_UID: String(expected.minUid), QS_GREETER_MAX_UID: String(expected.maxUid),
     QS_GREETER_SESSIONS: '/fixture sessions/share/wayland-sessions', QS_GREETER_MAIN_MONITOR: expected.mainMonitor,
     QS_GREETER_SESSION_COMMAND: expected.sessionCommand, QS_GREETER_SESSION_NAME: expected.sessionName,
-    QS_GREETER_HOST_LABEL: expected.hostLabel, ZARISHELL_THEME: expected.theme}))
+    QS_GREETER_HOST_LABEL: expected.hostLabel, ZARISHELL_THEME: expected.theme,
+    QT_QPA_PLATFORMTHEME: '', QSG_RENDER_LOOP: 'basic',
+    MALLOC_CONF: 'narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:1000',
+    QT_LOGGING_RULES: 'quickshell.dbus.properties.warning=false;qt.qpa.services.warning=false'}))
     assert.equal(actual[key], value, key + ' must round-trip literally');
 const root = path.join(scratch, 'root');
 fs.mkdirSync(path.join(root, 'etc'), {recursive: true});

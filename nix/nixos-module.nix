@@ -22,7 +22,11 @@ let
       export XDG_RUNTIME_DIR=$(${pkgs.coreutils}/bin/mktemp -d /tmp/qs-greeter.XXXXXX)
     fi
     export QT_QPA_PLATFORM=wayland
+    export QT_QPA_PLATFORMTHEME=""
     export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+    export QSG_RENDER_LOOP=basic
+    export MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:1000"
+    export QT_LOGGING_RULES="quickshell.dbus.properties.warning=false;qt.qpa.services.warning=false"
     export XCURSOR_THEME=${lib.escapeShellArg cfg.cursor.name} XCURSOR_SIZE=${lib.escapeShellArg (toString cfg.cursor.size)}
     export XCURSOR_PATH=${lib.escapeShellArg "${cfg.cursor.package}/share/icons"}
     ${lib.optionalString cfg.softwareCursor ''
