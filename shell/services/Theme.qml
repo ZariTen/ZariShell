@@ -141,12 +141,18 @@ Singleton {
     readonly property int barTrayHeight: Math.max(px(20), Math.min(px(32), barHeight - px(6)))
     readonly property int barTrayItemHeight: Math.max(px(18), Math.min(px(26), barTrayHeight - px(4)))
     readonly property int barIconSize: Math.min(iconPx(16), Math.max(iconPx(12), barTrayItemHeight - px(8)))
+    readonly property string barPosition: ["top", "bottom", "left", "right"].indexOf(Settings.get("barPosition", "")) >= 0 ? Settings.get("barPosition", "") : "top"
+    readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     readonly property string barStyle: Settings.get("barStyle", "full") === "pills" ? "pills" : "full"
     readonly property string workspaceStyle: ["dots", "numbers", "pills", "diamonds"].indexOf(Settings.get("workspaceStyle", "")) >= 0 ? Settings.get("workspaceStyle", "") : "dots"
     readonly property bool barPills: barStyle === "pills"
     readonly property bool barFloating: Settings.get("barFloating", false)
     readonly property int barMargin: barFloating ? px(clamp(Settings.get("barGap", 8), 0, 32)) : 0
-    readonly property int barSpace: barHeight + barMargin                // screen height the bar reserves
+    readonly property int barSpace: barHeight + barMargin                // screen edge thickness the bar reserves
+    readonly property int barInsetTop: barPosition === "top" ? barSpace : 0
+    readonly property int barInsetBottom: barPosition === "bottom" ? barSpace : 0
+    readonly property int barInsetLeft: barPosition === "left" ? barSpace : 0
+    readonly property int barInsetRight: barPosition === "right" ? barSpace : 0
     readonly property int shadowRoom: px(12)                             // bar window room for a look's shadow (input-masked)
     readonly property int avatarSize: px(clamp(Settings.get("avatarSize", 112), 48, 256)) // lock screen avatar
 

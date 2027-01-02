@@ -134,8 +134,8 @@ Scope {
             PanelCard {
                 id: card
                 shown: window.active
-                width: Math.min(window.width - 80, 620)
-                height: Math.min(window.height - Theme.barSpace - 80, 540)
+                width: Math.min(window.width - Theme.barInsetLeft - Theme.barInsetRight - 80, 620)
+                height: Math.min(window.height - Theme.barInsetTop - Theme.barInsetBottom - 80, 540)
 
                 ColumnLayout {
                     anchors.fill: parent

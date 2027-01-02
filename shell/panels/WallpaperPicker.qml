@@ -54,8 +54,8 @@ Scope {
             PanelCard {
                 id: card
                 shown: window.focusedHere
-                width: Math.min(window.width - 80, 1000)
-                height: Math.min(window.height - 140, 640)
+                width: Math.min(window.width - Theme.barInsetLeft - Theme.barInsetRight - 80, 1000)
+                height: Math.min(window.height - Theme.barInsetTop - Theme.barInsetBottom - 140, 640)
 
                 ColumnLayout {
                     anchors.fill: parent

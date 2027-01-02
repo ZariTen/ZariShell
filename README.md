@@ -4,7 +4,7 @@ A themeable desktop shell and optional `greetd` login screen for [Hyprland](http
 
 ## Features
 
-- **Top bar** — Workspaces, open window icons, active media pill, CPU/RAM indicators, system tray, capture/privacy indicators, Caps Lock, keyboard layout switcher, battery/network/volume status, unread notifications badge, and clock.
+- **Panel bar** — Placeable on the top, bottom, left, or right edge (full strip or floating pills) with workspaces, open window icons, active media pill, CPU/RAM indicators, system tray, capture/privacy indicators, Caps Lock, keyboard layout switcher, battery/network/volume status, unread notifications badge, and clock.
 - **Overlays & launcher** — Application launcher with frequency ranking and inline Qalculate math/unit calculator, clipboard history (`cliphist`), and window switcher.
 - **Quick Settings** — Output/input audio controls with device pickers and per-app volume sliders (PipeWire), Wi-Fi management (NetworkManager), Bluetooth, Do Not Disturb, backlight brightness, and power actions.
 - **Desktop panels** — Notification center and pop-up toasts, calendar, system monitor (CPU, RAM, GPU, temperatures, disks), power menu, and wallpaper picker with optional Bing Wallpaper of the Day.

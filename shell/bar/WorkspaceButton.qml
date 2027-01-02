@@ -1,7 +1,8 @@
 import QtQuick
+import QtQuick.Layouts
 import qs
 
-// Top-bar Hyprland workspace indicator supporting dots, numbers, pills, and diamonds styles.
+// Bar Hyprland workspace indicator supporting dots, numbers, pills, and diamonds styles.
 Button {
     id: root
 
@@ -9,8 +10,13 @@ Button {
     readonly property bool occupied: modelData.toplevels.values.length > 0
     readonly property bool numbered: Theme.workspaceStyle === "numbers"
 
-    implicitWidth: numbered ? Math.max(Theme.px(active ? 38 : 28), label.implicitWidth + Theme.spacingS * 2) : implicitHeight
-    implicitHeight: Theme.barItemHeight
+    Layout.alignment: Qt.AlignCenter
+    implicitWidth: Theme.barVertical
+        ? Theme.barItemHeight
+        : (numbered ? Math.max(Theme.px(active ? 38 : 28), label.implicitWidth + Theme.spacingS * 2) : Theme.barItemHeight)
+    implicitHeight: Theme.barVertical
+        ? (numbered ? Math.max(Theme.barItemHeight, Theme.px(active ? 34 : 26), label.implicitHeight + Theme.spacingXs * 2) : Theme.barItemHeight)
+        : Theme.barItemHeight
     active: modelData.active
     tint: modelData.urgent ? Theme.error : Theme.highlight
     restyleContent: !modelData.urgent
@@ -20,6 +26,12 @@ Button {
     Accessible.description: modelData.urgent ? "Urgent" : active ? "Active" : occupied ? "Occupied" : "Empty"
 
     Behavior on implicitWidth {
+        enabled: !Theme.barVertical
+        NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized }
+    }
+
+    Behavior on implicitHeight {
+        enabled: Theme.barVertical
         NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized }
     }
 
@@ -44,6 +56,11 @@ Button {
         objectName: "workspaceLabel"
         anchors.centerIn: parent
         visible: root.numbered
+        width: Theme.barVertical ? Math.max(Theme.px(12), Theme.barItemHeight - Theme.px(4)) : implicitWidth
+        horizontalAlignment: Text.AlignHCenter
+        fontSizeMode: Theme.barVertical ? Text.HorizontalFit : Text.FixedSize
+        minimumPixelSize: Theme.px(8)
+        elide: Text.ElideNone
         text: root.modelData.name
         color: root.modelData.urgent && !root.active ? Theme.error : Theme.textSurface
         font.weight: root.active ? Font.Bold : Font.Normal
@@ -55,10 +72,12 @@ Button {
         anchors.centerIn: parent
         visible: !root.numbered
         width: Theme.workspaceStyle === "pills"
-            ? Math.min(Theme.px(root.active ? 20 : 12), Math.max(Theme.px(8), root.implicitWidth - Theme.px(6)))
+            ? (Theme.barVertical ? Theme.px(6) : Math.min(Theme.px(root.active ? 20 : 12), Math.max(Theme.px(8), root.implicitWidth - Theme.px(6))))
             : Theme.px(root.active ? 10 : 7)
-        height: Theme.workspaceStyle === "pills" ? Theme.px(6) : width
-        radius: Theme.workspaceStyle === "diamonds" ? 0 : height / 2
+        height: Theme.workspaceStyle === "pills"
+            ? (Theme.barVertical ? Math.min(Theme.px(root.active ? 20 : 12), Math.max(Theme.px(8), root.implicitHeight - Theme.px(6))) : Theme.px(6))
+            : width
+        radius: Theme.workspaceStyle === "diamonds" ? 0 : Math.min(width, height) / 2
         rotation: Theme.workspaceStyle === "diamonds" ? 45 : 0
         color: root.modelData.urgent && !root.active ? Theme.error : root.active ? Theme.accent : root.occupied ? Theme.textSurface : "transparent"
         border.width: root.active || root.occupied || root.modelData.urgent ? 0 : Math.max(1, Theme.px(1))
@@ -72,7 +91,7 @@ Button {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.min(Theme.spacingXs, Theme.px(3))
-        width: Theme.px(10)
+        width: Math.min(Theme.px(10), Theme.barItemHeight - Theme.px(8))
         height: Theme.px(2)
         radius: Theme.radiusFull
         color: root.modelData.urgent ? Theme.error : Theme.accent

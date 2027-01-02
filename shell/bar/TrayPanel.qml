@@ -8,7 +8,7 @@ DropPanel {
     name: "tray"
     headerHeight: 0
     screen: ShellState.trayScreen || ShellState.focusedScreen()
-    anchorCenter: ShellState.trayAnchorX
+    anchorCenter: Theme.barVertical ? ShellState.trayAnchorY : ShellState.trayAnchorX
     cardWidth: apps.implicitWidth + Theme.spacingL * 2
     property alias model: apps.model
 
@@ -25,9 +25,9 @@ DropPanel {
         // GridView emits countChanged(0) before componentComplete() populates the model.
         property bool ready: false
         menuWindow: panel
-        maximumWidth: Math.max(cellWidth, (panel.screen ? panel.screen.width : panel.width) - Theme.gap * 2 - Theme.spacingL * 2)
+        maximumWidth: Math.max(cellWidth, (panel.screen ? panel.screen.width : panel.width) - Theme.barInsetLeft - Theme.barInsetRight - Theme.gap * 2 - Theme.spacingL * 2)
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(implicitHeight, Math.max(cellHeight, panel.height - Theme.barSpace - Theme.gap * 2 - Theme.spacingL * 2))
+        Layout.preferredHeight: Math.min(implicitHeight, Math.max(cellHeight, panel.height - Theme.barInsetTop - Theme.barInsetBottom - Theme.gap * 2 - Theme.spacingL * 2))
         Component.onCompleted: {
             ready = true;
             if (count === 0 && panel.open)

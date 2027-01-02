@@ -53,10 +53,11 @@ All keys in `settings.json` are optional. Pixel sizes are specified before UI sc
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `barStyle` | `string` | `"full"` | `"full"` (single strip across the top) or `"pills"` (separate islands). |
+| `barPosition` | `string` | `"top"` | Screen edge for the bar: `"top"`, `"bottom"`, `"left"`, or `"right"`. |
+| `barStyle` | `string` | `"full"` | `"full"` (single strip along the bar edge) or `"pills"` (separate islands). |
 | `barFloating` | `boolean` | `false` | Float the bar away from screen edges (applies to both `"full"` and `"pills"`). |
 | `barGap` | `number` | `8` | Distance from screen edges when floating, in px (`0–24` in UI, clamped `0–32`). |
-| `barHeight` | `number` | `34` | Bar height in px (`28–64` in UI, clamped `24–96`). |
+| `barHeight` | `number` | `34` | Bar thickness (height on top/bottom, width on left/right) in px (`28–64` in UI, clamped `24–96`). |
 | `workspaceStyle` | `string` | `"dots"` | Workspace indicator style: `"dots"`, `"numbers"`, `"pills"`, or `"diamonds"`. |
 | `barOpacity` | `number` | Theme | Bar background opacity (`0–1`). |
 
@@ -201,7 +202,7 @@ Glass themes (`aero`, `liquid`) look best with Hyprland layer blur enabled. Zari
 
 | Namespace | Window |
 | --- | --- |
-| `shell-bar` | Top bar |
+| `shell-bar` | Bar (top, bottom, left, or right) |
 | `shell-panel` | Modal panels, Quick Settings, Settings, launcher, calendar, etc. |
 | `shell-notification` | Pop-up notification toasts |
 | `shell-osd` | Volume, microphone, brightness, and keyboard layout OSD |

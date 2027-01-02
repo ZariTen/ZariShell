@@ -147,7 +147,7 @@ To make custom QML components adapt cleanly across all three modes, rely on `The
 | Token | Purpose |
 | --- | --- |
 | `surface` | Base desktop surface behind the wallpaper and contrast fallback |
-| `bar` | Top bar background (alpha overridden by user `barOpacity`) |
+| `bar` | Bar background (alpha overridden by user `barOpacity`) |
 | `panel` | Panels, dialogs, OSD, and notification toasts (alpha overridden by user `panelOpacity`) |
 | `panelError` | Critical notification toast background |
 | `backdrop` | Solid fallback layer behind lock-screen and greeter wallpapers |
@@ -186,7 +186,7 @@ To make custom QML components adapt cleanly across all three modes, rely on `The
 | `outlineVariant` | Secondary outlines |
 | `outlineFaint` | Subtle list-card and well inner outlines |
 | `divider` | Standard separator line |
-| `dividerStrong` | Emphasized separator line (e.g. bottom edge of non-floating bar) |
+| `dividerStrong` | Emphasized separator line (e.g. desktop-facing edge of a docked bar) |
 
 ### Text
 
@@ -280,7 +280,7 @@ List only the components you override in `theme.json`'s `"components"` array:
 
 | Component | `control` Properties | Notes |
 | --- | --- | --- |
-| `Surface` | `radius`, `color`, `shadow`, `headerHeight`, `attachedTop`, `attachedSides` | Panel, bar, dialog, and card background. `headerHeight > 0` marks a top title band a theme may style. |
+| `Surface` | `radius`, `color`, `shadow`, `headerHeight`, `attachedTop`, `attachedBottom`, `attachedLeft`, `attachedRight`, `attachedSides` | Panel, bar, dialog, and card background. `headerHeight > 0` marks a top title band a theme may style. |
 | `Button` | `active`, `framed`, `radius`, `tint`, `hovered`, `pressed`, `lit`, `level`, `restyleContent` | Interactive button face. `lit` is `active \|\| hovered`; `level` (`0–1`) reflects press/hover/active strength. |
 | `Highlight` | `tint`, `level`, `bordered`, `radius` | Shared hover/selection highlight for list rows and tiles. |
 | `Switch` | `checked`, `hovered`, `pressed`, `activeFocus` | On/off toggle switch. |

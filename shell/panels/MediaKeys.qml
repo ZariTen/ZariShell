@@ -134,7 +134,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
 
             anchors.bottom: true
-            margins.bottom: 48
+            margins.bottom: 48 + Theme.barInsetBottom
             implicitWidth: Theme.widthPx(320)
             implicitHeight: Theme.px(80)
 

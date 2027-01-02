@@ -2,24 +2,30 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// A row of bar content. Plain (no surface of its own) since the taskbar
-// strip is already a surface; `framed` gives it a recessed tray look.
+// A row or column of bar content. Plain (no surface of its own) since the
+// taskbar strip is already a surface; `framed` gives it a recessed tray look.
 Rectangle {
-    default property alias content: row.data
-    property alias spacing: row.spacing
-    property bool framed: false
-    readonly property int padding: framed ? Theme.spacingXs : 0
+    id: island
 
-    implicitWidth: row.implicitWidth + padding * 2
-    implicitHeight: framed ? Theme.barTrayHeight : Theme.barItemHeight
+    default property alias content: layout.data
+    property int spacing: Theme.spacingXs
+    property bool framed: false
+    property bool vertical: Theme.barVertical
+    readonly property int padding: framed ? Theme.spacingXs : 0
+    readonly property int crossSize: framed ? Theme.barTrayHeight : Theme.barItemHeight
+
+    implicitWidth: vertical ? crossSize : layout.implicitWidth + padding * 2
+    implicitHeight: vertical ? layout.implicitHeight + padding * 2 : crossSize
     radius: Theme.radius
     color: framed ? Theme.inset : "transparent"
     border.width: framed ? 1 : 0
     border.color: Theme.insetEdge
 
-    RowLayout {
-        id: row
+    GridLayout {
+        id: layout
         anchors.centerIn: parent
-        spacing: Theme.spacingXs
+        columns: island.vertical ? 1 : 999
+        rowSpacing: island.spacing
+        columnSpacing: island.spacing
     }
 }

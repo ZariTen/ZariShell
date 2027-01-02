@@ -3,12 +3,15 @@ import QtQuick.Layouts
 import Quickshell
 import qs
 
-// Top-bar capture indicators for active microphone, audio monitor, camera, and screencast streams.
-RowLayout {
+// Bar capture indicators for active microphone, audio monitor, camera, and screencast streams.
+GridLayout {
     id: indicators
     objectName: "privacyIndicators"
+    Layout.alignment: Qt.AlignCenter
     visible: mic.active || camera.active || screen.active || audio.active
-    spacing: 0
+    columns: Theme.barVertical ? 1 : 999
+    rowSpacing: 0
+    columnSpacing: 0
     readonly property color trayColor: Qt.tint(Qt.tint(Theme.surface, Theme.bar), Theme.inset)
 
     component Badge: Item {
@@ -18,9 +21,10 @@ RowLayout {
         required property int glyph
         required property color tone
         property bool active: apps.length > 0
+        Layout.alignment: Qt.AlignCenter
         visible: active
-        implicitHeight: Theme.barTrayItemHeight
-        implicitWidth: Math.max(Theme.px(20), icon.implicitWidth + Theme.spacingXs)
+        implicitWidth: Theme.barVertical ? Theme.barTrayItemHeight : Math.max(Theme.px(20), icon.implicitWidth + Theme.spacingXs)
+        implicitHeight: Theme.barVertical ? Math.max(Theme.px(20), icon.implicitHeight + Theme.spacingXs) : Theme.barTrayItemHeight
         Accessible.role: Accessible.StaticText
         Accessible.name: apps.length ? qsTr("%1: %2").arg(label).arg(apps.join(", ")) : label
 
@@ -34,10 +38,19 @@ RowLayout {
 
         HoverHandler { id: hover }
         PopupWindow {
+            readonly property int popupEdge: Theme.barPosition === "bottom" ? Edges.Top
+                : Theme.barPosition === "left" ? Edges.Right
+                : Theme.barPosition === "right" ? Edges.Left
+                : Edges.Bottom
+            readonly property int edgeOffset: -Math.ceil((Theme.barHeight - (Theme.barVertical ? badge.width : badge.height)) / 2) - Theme.spacingXs
+
             anchor.item: badge
-            anchor.edges: Edges.Bottom
-            anchor.gravity: Edges.Bottom
-            anchor.margins.bottom: -Math.ceil((Theme.barHeight - badge.height) / 2) - Theme.spacingXs
+            anchor.edges: popupEdge
+            anchor.gravity: popupEdge
+            anchor.margins.top: Theme.barPosition === "bottom" ? edgeOffset : 0
+            anchor.margins.bottom: Theme.barPosition === "top" ? edgeOffset : 0
+            anchor.margins.left: Theme.barPosition === "right" ? edgeOffset : 0
+            anchor.margins.right: Theme.barPosition === "left" ? edgeOffset : 0
             visible: badge.visible && hover.hovered
             implicitWidth: Math.min(Theme.px(340), Math.ceil(detail.implicitWidth) + Theme.spacingL * 2)
             implicitHeight: Math.ceil(detail.implicitHeight) + Theme.spacingM * 2
@@ -94,7 +107,10 @@ RowLayout {
     }
 
     Divider {
-        Layout.leftMargin: Theme.spacingXs
-        implicitHeight: Theme.px(14)
+        Layout.alignment: Qt.AlignCenter
+        Layout.leftMargin: Theme.barVertical ? 0 : Theme.spacingXs
+        Layout.topMargin: Theme.barVertical ? Theme.spacingXs : 0
+        implicitWidth: Theme.barVertical ? Theme.px(14) : 1
+        implicitHeight: Theme.barVertical ? 1 : Theme.px(14)
     }
 }

@@ -34,8 +34,8 @@ Scope {
                 right: true
             }
 
-            margins.top: Theme.barSpace + Theme.gap * 2
-            margins.right: Theme.gap
+            margins.top: Theme.barInsetTop + Theme.gap * 2
+            margins.right: Theme.barPosition === "right" ? Theme.barSpace + Theme.gap * 2 : Theme.gap
             implicitWidth: Theme.widthPx(380)
             implicitHeight: Math.max(1, column.implicitHeight)
 

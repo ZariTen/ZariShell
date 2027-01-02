@@ -257,6 +257,6 @@ Tests require `TMPDIR` to point to a writable scratch directory (e.g. `mkdir -p 
 | --- | --- | --- |
 | Node pure & script unit tests | `TMPDIR=/tmp/zs-test node tests/<file>.cjs` | `calculator-query.cjs`, `launcher-scope.cjs`, `screenshot-directory.cjs`, `greeter-commands.cjs`, `external-disks.cjs` |
 | Node-driven QML & Nix suites | `TMPDIR=/tmp/zs-test node tests/<file>.cjs` | `calculator-async.cjs`, `clipboard-cancel.cjs`, `clipboard-clear.cjs`, `greeter-wrapper.cjs` |
-| Standalone QML regression tests | `TMPDIR=/tmp/zs-test bash tests/run-qml-regression.sh <fixture>.qml` | `launcher-calculator.qml`, `panel-focus-release.qml`, `tray-items.qml` |
+| Standalone QML regression tests | `TMPDIR=/tmp/zs-test bash tests/run-qml-regression.sh <fixture>.qml` | `bar-position.qml`, `launcher-calculator.qml`, `panel-focus-release.qml`, `tray-items.qml` |
 | Bing wallpaper end-to-end suite | `TMPDIR=/tmp/zs-test bash tests/run-bing-wallpaper.sh` | Exercises `bing-wallpaper.sh` and `bing-wallpaper.qml` with mocked `curl` |
 | Nix package & build checks | `nix flake check` | Evaluates and builds `shell`, `greeter`, and `screenshot-region` |

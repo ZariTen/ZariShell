@@ -1,14 +1,16 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Shapes
 import qs
 
-// Top-bar indicator shown when Caps Lock is active on any keyboard.
+// Bar indicator shown when Caps Lock is active on any keyboard.
 Item {
     id: root
 
+    Layout.alignment: Qt.AlignCenter
     visible: KeyboardLayout.capsLock
-    implicitWidth: implicitHeight + Theme.spacingXs * 2
-    implicitHeight: Theme.barIconSize
+    implicitWidth: Theme.barVertical ? Theme.barIconSize : Theme.barIconSize + Theme.spacingXs * 2
+    implicitHeight: Theme.barVertical ? Theme.barIconSize + Theme.spacingXs * 2 : Theme.barIconSize
     Accessible.role: Accessible.StaticText
     Accessible.name: qsTr("Caps Lock is on")
 
@@ -16,7 +18,7 @@ Item {
         anchors.centerIn: parent
         width: 16
         height: 16
-        scale: root.implicitHeight / height
+        scale: Theme.barIconSize / height
 
         ShapePath {
             fillColor: "transparent"

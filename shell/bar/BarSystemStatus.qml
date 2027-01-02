@@ -47,8 +47,9 @@ Button {
         return ShellState.wifiGlyph(wifiNetwork ? wifiNetwork.signalStrength : 1);
     }
 
-    implicitWidth: systemRow.implicitWidth + Theme.spacingS * 2
-    implicitHeight: Theme.barTrayItemHeight
+    Layout.alignment: Qt.AlignCenter
+    implicitWidth: Theme.barVertical ? Theme.barTrayItemHeight : systemLayout.implicitWidth + Theme.spacingS * 2
+    implicitHeight: Theme.barVertical ? systemLayout.implicitHeight + Theme.spacingXs * 2 : Theme.barTrayItemHeight
     active: ShellState.panel === "quicksettings"
     passWheel: true
     activeFocusOnTab: true
@@ -69,28 +70,35 @@ Button {
             audio.volume = Math.min(1.5, audio.volume + 0.05);
     }
 
-    RowLayout {
-        id: systemRow
+    GridLayout {
+        id: systemLayout
         anchors.centerIn: parent
-        spacing: Theme.spacingXs
+        columns: Theme.barVertical ? 1 : 999
+        rowSpacing: Theme.spacingXs
+        columnSpacing: Theme.spacingXs
 
         MdIcon {
             objectName: "networkStatus"
+            Layout.alignment: Qt.AlignCenter
             codepoint: systemButton.networkIcon
             font.pixelSize: Theme.barIconSize
             color: systemButton.netDevice ? Theme.textSurface : Theme.outline
         }
 
         // Battery: icon only, plus the percentage when low or charging.
-        RowLayout {
+        GridLayout {
             id: battery
             readonly property var device: UPower.displayDevice
             readonly property bool charging: device.state === UPowerDeviceState.Charging || device.state === UPowerDeviceState.FullyCharged
             readonly property bool low: device.percentage <= 15 && device.state === UPowerDeviceState.Discharging
+            Layout.alignment: Qt.AlignCenter
             visible: device.ready && device.isLaptopBattery
-            spacing: Theme.px(2)
+            columns: Theme.barVertical ? 1 : 999
+            rowSpacing: Theme.px(1)
+            columnSpacing: Theme.px(2)
 
             MdIcon {
+                Layout.alignment: Qt.AlignCenter
                 codepoint: battery.charging ? Icons.batteryCharging : ShellState.batteryGlyph(battery.device.percentage / 100)
                 font.pixelSize: Theme.barIconSize
                 color: {
@@ -102,9 +110,15 @@ Button {
                 }
             }
             StyledText {
+                Layout.alignment: Qt.AlignCenter
+                Layout.preferredWidth: Theme.barVertical ? Math.max(Theme.px(14), Theme.barTrayItemHeight - Theme.px(2)) : -1
                 visible: battery.low || battery.device.state === UPowerDeviceState.Charging
+                horizontalAlignment: Text.AlignHCenter
+                fontSizeMode: Theme.barVertical ? Text.HorizontalFit : Text.FixedSize
+                minimumPixelSize: Theme.px(7)
+                elide: Text.ElideNone
                 text: Math.round(battery.device.percentage) + "%"
-                font.pixelSize: Theme.fontSmall
+                font.pixelSize: Theme.barVertical ? Math.min(Theme.fontSmall, Math.max(Theme.px(8), Math.round(Theme.barTrayItemHeight * 0.38))) : Theme.fontSmall
                 color: battery.low ? Theme.textBarError : Theme.textSurface
             }
         }
@@ -112,8 +126,9 @@ Button {
         Item {
             id: speakerStatus
             objectName: "speakerStatus"
-            implicitWidth: Theme.px(22)
-            implicitHeight: systemButton.implicitHeight
+            Layout.alignment: Qt.AlignCenter
+            implicitWidth: Theme.barVertical ? Theme.barTrayItemHeight : Theme.px(22)
+            implicitHeight: Theme.barVertical ? Theme.px(22) : Theme.barTrayItemHeight
 
             MdIcon {
                 anchors.centerIn: parent

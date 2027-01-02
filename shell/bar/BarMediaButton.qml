@@ -1,9 +1,10 @@
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs
 
-// Center bar media button: album art (or music/pause orb) + track title.
+// Center bar media button: album art (or music/pause orb) + track title (horizontal bar).
 // Left: media panel; middle: play/pause; right: next track.
 Button {
     id: mediaButton
@@ -11,17 +12,24 @@ Button {
     property var player: ShellState.player
     readonly property real maxTitleWidth: Theme.px(260)
     readonly property int horizontalPadding: Theme.spacingS + Theme.px(2)
-    readonly property int artSize: Math.max(Theme.px(16), Math.min(Theme.px(24), implicitHeight - Theme.px(8)))
+    readonly property int artSize: Math.max(Theme.px(16), Math.min(Theme.px(24), Theme.barTrayHeight - Theme.px(8)))
     readonly property string titleText: ShellState.mediaTitle(player)
 
     visible: player !== null
-    implicitWidth: mediaArt.implicitWidth
-        + (mediaTitle.visible ? mediaRow.spacing + Math.min(Math.ceil(mediaTitle.implicitWidth), maxTitleWidth) : 0)
-        + horizontalPadding * 2
+    implicitWidth: Theme.barVertical
+        ? Theme.barTrayHeight
+        : (mediaArt.implicitWidth
+            + (mediaTitle.visible ? mediaRow.spacing + Math.min(Math.ceil(mediaTitle.implicitWidth), maxTitleWidth) : 0)
+            + horizontalPadding * 2)
     implicitHeight: Theme.barTrayHeight
     framed: true
     active: ShellState.panel === "media"
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+    Accessible.name: titleText || qsTr("Media")
+
+    Controls.ToolTip.visible: Theme.barVertical && hovered && titleText !== ""
+    Controls.ToolTip.delay: 500
+    Controls.ToolTip.text: titleText
 
     onClicked: mouse => {
         if (mouse.button === Qt.LeftButton)
@@ -37,9 +45,9 @@ Button {
     RowLayout {
         id: mediaRow
         anchors.fill: parent
-        anchors.leftMargin: mediaButton.horizontalPadding
-        anchors.rightMargin: mediaButton.horizontalPadding
-        spacing: Theme.spacingS
+        anchors.leftMargin: Theme.barVertical ? Math.max(0, Math.floor((Theme.barTrayHeight - mediaButton.artSize) / 2)) : mediaButton.horizontalPadding
+        anchors.rightMargin: Theme.barVertical ? Math.max(0, Math.floor((Theme.barTrayHeight - mediaButton.artSize) / 2)) : mediaButton.horizontalPadding
+        spacing: Theme.barVertical ? 0 : Theme.spacingS
         clip: true
 
         // Album art (a music note without art). Paused: art dimmed
@@ -48,7 +56,7 @@ Button {
             id: mediaArt
             readonly property bool paused: !mediaButton.player || !mediaButton.player.isPlaying
             readonly property int glyphSize: Math.min(Theme.iconPx(14), Math.max(Theme.iconPx(10), Math.round(mediaButton.artSize * 0.6)))
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignCenter
             Layout.preferredWidth: mediaButton.artSize
             Layout.preferredHeight: mediaButton.artSize
             implicitWidth: mediaButton.artSize
@@ -103,7 +111,7 @@ Button {
 
         StyledText {
             id: mediaTitle
-            visible: text !== ""
+            visible: !Theme.barVertical && text !== ""
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.maximumWidth: mediaButton.maxTitleWidth

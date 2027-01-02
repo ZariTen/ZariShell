@@ -23,6 +23,29 @@ Singleton {
         return language.toString(value, pattern || language.dateFormat(longForm ? Locale.LongFormat : Locale.ShortFormat));
     }
 
+    function timeParts(value, locale) {
+        var formatted = time(value, locale).trim();
+        var match = /^(\d{1,2})[:.](\d{2})(?:\s*(.+))?$/.exec(formatted);
+        if (!match)
+            return { primary: formatted, secondary: "", suffix: "" };
+        return {
+            primary: match[1],
+            secondary: match[2],
+            suffix: match[3] ? match[3].trim() : ""
+        };
+    }
+
+    function compactDate(value, locale) {
+        var language = locale || Qt.locale();
+        var pattern = datePattern || language.dateFormat(Locale.ShortFormat);
+        // Strip year tokens and their adjacent separator for narrow vertical bars.
+        var stripped = pattern
+            .replace(/(?:^|[\s./,-]+)y+(?:年|\s*년)|(?:^|[\s./,-]+)y+(?=$|[\s./,-]+)/g, "")
+            .replace(/^[\s./,-]+|[\s./,-]+$/g, "")
+            .trim();
+        return language.toString(value, stripped || pattern);
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes

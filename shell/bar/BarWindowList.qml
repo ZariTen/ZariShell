@@ -6,19 +6,25 @@ import Quickshell.Widgets
 import qs
 
 // Icons for windows on the bar monitor's active workspace.
-RowLayout {
+GridLayout {
     id: windowList
 
     required property var monitor
 
+    Layout.alignment: Qt.AlignCenter
     visible: windowRepeater.count > 0
-    spacing: Theme.spacingS
+    columns: Theme.barVertical ? 1 : 999
+    rowSpacing: Theme.spacingS
+    columnSpacing: Theme.spacingS
 
     Divider {
-        implicitHeight: Math.max(Theme.px(16), Theme.barItemHeight - Theme.px(4))
+        Layout.alignment: Qt.AlignCenter
+        implicitWidth: Theme.barVertical ? Math.max(Theme.px(16), Theme.barItemHeight - Theme.px(4)) : 1
+        implicitHeight: Theme.barVertical ? 1 : Math.max(Theme.px(16), Theme.barItemHeight - Theme.px(4))
     }
 
     Island {
+        Layout.alignment: Qt.AlignCenter
         spacing: Theme.spacingXs
 
         Repeater {
@@ -39,8 +45,9 @@ RowLayout {
                 readonly property var desktopEntry: appId !== "" ? DesktopEntries.heuristicLookup(appId) : null
                 readonly property string iconName: desktopEntry ? desktopEntry.icon : appId
 
-                implicitWidth: Math.min(Theme.px(38), implicitHeight + Theme.px(8))
-                implicitHeight: Theme.barItemHeight
+                Layout.alignment: Qt.AlignCenter
+                implicitWidth: Theme.barVertical ? Theme.barItemHeight : Math.min(Theme.px(38), Theme.barItemHeight + Theme.px(8))
+                implicitHeight: Theme.barVertical ? Math.min(Theme.px(38), Theme.barItemHeight + Theme.px(8)) : Theme.barItemHeight
                 active: modelData.activated || Hyprland.activeToplevel === modelData
                 restyleContent: false
                 onClicked: {
@@ -56,7 +63,7 @@ RowLayout {
                 IconImage {
                     id: windowIcon
                     anchors.centerIn: parent
-                    implicitSize: Math.min(20, Math.max(14, Math.round(windowButton.implicitHeight - Theme.px(8))))
+                    implicitSize: Math.min(20, Math.max(14, Math.round(Theme.barItemHeight - Theme.px(8))))
                     visible: windowButton.iconName !== "" && status === Image.Ready
                     source: windowButton.iconName !== "" ? Quickshell.iconPath(windowButton.iconName, true) : ""
                     asynchronous: true

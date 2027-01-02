@@ -9,13 +9,14 @@ import qs
 Item {
     id: look
 
+    readonly property real cornerRadius: Math.min(control.radius, width / 2, height / 2)
     readonly property real sheen: control.headerHeight > 0 ? Math.min(0.48, control.headerHeight / Math.max(1, height)) : 0.48
 
     // Draw the tint separately so a backend without shader effects still paints it.
     RectangularShadow {
         visible: control.shadow && control.color.a > 0
         anchors.fill: parent
-        radius: control.radius
+        radius: look.cornerRadius
         offset.y: 3
         blur: 19
         color: Qt.rgba(0, 0, 0, 0.55 * control.color.a)
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: control.radius
+        radius: look.cornerRadius
         color: control.color
         border.width: 1
         border.color: Theme.border
@@ -33,7 +34,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.margins: 1
-        radius: Math.max(0, control.radius - 1)
+        radius: Math.max(0, look.cornerRadius - 1)
         border.width: 1
         border.color: Theme.borderLight
         gradient: Gradient {

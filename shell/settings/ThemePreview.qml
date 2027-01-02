@@ -15,7 +15,9 @@ Rectangle {
 
     readonly property bool pills: Theme.barPills
     readonly property bool floating: Theme.barFloating
-    readonly property int barHeight: Math.max(Theme.px(6), Math.round(Theme.barHeight * sizeScale))
+    readonly property string barPosition: Theme.barPosition
+    readonly property bool barVertical: Theme.barVertical
+    readonly property int barThickness: Math.max(Theme.px(6), Math.round(Theme.barHeight * sizeScale))
     readonly property int barInset: floating ? Theme.px(3) : 0
 
     function value(sectionName, key, fallbackValue) {
@@ -27,8 +29,8 @@ Rectangle {
         return typeof rawValue === "number" ? rawValue : fallbackValue;
     }
 
-    function shapeRadius(key, fallbackValue, itemHeight) {
-        return Math.min(Theme.px(metric(key, fallbackValue) * radiusScale), itemHeight / 2);
+    function shapeRadius(key, fallbackValue, itemExtent) {
+        return Math.min(Theme.px(metric(key, fallbackValue) * radiusScale), itemExtent / 2);
     }
 
     function tint(key, fallbackValue) {
@@ -49,19 +51,29 @@ Rectangle {
 
         Rectangle {
             required property var modelData
-            readonly property real span: root.width - root.barInset * 2
-            x: root.barInset + span * modelData[0]
-            y: root.barInset
-            width: span * modelData[1]
-            height: root.barHeight
-            radius: root.floating ? Math.max(root.shapeRadius("barRadius", 0, height), root.shapeRadius("radiusLarge", 8, height)) : 0
+            readonly property real span: (root.barVertical ? root.height : root.width) - root.barInset * 2
+            x: root.barPosition === "right"
+                ? root.width - root.barInset - root.barThickness
+                : root.barPosition === "left"
+                    ? root.barInset
+                    : root.barInset + span * modelData[0]
+            y: root.barPosition === "bottom"
+                ? root.height - root.barInset - root.barThickness
+                : root.barPosition === "top"
+                    ? root.barInset
+                    : root.barInset + span * modelData[0]
+            width: root.barVertical ? root.barThickness : span * modelData[1]
+            height: root.barVertical ? span * modelData[1] : root.barThickness
+            radius: root.floating
+                ? Math.max(root.shapeRadius("barRadius", 0, root.barThickness), root.shapeRadius("radiusLarge", 8, root.barThickness))
+                : 0
             color: root.tint("bar", [0.21, 0.23, 0.26, 0.92])
             border.width: 1
             border.color: root.tint("border", [0, 0, 0, 0.35])
 
             Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                x: Math.max(Theme.px(3), parent.radius / 2)
+                x: root.barVertical ? Math.round((parent.width - width) / 2) : Math.max(Theme.px(3), parent.radius / 2)
+                y: root.barVertical ? Math.max(Theme.px(3), parent.radius / 2) : Math.round((parent.height - height) / 2)
                 width: Theme.px(4)
                 height: width
                 radius: width / 2
@@ -72,9 +84,9 @@ Rectangle {
 
     // Panel with a line of text and a highlighted button.
     Rectangle {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: Theme.px(4)
+        readonly property int margin: Theme.px(4)
+        x: root.barPosition === "right" ? margin : parent.width - width - margin
+        y: root.barPosition === "bottom" ? margin : parent.height - height - margin
         width: Theme.px(46)
         height: Theme.px(28)
         radius: root.shapeRadius("radiusLarge", 8, height)

@@ -7,20 +7,27 @@ import qs
 Item {
     id: root
 
-    implicitWidth: {
+    property real maxWidth: 0
+    readonly property int naturalWidth: {
         metrics.font; // re-measure when the font changes
         var widest = 0;
         for (var i = 0; i < KeyboardLayout.codes.length; i++)
             widest = Math.max(widest, metrics.advanceWidth(KeyboardLayout.codes[i]));
         return Math.ceil(widest);
     }
+
+    implicitWidth: maxWidth > 0 ? Math.min(naturalWidth, maxWidth) : naturalWidth
     implicitHeight: label.implicitHeight
 
     StyledText {
         id: label
         anchors.centerIn: parent
+        width: root.maxWidth > 0 ? root.maxWidth : implicitWidth
+        horizontalAlignment: Text.AlignHCenter
         text: KeyboardLayout.code
         font.pixelSize: Theme.fontSmall
+        fontSizeMode: root.maxWidth > 0 ? Text.HorizontalFit : Text.FixedSize
+        minimumPixelSize: Theme.px(7)
         elide: Text.ElideNone
     }
 

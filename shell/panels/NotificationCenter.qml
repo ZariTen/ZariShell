@@ -20,7 +20,7 @@ Scope {
         name: "notifications"
         align: "right"
         cardWidth: Theme.widthPx(400)
-        maxHeight: Math.max(Theme.px(200), panel.height - Theme.barSpace - Theme.gap * 5)
+        maxHeight: Math.max(Theme.px(200), panel.height - Theme.barInsetTop - Theme.barInsetBottom - Theme.gap * 5)
 
         RowLayout {
             Layout.fillWidth: true
