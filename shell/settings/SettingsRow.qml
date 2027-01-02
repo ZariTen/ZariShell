@@ -203,6 +203,7 @@ Item {
             visible: row.modelData.kind === "slider"
             Layout.fillWidth: true
             tone: "accent"
+            passWheel: true
             step: row.modelData.kind === "slider" && row.modelData.max > row.modelData.min
                 ? Math.max(0.02, row.modelData.step / (row.modelData.max - row.modelData.min))
                 : 0.05

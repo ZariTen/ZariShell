@@ -13,6 +13,7 @@ Item {
     property bool interactive: true
     property string tone: "normal"
     property real step: 0.05
+    property bool passWheel: false     // let wheel events scroll parent flickables
     // Set false when a caller overrides Left/Right for custom ranges (e.g. boosted volume).
     property bool keyboardStep: true
     readonly property real shown: drag.pressed ? drag.ratio : Theme.clamp(value, 0, 1)
@@ -61,6 +62,10 @@ Item {
         }
         onReleased: mouse => control.released(ratioAt(mouse.x))
         onWheel: wheel => {
+            if (control.passWheel) {
+                wheel.accepted = false;
+                return;
+            }
             var delta = wheel.angleDelta.y > 0 ? control.step : -control.step;
             control.moved(Theme.clamp(control.value + delta, 0, 1));
         }

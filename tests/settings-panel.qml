@@ -97,6 +97,11 @@ ShellRoot {
                 Settings.resetKeys(settingsPanel.sectionKeys(barSec));
                 T.check(!settingsPanel.isSectionModified(barSec), "Resetting Bar section must clear modified state");
 
+                // Verify Settings sliders pass wheel events through instead of changing values on scroll.
+                ShellState.settingsSection = "appearance";
+                var settingsSlider = T.find(settingsPanel.window, node => node.hasOwnProperty("passWheel") && node.hasOwnProperty("thumbX"));
+                T.check(settingsSlider !== null && settingsSlider.passWheel === true, "Settings sliders must pass wheel events to Flickable");
+
                 ShellState.close();
                 console.log("PASS QML regression tests: redesigned settings panel");
             } catch (error) {
