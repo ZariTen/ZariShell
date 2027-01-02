@@ -24,7 +24,7 @@ Open the Settings dialog from the Quick Settings header, or toggle it over IPC:
 bind = SUPER, comma, exec, quickshell -c shell ipc call settings toggle
 ```
 
-Settings are organized into five sections: **Appearance** (including the theme picker), **Bar & workspaces**, **Text & motion**, **Privacy**, and **About**. Less common controls live under each section's **Advanced** toggle.
+Settings are organized into six sections: **Appearance** (including the theme picker), **Bar & workspaces**, **Text & motion**, **System monitor**, **Privacy**, and **About**. Less common controls live under each section's **Advanced** toggle.
 
 - **Direct numeric input**: Click any slider's displayed value to type an exact number (percentages use `100` for `100%`). Press **Enter** to apply or **Escape** to cancel.
 - **Storage path**: `${XDG_CONFIG_HOME:-~/.config}/zarishell/settings.json`.
@@ -89,6 +89,12 @@ All keys in `settings.json` are optional. Pixel sizes are specified before UI sc
 | --- | --- | --- | --- |
 | `clipboardHistory` | `boolean` | `true` | Enable clipboard history collection and UI. Disabling does not delete stored entries. |
 | `clipboardHistoryLimit` | `number` | `80` | Maximum clipboard history entries stored and displayed (`1–999`). |
+| `sysmonShowCpu` | `boolean` | `true` | Show the CPU row in the expanded System Monitor panel. |
+| `sysmonShowMemory` | `boolean` | `true` | Show the Memory row in the expanded System Monitor panel. |
+| `sysmonShowGpu` | `boolean` | `true` | Show GPU rows in the expanded System Monitor panel (disabling also skips GPU polling). |
+| `sysmonShowGpuMemory` | `boolean` | `true` | Show Video memory rows under detected GPUs in the expanded System Monitor panel. |
+| `sysmonShowDisks` | `boolean` | `true` | Show mounted disk rows in the expanded System Monitor panel (disabling also skips disk polling). |
+| `sysmonShowTemperatures` | `boolean` | `true` | Show CPU and GPU temperatures in the expanded System Monitor panel. |
 | `diskMounts` | `string[]` | `["/", "$HOME"]` | Absolute mount paths shown in System Monitor. Other mounted local/removable disks outside the system disk are added automatically. Set to `[]` to hide all disk rows. |
 | `useSystemdScope` | `string \| boolean` | `"auto"` | Launch apps in user systemd scopes so they survive shell restarts: `"auto"` probes systemd, `true` requires `systemd-run`, `false` launches directly. |
 | `wifiDevice` | `string` | `""` | Preferred NetworkManager Wi-Fi interface (e.g. `"wlan0"`). Empty selects automatically. |

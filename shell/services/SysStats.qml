@@ -11,6 +11,9 @@ Singleton {
 
     // -- Public properties --------------------------------------------------
     readonly property bool detailed: ShellState.panel === "sysmon"
+    readonly property bool pollCpuTemp: detailed && Settings.sysmonShowCpu && Settings.sysmonShowTemperatures
+    readonly property bool pollGpus: detailed && Settings.sysmonShowGpu
+    readonly property bool pollDisks: detailed && Settings.sysmonShowDisks
     property real cpu: 0          // 0..1
     property real mem: 0          // 0..1
     property real memUsedGb: 0
@@ -107,11 +110,10 @@ Singleton {
             extraStatsProcess.running = true;
     }
 
-    onDetailedChanged: if (detailed) {
-        refreshCpuTemp();
-        refreshGpus();
-        refreshDisks();
-    }
+    onPollCpuTempChanged: if (pollCpuTemp) refreshCpuTemp()
+    onPollGpusChanged: if (pollGpus) refreshGpus()
+    onPollDisksChanged: if (pollDisks) refreshDisks()
+    Component.onCompleted: if (pollDisks) refreshDisks()
 
     // -- Background objects -------------------------------------------------
     Timer {
@@ -121,16 +123,16 @@ Singleton {
         triggeredOnStart: true
         onTriggered: {
             root.refreshBasic();
-            if (root.detailed) {
+            if (root.pollCpuTemp)
                 root.refreshCpuTemp();
+            if (root.pollGpus)
                 root.refreshGpus();
-            }
         }
     }
 
     // Disk mounts & capacity change slowly; poll every 15s while sysmon is open.
     Timer {
-        running: root.detailed
+        running: root.pollDisks
         interval: 15000
         repeat: true
         onTriggered: root.refreshDisks()
@@ -139,7 +141,7 @@ Singleton {
     Connections {
         target: Settings
         function onDiskMountsChanged() {
-            if (root.detailed)
+            if (root.pollDisks)
                 root.refreshDisks();
         }
     }

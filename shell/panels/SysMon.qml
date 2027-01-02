@@ -11,7 +11,17 @@ Scope {
     id: root
 
     // -- Internal constants and helpers -------------------------------------
+    readonly property alias window: panel
     readonly property string separatorDot: "  \u00b7  "
+    readonly property bool showCpu: Settings.sysmonShowCpu
+    readonly property bool showMemory: Settings.sysmonShowMemory
+    readonly property bool showGpu: Settings.sysmonShowGpu && SysStats.gpus.length > 0
+    readonly property bool showDisks: Settings.sysmonShowDisks && SysStats.disks.length > 0
+    readonly property bool hasPrimarySection: showCpu || showMemory || showGpu
+    readonly property bool allDisabled: !Settings.sysmonShowCpu
+        && !Settings.sysmonShowMemory
+        && !Settings.sysmonShowGpu
+        && !Settings.sysmonShowDisks
 
     function formatGigabytes(bytes) {
         var gigabytes = bytes / 1073741824;
@@ -107,6 +117,7 @@ Scope {
 
     // -- Visual tree --------------------------------------------------------
     DropPanel {
+        id: panel
         name: "sysmon"
         align: "right"
         cardWidth: Theme.widthPx(380)
@@ -114,16 +125,42 @@ Scope {
         PanelHeader {
             codepoint: Icons.speedometer
             title: qsTr("System monitor")
+
+            IconButton {
+                codepoint: Icons.tune
+                Accessible.name: qsTr("System monitor settings")
+                onClicked: {
+                    ShellState.settingsSection = "sysmon";
+                    ShellState.panel = "settings";
+                }
+            }
+        }
+
+        QsEmpty {
+            objectName: "sysmonEmpty"
+            visible: root.allDisabled
+            codepoint: Icons.speedometer
+            title: qsTr("Everything is hidden")
+            detail: qsTr("Enable sections in Settings to show them here.")
+            actionText: qsTr("Open settings")
+            onAction: {
+                ShellState.settingsSection = "sysmon";
+                ShellState.panel = "settings";
+            }
         }
 
         Meter {
+            objectName: "sysmonCpu"
+            visible: root.showCpu
             codepoint: Icons.cpu
             label: qsTr("CPU")
             value: SysStats.cpu
-            detail: root.formatPercent(SysStats.cpu) + root.formatTemperature(SysStats.cpuTemp)
+            detail: root.formatPercent(SysStats.cpu) + (Settings.sysmonShowTemperatures ? root.formatTemperature(SysStats.cpuTemp) : "")
         }
 
         Meter {
+            objectName: "sysmonMemory"
+            visible: root.showMemory
             codepoint: Icons.memory
             label: qsTr("Memory")
             value: SysStats.mem
@@ -133,7 +170,7 @@ Scope {
         // Model is the count, so delegates survive the 2s refresh and the
         // bars animate instead of being recreated.
         Repeater {
-            model: SysStats.gpus.length
+            model: Settings.sysmonShowGpu ? SysStats.gpus.length : 0
 
             delegate: ColumnLayout {
                 id: gpuRow
@@ -148,6 +185,7 @@ Scope {
                 spacing: Theme.spacingM
 
                 Meter {
+                    objectName: "sysmonGpu"
                     codepoint: Icons.expansionCard
                     label: SysStats.gpus.length > 1 ? qsTr("GPU %1").arg(gpuRow.index + 1) : qsTr("GPU")
                     sublabel: gpuRow.gpu.name || ""
@@ -163,17 +201,18 @@ Scope {
                         if (gpuRow.isAsleep)
                             return qsTr("Sleeping");
                         if (gpuRow.hasBusyRatio)
-                            return root.formatPercent(gpuRow.gpu.busy) + root.formatTemperature(gpuRow.gpu.temp);
+                            return root.formatPercent(gpuRow.gpu.busy) + (Settings.sysmonShowTemperatures ? root.formatTemperature(gpuRow.gpu.temp) : "");
                         if (gpuRow.hasClockRatio)
-                            return gpuRow.gpu.freq + " MHz" + root.formatTemperature(gpuRow.gpu.temp);
-                        if (gpuRow.gpu.temp >= 0)
+                            return gpuRow.gpu.freq + " MHz" + (Settings.sysmonShowTemperatures ? root.formatTemperature(gpuRow.gpu.temp) : "");
+                        if (Settings.sysmonShowTemperatures && gpuRow.gpu.temp >= 0)
                             return Math.round(gpuRow.gpu.temp) + " \u00b0C";
                         return qsTr("No data");
                     }
                 }
 
                 Meter {
-                    visible: !gpuRow.isAsleep && gpuRow.gpu.memTotal > 0
+                    objectName: "sysmonGpuMemory"
+                    visible: Settings.sysmonShowGpuMemory && !gpuRow.isAsleep && gpuRow.gpu.memTotal > 0
                     codepoint: Icons.chip
                     label: qsTr("Video memory")
                     value: gpuRow.gpu.memTotal > 0 ? gpuRow.gpu.memUsed / gpuRow.gpu.memTotal : 0
@@ -183,15 +222,17 @@ Scope {
         }
 
         Divider {
+            objectName: "sysmonDiskDivider"
             Layout.fillWidth: true
-            visible: SysStats.disks.length > 0
+            visible: root.hasPrimarySection && root.showDisks
         }
 
         Repeater {
-            model: SysStats.disks.length
+            model: Settings.sysmonShowDisks ? SysStats.disks.length : 0
 
             delegate: Meter {
                 id: diskMeter
+                objectName: "sysmonDisk"
 
                 required property int index
                 readonly property var diskEntry: SysStats.disks[index] || ({ mount: "", size: 0, used: 0 })

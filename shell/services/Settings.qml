@@ -30,6 +30,12 @@ Singleton {
     readonly property int notificationHistoryLimit: bounded("notificationHistoryLimit", 50, 1, 1000)
     readonly property int notificationPopupLimit: bounded("notificationPopupLimit", 4, 0, 20)
     readonly property var diskMounts: diskMountList()
+    readonly property bool sysmonShowCpu: get("sysmonShowCpu", true)
+    readonly property bool sysmonShowMemory: get("sysmonShowMemory", true)
+    readonly property bool sysmonShowGpu: get("sysmonShowGpu", true)
+    readonly property bool sysmonShowGpuMemory: get("sysmonShowGpuMemory", true)
+    readonly property bool sysmonShowDisks: get("sysmonShowDisks", true)
+    readonly property bool sysmonShowTemperatures: get("sysmonShowTemperatures", true)
     readonly property bool clipboardHistory: get("clipboardHistory", true)
     readonly property int clipboardHistoryLimit: bounded("clipboardHistoryLimit", 80, 1, 999)
 

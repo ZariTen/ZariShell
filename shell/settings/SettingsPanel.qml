@@ -70,6 +70,14 @@ Scope {
             { key: "iconSize", label: qsTr("Icon size"), kind: "slider", min: 12, max: 24, step: 1, unit: "px", def: 16, advanced: true },
             { key: "animationSpeed", label: qsTr("Animation speed"), kind: "slider", min: 0.25, max: 3, step: 0.05, unit: "x", def: 1, advanced: true, available: !Theme.reduceMotion }
         ] },
+        { id: "sysmon", title: qsTr("System monitor"), glyph: Icons.speedometer, rows: [
+            { key: "sysmonShowCpu", label: qsTr("CPU"), kind: "switch", def: true },
+            { key: "sysmonShowMemory", label: qsTr("Memory"), kind: "switch", def: true },
+            { key: "sysmonShowGpu", label: qsTr("GPU"), kind: "switch", def: true },
+            { key: "sysmonShowGpuMemory", label: qsTr("Video memory"), kind: "switch", def: true, available: Settings.sysmonShowGpu },
+            { key: "sysmonShowDisks", label: qsTr("Disks"), kind: "switch", def: true },
+            { key: "sysmonShowTemperatures", label: qsTr("Temperatures"), kind: "switch", def: true, available: Settings.sysmonShowCpu || Settings.sysmonShowGpu }
+        ] },
         { id: "privacy", title: qsTr("Privacy"), glyph: Icons.lock, rows: [
             { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true },
             { key: "clipboardHistoryLimit", label: qsTr("Max history size"), kind: "slider", min: 1, max: 999, step: 1, unit: "items", def: 80, onRelease: true, available: Settings.clipboardHistory }
