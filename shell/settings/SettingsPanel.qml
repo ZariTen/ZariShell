@@ -51,43 +51,20 @@ Scope {
         {
             id: "appearance",
             title: qsTr("Appearance"),
-            subtitle: qsTr("Theme, color palette, and surface styling"),
             glyph: Icons.palette,
             groups: [
                 {
-                    title: qsTr("Color palette"),
+                    title: qsTr("Colors"),
                     rows: [
-                        {
-                            key: "accent",
-                            label: qsTr("Accent source"),
-                            description: qsTr("Use the theme palette, sample colors from your wallpaper, or pick a custom hue"),
-                            kind: "accent",
-                            def: ""
-                        }
+                        { key: "accent", label: qsTr("Color palette"), kind: "accent", def: "" }
                     ]
                 },
                 {
                     title: qsTr("Surfaces & shape"),
                     rows: [
-                        {
-                            key: "radius",
-                            label: qsTr("Corner roundness"),
-                            description: qsTr("Scale rounded corners across panels and controls (0% is square)"),
-                            defaultLabel: qsTr("Theme default"),
-                            kind: "slider", min: 0, max: 2, step: 0.1, unit: "pct", def: 1
-                        },
-                        {
-                            key: "panelOpacity",
-                            label: qsTr("Panel opacity"),
-                            description: qsTr("Background opacity of flyouts, dialogs, and notification toasts"),
-                            kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", defToken: "panelOpacity"
-                        },
-                        {
-                            key: "dim",
-                            label: qsTr("Dimmed-item opacity"),
-                            description: qsTr("Opacity of inactive indicators and disabled controls"),
-                            kind: "slider", min: 0.15, max: 0.9, step: 0.05, unit: "pct", def: 0.5
-                        }
+                        { key: "radius", label: qsTr("Corner roundness"), defaultLabel: qsTr("Theme default"), kind: "slider", min: 0, max: 2, step: 0.1, unit: "pct", def: 1 },
+                        { key: "panelOpacity", label: qsTr("Panel opacity"), kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", defToken: "panelOpacity" },
+                        { key: "dim", label: qsTr("Dimmed-item opacity"), kind: "slider", min: 0.15, max: 0.9, step: 0.05, unit: "pct", def: 0.5 }
                     ]
                 }
             ]
@@ -95,7 +72,6 @@ Scope {
         {
             id: "bar",
             title: qsTr("Bar"),
-            subtitle: qsTr("Screen edge, layout style, workspaces, and transparency"),
             glyph: Icons.viewDashboard,
             groups: [
                 {
@@ -103,8 +79,7 @@ Scope {
                     rows: [
                         {
                             key: "barPosition",
-                            label: qsTr("Position"),
-                            description: qsTr("Choose which screen edge holds the bar"),
+                            label: qsTr("Bar position"),
                             kind: "choice",
                             choices: [
                                 { value: "top", label: qsTr("Top") },
@@ -116,8 +91,7 @@ Scope {
                         },
                         {
                             key: "barStyle",
-                            label: qsTr("Style"),
-                            description: qsTr("Single continuous strip or separate pill islands"),
+                            label: qsTr("Bar style"),
                             kind: "choice",
                             choices: [
                                 { value: "full", label: qsTr("Full width"), verticalLabel: qsTr("Full height") },
@@ -125,38 +99,15 @@ Scope {
                             ],
                             def: "full"
                         },
-                        {
-                            key: "barFloating",
-                            label: qsTr("Floating"),
-                            description: qsTr("Detach the bar away from the screen edges"),
-                            kind: "switch",
-                            def: false
-                        },
-                        {
-                            key: "barGap",
-                            label: qsTr("Edge gap"),
-                            description: qsTr("Space between a floating bar and the screen edges"),
-                            kind: "slider", min: 0, max: 24, step: 1, unit: "px", def: 8, onRelease: true,
-                            visibleWhen: "barFloating"
-                        }
+                        { key: "barFloating", label: qsTr("Floating"), kind: "switch", def: false },
+                        { key: "barGap", label: qsTr("Floating gap"), kind: "slider", min: 0, max: 24, step: 1, unit: "px", def: 8, onRelease: true, visibleWhen: "barFloating" }
                     ]
                 },
                 {
                     title: qsTr("Size & transparency"),
                     rows: [
-                        {
-                            key: "barHeight",
-                            label: qsTr("Bar height"),
-                            verticalLabel: qsTr("Bar width"),
-                            description: qsTr("Thickness of the bar strip"),
-                            kind: "slider", min: 28, max: 64, step: 1, unit: "px", def: 34, onRelease: true
-                        },
-                        {
-                            key: "barOpacity",
-                            label: qsTr("Bar opacity"),
-                            description: qsTr("Background opacity of the bar surface"),
-                            kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", defToken: "barOpacity"
-                        }
+                        { key: "barHeight", label: qsTr("Bar height"), verticalLabel: qsTr("Bar width"), kind: "slider", min: 28, max: 64, step: 1, unit: "px", def: 34, onRelease: true },
+                        { key: "barOpacity", label: qsTr("Bar opacity"), kind: "slider", min: 0, max: 1, step: 0.01, unit: "pct", defToken: "barOpacity" }
                     ]
                 },
                 {
@@ -164,8 +115,7 @@ Scope {
                     rows: [
                         {
                             key: "workspaceStyle",
-                            label: qsTr("Indicator style"),
-                            description: qsTr("How workspaces are shown on the bar"),
+                            label: qsTr("Workspace style"),
                             kind: "choice",
                             choices: [
                                 { value: "dots", label: qsTr("Dots") },
@@ -182,75 +132,29 @@ Scope {
         {
             id: "display",
             title: qsTr("Display & typography"),
-            subtitle: qsTr("Scaling, spacing, fonts, and animation behavior"),
             glyph: Icons.formatFont,
             groups: [
                 {
                     title: qsTr("Sizing & layout"),
                     rows: [
-                        {
-                            key: "scale",
-                            label: qsTr("Interface scale"),
-                            description: qsTr("Scales the entire shell proportionally"),
-                            kind: "slider", min: 0.75, max: 1.5, step: 0.05, unit: "pct", def: 1, onRelease: true
-                        },
-                        {
-                            key: "spacing",
-                            label: qsTr("Interface spacing"),
-                            description: qsTr("Padding and gaps between controls"),
-                            defaultLabel: qsTr("Default"),
-                            kind: "slider", min: 0.5, max: 2, step: 0.05, unit: "pct", def: 1
-                        },
-                        {
-                            key: "panelWidth",
-                            label: qsTr("Panel width"),
-                            description: qsTr("Width multiplier for popout panels and dialogs"),
-                            defaultLabel: qsTr("Default"),
-                            kind: "slider", min: 0.8, max: 1.5, step: 0.05, unit: "pct", def: 1, onRelease: true
-                        },
-                        {
-                            key: "iconSize",
-                            label: qsTr("Icon size"),
-                            description: qsTr("Base size of interface icons"),
-                            kind: "slider", min: 12, max: 24, step: 1, unit: "px", def: 16
-                        }
+                        { key: "scale", label: qsTr("Interface scale"), kind: "slider", min: 0.75, max: 1.5, step: 0.05, unit: "pct", def: 1, onRelease: true },
+                        { key: "spacing", label: qsTr("Interface spacing"), defaultLabel: qsTr("Default"), kind: "slider", min: 0.5, max: 2, step: 0.05, unit: "pct", def: 1 },
+                        { key: "panelWidth", label: qsTr("Panel width"), defaultLabel: qsTr("Default"), kind: "slider", min: 0.8, max: 1.5, step: 0.05, unit: "pct", def: 1, onRelease: true },
+                        { key: "iconSize", label: qsTr("Icon size"), kind: "slider", min: 12, max: 24, step: 1, unit: "px", def: 16 }
                     ]
                 },
                 {
                     title: qsTr("Typography"),
                     rows: [
-                        {
-                            key: "font",
-                            label: qsTr("Font family"),
-                            description: qsTr("Shared interface font across all themes"),
-                            kind: "font",
-                            def: ""
-                        },
-                        {
-                            key: "fontSize",
-                            label: qsTr("Text size"),
-                            description: qsTr("Base body text size"),
-                            kind: "slider", min: 9, max: 20, step: 1, unit: "px", def: 13
-                        }
+                        { key: "font", label: qsTr("Font family"), kind: "font", def: "" },
+                        { key: "fontSize", label: qsTr("Text size"), kind: "slider", min: 9, max: 20, step: 1, unit: "px", def: 13 }
                     ]
                 },
                 {
                     title: qsTr("Motion"),
                     rows: [
-                        {
-                            key: "reduceMotion",
-                            label: qsTr("Reduce motion"),
-                            description: qsTr("Disable panel and control animations"),
-                            kind: "switch",
-                            def: false
-                        },
-                        {
-                            key: "animationSpeed",
-                            label: qsTr("Animation speed"),
-                            description: qsTr("Higher values make transitions faster"),
-                            kind: "slider", min: 0.25, max: 3, step: 0.05, unit: "x", def: 1,
-                            visibleWhen: "!reduceMotion"
-                        }
+                        { key: "reduceMotion", label: qsTr("Reduce motion"), kind: "switch", def: false },
+                        { key: "animationSpeed", label: qsTr("Animation speed"), kind: "slider", min: 0.25, max: 3, step: 0.05, unit: "x", def: 1, visibleWhen: "!reduceMotion" }
                     ]
                 }
             ]
@@ -258,23 +162,22 @@ Scope {
         {
             id: "sysmon",
             title: qsTr("System monitor"),
-            subtitle: qsTr("Choose what appears in the expanded System Monitor panel"),
             glyph: Icons.speedometer,
             groups: [
                 {
                     title: qsTr("Resources"),
                     rows: [
-                        { key: "sysmonShowCpu", label: qsTr("CPU"), description: qsTr("Processor utilization bar"), kind: "switch", def: true },
-                        { key: "sysmonShowMemory", label: qsTr("Memory"), description: qsTr("System RAM usage and capacity"), kind: "switch", def: true },
-                        { key: "sysmonShowGpu", label: qsTr("GPU"), description: qsTr("Graphics activity and clock speed"), kind: "switch", def: true },
-                        { key: "sysmonShowGpuMemory", label: qsTr("Video memory"), description: qsTr("Dedicated GPU memory usage"), kind: "switch", def: true, visibleWhen: "sysmonShowGpu" },
-                        { key: "sysmonShowDisks", label: qsTr("Disks"), description: qsTr("Mounted filesystem usage"), kind: "switch", def: true }
+                        { key: "sysmonShowCpu", label: qsTr("CPU"), kind: "switch", def: true },
+                        { key: "sysmonShowMemory", label: qsTr("Memory"), kind: "switch", def: true },
+                        { key: "sysmonShowGpu", label: qsTr("GPU"), kind: "switch", def: true },
+                        { key: "sysmonShowGpuMemory", label: qsTr("Video memory"), kind: "switch", def: true, visibleWhen: "sysmonShowGpu" },
+                        { key: "sysmonShowDisks", label: qsTr("Disks"), kind: "switch", def: true }
                     ]
                 },
                 {
                     title: qsTr("Details"),
                     rows: [
-                        { key: "sysmonShowTemperatures", label: qsTr("Temperatures"), description: qsTr("Show CPU and GPU temperature readings"), kind: "switch", def: true, visibleWhen: "sysmonShowCpuOrGpu" }
+                        { key: "sysmonShowTemperatures", label: qsTr("Temperatures"), kind: "switch", def: true, visibleWhen: "sysmonShowCpuOrGpu" }
                     ]
                 }
             ]
@@ -282,37 +185,19 @@ Scope {
         {
             id: "desktop",
             title: qsTr("Desktop & privacy"),
-            subtitle: qsTr("Clipboard history and lock screen"),
             glyph: Icons.lock,
             groups: [
                 {
                     title: qsTr("Clipboard"),
                     rows: [
-                        {
-                            key: "clipboardHistory",
-                            label: qsTr("Clipboard history"),
-                            description: qsTr("Save copied items for the clipboard history overlay"),
-                            kind: "switch",
-                            def: true
-                        },
-                        {
-                            key: "clipboardHistoryLimit",
-                            label: qsTr("Max history size"),
-                            description: qsTr("Maximum entries kept in clipboard history"),
-                            kind: "slider", min: 1, max: 999, step: 1, unit: "items", def: 80, onRelease: true,
-                            visibleWhen: "clipboardHistory"
-                        }
+                        { key: "clipboardHistory", label: qsTr("Clipboard history"), kind: "switch", def: true },
+                        { key: "clipboardHistoryLimit", label: qsTr("Max history size"), kind: "slider", min: 1, max: 999, step: 1, unit: "items", def: 80, onRelease: true, visibleWhen: "clipboardHistory" }
                     ]
                 },
                 {
                     title: qsTr("Lock screen"),
                     rows: [
-                        {
-                            key: "avatarSize",
-                            label: qsTr("Avatar size"),
-                            description: qsTr("Profile image diameter on the lock screen"),
-                            kind: "slider", min: 64, max: 192, step: 4, unit: "px", def: 112
-                        }
+                        { key: "avatarSize", label: qsTr("Avatar size"), kind: "slider", min: 64, max: 192, step: 4, unit: "px", def: 112 }
                     ]
                 }
             ]
@@ -320,7 +205,6 @@ Scope {
         {
             id: "about",
             title: qsTr("About"),
-            subtitle: qsTr("Version, active theme, and license"),
             glyph: Icons.information,
             groups: []
         }
@@ -433,8 +317,6 @@ Scope {
             return true;
         if ((rowSpec.verticalLabel || "").toLowerCase().indexOf(needle) >= 0)
             return true;
-        if ((rowSpec.description || "").toLowerCase().indexOf(needle) >= 0)
-            return true;
         if ((rowSpec.key || "").toLowerCase().indexOf(needle) >= 0)
             return true;
         if (Array.isArray(rowSpec.choices)) {
@@ -466,7 +348,6 @@ Scope {
         id: navButton
         required property var sectionSpec
         readonly property bool isCurrent: !root.searchActive && root.currentSection.id === sectionSpec.id
-        readonly property bool hasChanges: root.isSectionModified(sectionSpec)
 
         Layout.fillWidth: true
         implicitHeight: Math.max(Theme.px(36), navLabel.implicitHeight + Theme.spacingS * 2)
@@ -495,13 +376,6 @@ Scope {
                 wrapMode: Text.WordWrap
                 text: navButton.sectionSpec.title
                 font.weight: navButton.isCurrent ? Font.DemiBold : Font.Normal
-            }
-            Rectangle {
-                visible: navButton.hasChanges
-                implicitWidth: Theme.px(6)
-                implicitHeight: Theme.px(6)
-                radius: Theme.radiusFull
-                color: Theme.accent
             }
         }
     }
@@ -654,10 +528,8 @@ Scope {
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
-                                    visible: text !== ""
-                                    text: root.searchActive
-                                        ? qsTr("Showing settings matching \"%1\"").arg(root.searchQuery.trim())
-                                        : (root.currentSection.subtitle || "")
+                                    visible: root.searchActive
+                                    text: root.searchActive ? qsTr("Showing settings matching \"%1\"").arg(root.searchQuery.trim()) : ""
                                     wrapMode: Text.WordWrap
                                     font.pixelSize: Theme.fontSmall
                                     color: Theme.textSurfaceVariant

@@ -30,7 +30,6 @@ Item {
         return true;
     }
     readonly property string displayLabel: Theme.barVertical && modelData.verticalLabel ? modelData.verticalLabel : modelData.label
-    readonly property string displayDescription: Theme.barVertical && modelData.verticalDescription ? modelData.verticalDescription : (modelData.description || "")
     readonly property bool isModified: Settings.isModified(modelData.key, defaultValue)
     readonly property var currentValue: Settings.get(modelData.key, defaultValue)
     readonly property real displayedSliderValue: {
@@ -55,7 +54,7 @@ Item {
 
     visible: available
     Layout.fillWidth: true
-    implicitHeight: available ? body.implicitHeight + Theme.spacingM * 2 : 0
+    implicitHeight: available ? body.implicitHeight + (Theme.spacingS + Theme.px(2)) * 2 : 0
 
     // -- Inline components --------------------------------------------------
     component ChoiceButton: Button {
@@ -135,37 +134,22 @@ Item {
         anchors.top: parent.top
         anchors.leftMargin: Theme.spacingM
         anchors.rightMargin: Theme.spacingM
-        anchors.topMargin: Theme.spacingM
+        anchors.topMargin: Theme.spacingS + Theme.px(2)
         spacing: Theme.spacingS
 
-        // Header: label + optional description on the left; reset + inline control on the right.
+        // Header: label on the left; modified-only reset + inline control on the right.
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.spacingM
 
-            ColumnLayout {
+            StyledText {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Theme.px(2)
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: row.displayLabel
-                    font.weight: Font.Medium
-                    wrapMode: Text.WordWrap
-                    elide: Text.ElideNone
-                    color: Theme.textSurface
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: row.displayDescription !== ""
-                    text: row.displayDescription
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.WordWrap
-                    elide: Text.ElideNone
-                    color: Theme.textSurfaceVariant
-                }
+                text: row.displayLabel
+                font.weight: Font.Medium
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                color: Theme.textSurface
             }
 
             RowLayout {
