@@ -7,7 +7,21 @@ ShellRoot {
 
     Bar { id: barScope }
     SettingsPanel { id: settingsPanel }
-    DropPanel { id: rightDrop; name: "testright"; align: "right"; cardWidth: 320; Item { implicitWidth: 280; implicitHeight: 160 } }
+    DropPanel {
+        id: rightDrop
+        name: "testright"
+        align: "right"
+        cardWidth: 320
+        Item {
+            implicitWidth: 280
+            implicitHeight: 160
+
+            WorkspaceButton {
+                id: liveWsBtn
+                modelData: liveWorkspace
+            }
+        }
+    }
     DropPanel { id: centerDrop; name: "testcenter"; align: "center"; cardWidth: 300; Item { implicitWidth: 260; implicitHeight: 120 } }
     DropPanel { id: anchoredDrop; name: "testanchor"; anchorCenter: 400; cardWidth: 240; Item { implicitWidth: 200; implicitHeight: 100 } }
     DropPanel { id: centeredDrop; name: "testcentered"; centered: true; cardWidth: 360; Item { implicitWidth: 300; implicitHeight: 140 } }
@@ -30,7 +44,22 @@ ShellRoot {
         property string name: "10"
         property bool active: true
         property bool urgent: false
+        property int activations: 0
         property var toplevels: ({ values: [{}] })
+        function activate() { activations += 1; }
+    }
+
+    QtObject {
+        id: liveWorkspace
+        property int id: 2
+        property string name: "2"
+        property bool active: true
+        property bool urgent: false
+        property var toplevels: ({ values: [
+            { wayland: { appId: "firefox" } },
+            { wayland: { appId: "kitty" } },
+            { lastIpcObject: { class: "code" } }
+        ] })
         function activate() {}
     }
 
@@ -119,9 +148,10 @@ ShellRoot {
             T.check(mediaBtn.implicitWidth > Theme.barTrayHeight, "horizontal media button must include title width");
         }
 
-        // Verify workspace pill and numbered styles in both orientations.
+        // Verify workspace pill, numbered, and boxes styles in both orientations.
         Settings.set("workspaceStyle", "numbers");
         T.check(wsBtn.implicitWidth <= (vertical ? Theme.barItemHeight : 200), "numbered workspace width mismatch for " + pos);
+        T.check(!wsBtn.framed, "non-boxes workspace button must not be framed for " + pos);
         Settings.set("workspaceStyle", "pills");
         var marker = T.findByName(wsBtn, "workspaceMarker");
         T.check(marker !== null, "Workspace marker must exist");
@@ -129,6 +159,58 @@ ShellRoot {
             T.check(marker.height > marker.width, "vertical pills workspace marker must be vertical");
         else
             T.check(marker.width > marker.height, "horizontal pills workspace marker must be horizontal");
+
+        Settings.set("workspaceBoxNumbers", false);
+        Settings.set("workspaceStyle", "boxes");
+        var boxContent = T.findByName(wsBtn, "workspaceBoxContent");
+        var boxLabel = T.findByName(wsBtn, "workspaceBoxLabel");
+        var barWindowList = T.findByName(win, "barWindowList");
+        T.check(boxContent !== null && boxLabel !== null, "Workspace box items must exist for " + pos);
+        T.check(barWindowList !== null && !barWindowList.visible, "BarWindowList must hide in boxes mode for " + pos);
+        T.check(Theme.workspaceBoxes && wsBtn.framed && !wsBtn.restyleContent, "Boxes workspace button state mismatch for " + pos);
+        T.check(!marker.visible && !boxLabel.visible, "Boxes mode without numbers must hide marker and label for " + pos);
+
+        fakeWorkspace.toplevels = { values: [] };
+        T.check(wsBtn.implicitWidth === Theme.barItemHeight && wsBtn.implicitHeight === Theme.barItemHeight,
+            "Empty workspace box must match barItemHeight for " + pos);
+
+        fakeWorkspace.toplevels = { values: [{ wayland: { appId: "firefox" } }] };
+        var oneExtent = vertical ? wsBtn.implicitHeight : wsBtn.implicitWidth;
+
+        fakeWorkspace.toplevels = { values: [
+            { wayland: { appId: "firefox" } },
+            { wayland: { appId: "kitty" } },
+            { lastIpcObject: { class: "code" } }
+        ] };
+        var boxApps = T.findByName(wsBtn, "workspaceBoxApps");
+        T.check(boxApps !== null, "Workspace box apps repeater must exist for " + pos);
+        var threeExtent = vertical ? wsBtn.implicitHeight : wsBtn.implicitWidth;
+        var expectedIconsSpan = wsBtn.boxIconSize * 3 + wsBtn.boxSpacing * 2;
+        var boxDebug = " (count=" + boxApps.count + ", toplevels=" + wsBtn.toplevels.length + ", one=" + oneExtent + ", three=" + threeExtent + ", content=" + wsBtn.boxContentWidth + "x" + wsBtn.boxContentHeight + ", expected=" + expectedIconsSpan + ")";
+        T.check(boxApps.count === 3, "Workspace box must instantiate 3 app icons for " + pos + boxDebug);
+        if (vertical) {
+            T.check(wsBtn.implicitWidth === Theme.barItemHeight, "Vertical boxes width must stay barItemHeight for " + pos + boxDebug);
+            T.check(threeExtent > oneExtent, "Vertical boxes must grow vertically with open apps for " + pos + boxDebug);
+            T.check(wsBtn.boxContentHeight === expectedIconsSpan, "Vertical boxes icons must stay stacked in one column for " + pos + boxDebug);
+            T.check(threeExtent === Math.max(Theme.barItemHeight, expectedIconsSpan + wsBtn.boxPadding * 2), "Vertical boxes height mismatch for " + pos + boxDebug);
+        } else {
+            T.check(wsBtn.implicitHeight === Theme.barItemHeight, "Horizontal boxes height must stay barItemHeight for " + pos + boxDebug);
+            T.check(threeExtent > oneExtent, "Horizontal boxes must grow horizontally with open apps for " + pos + boxDebug);
+            T.check(wsBtn.boxContentWidth === expectedIconsSpan, "Horizontal boxes icons must stay side by side in one row for " + pos + boxDebug);
+            T.check(threeExtent === Math.max(Theme.barItemHeight, expectedIconsSpan + wsBtn.boxPadding * 2), "Horizontal boxes width mismatch for " + pos + boxDebug);
+        }
+
+        Settings.set("workspaceBoxNumbers", true);
+        T.check(boxLabel.visible, "Workspace box label must show when workspaceBoxNumbers is enabled for " + pos);
+        var withNumbersExtent = vertical ? wsBtn.implicitHeight : wsBtn.implicitWidth;
+        T.check(withNumbersExtent > threeExtent, "Workspace box must grow when workspace number is shown for " + pos);
+
+        var prevActivations = fakeWorkspace.activations;
+        wsBtn.activate();
+        T.check(fakeWorkspace.activations === prevActivations + 1, "Activating workspace box must switch to workspace for " + pos);
+
+        Settings.set("workspaceBoxNumbers", false);
+        fakeWorkspace.toplevels = { values: [{}] };
 
         // Verify SettingsPanel bar section labels and ThemePreview sync.
         var barSection = settingsPanel.sections.find(s => s.id === "bar");
@@ -222,7 +304,40 @@ ShellRoot {
                     return;
                 }
 
-                // Also test pills + floating on a vertical edge without warnings.
+                // Verify polished GridLayout coordinates inside the realized window for horizontal & vertical boxes.
+                Settings.set("barPosition", "top");
+                Settings.set("barStyle", "full");
+                Settings.set("barFloating", false);
+                Settings.set("barHeight", 34);
+                Settings.set("workspaceStyle", "boxes");
+                Settings.set("workspaceBoxNumbers", true);
+                verifyBoxesHorizontal.start();
+                return;
+            } catch (error) {
+                console.error("FAIL QML regression tests: " + error.message);
+            }
+            Qt.quit();
+        }
+    }
+
+    Timer {
+        id: verifyBoxesHorizontal
+        interval: 150
+        onTriggered: {
+            try {
+                var boxApps = T.findByName(liveWsBtn, "workspaceBoxApps");
+                var boxLabel = T.findByName(liveWsBtn, "workspaceBoxLabel");
+                T.check(boxApps && boxApps.count === 3 && boxLabel && boxLabel.visible, "Realized horizontal box must show label and 3 icons");
+                var icon0 = boxApps.itemAt(0);
+                var icon1 = boxApps.itemAt(1);
+                var icon2 = boxApps.itemAt(2);
+                T.check(icon0 && icon1 && icon2, "Realized horizontal box icon delegates must exist");
+                T.check(boxLabel.x < icon0.x && icon0.x < icon1.x && icon1.x < icon2.x,
+                    "Horizontal box items must be side by side (x=" + boxLabel.x + "," + icon0.x + "," + icon1.x + "," + icon2.x + ")");
+                T.check(icon0.y === icon1.y && icon1.y === icon2.y,
+                    "Horizontal box icons must stay on one row (y=" + icon0.y + "," + icon1.y + "," + icon2.y + ")");
+
+                // Also test pills + floating + boxes on a vertical edge without warnings.
                 Settings.set("barPosition", "left");
                 Settings.set("barStyle", "pills");
                 Settings.set("barFloating", true);
@@ -248,6 +363,17 @@ ShellRoot {
                 T.check(!strip.visible, "Full strip must be hidden in pills mode");
                 T.check(win.width === Theme.barSpace + Theme.shadowRoom, "Floating vertical bar width mismatch");
                 T.check(clock.implicitWidth <= Theme.barHeight, "Compact 28px vertical clock must fit bar width");
+
+                var boxApps = T.findByName(liveWsBtn, "workspaceBoxApps");
+                var boxLabel = T.findByName(liveWsBtn, "workspaceBoxLabel");
+                var icon0 = boxApps.itemAt(0);
+                var icon1 = boxApps.itemAt(1);
+                var icon2 = boxApps.itemAt(2);
+                T.check(boxLabel.y < icon0.y && icon0.y < icon1.y && icon1.y < icon2.y,
+                    "Vertical box items must stack in one column (y=" + boxLabel.y + "," + icon0.y + "," + icon1.y + "," + icon2.y + ")");
+                T.check(icon0.x === icon1.x && icon1.x === icon2.x,
+                    "Vertical box icons must stay aligned in one column (x=" + icon0.x + "," + icon1.x + "," + icon2.x + ")");
+
                 ShellState.close();
                 console.log("PASS QML regression tests: bar position top/bottom/left/right");
             } catch (error) {

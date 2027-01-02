@@ -121,9 +121,17 @@ Scope {
                                 { value: "dots", label: qsTr("Dots") },
                                 { value: "numbers", label: qsTr("Numbers") },
                                 { value: "pills", label: qsTr("Pills") },
-                                { value: "diamonds", label: qsTr("Diamonds") }
+                                { value: "diamonds", label: qsTr("Diamonds") },
+                                { value: "boxes", label: qsTr("Boxes") }
                             ],
                             def: "dots"
+                        },
+                        {
+                            key: "workspaceBoxNumbers",
+                            label: qsTr("Show workspace numbers"),
+                            kind: "switch",
+                            def: false,
+                            visibleWhen: "workspaceBoxes"
                         }
                     ]
                 }
@@ -292,6 +300,8 @@ Scope {
         var condition = rowSpec.visibleWhen || "";
         if (condition === "barFloating")
             return Theme.barFloating;
+        if (condition === "workspaceBoxes")
+            return Theme.workspaceBoxes;
         if (condition === "!reduceMotion")
             return !Theme.reduceMotion;
         if (condition === "clipboardHistory")

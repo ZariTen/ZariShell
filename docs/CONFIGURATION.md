@@ -56,7 +56,8 @@ All keys in `settings.json` are optional. Pixel sizes are specified before UI sc
 | `barGap` | `number` | `8` | Distance from screen edges when floating, in px (`0–24` in UI, clamped `0–32`). |
 | `barHeight` | `number` | `34` | Bar thickness (height on top/bottom, width on left/right) in px (`28–64` in UI, clamped `24–96`). |
 | `barOpacity` | `number` | Theme | Bar background opacity (`0–1`). |
-| `workspaceStyle` | `string` | `"dots"` | Workspace indicator style: `"dots"`, `"numbers"`, `"pills"`, or `"diamonds"`. |
+| `workspaceStyle` | `string` | `"dots"` | Workspace indicator style: `"dots"`, `"numbers"`, `"pills"`, `"diamonds"`, or `"boxes"` (each workspace displays as a box that grows to hold small open-app icons side by side and hides the separate active-workspace window list). |
+| `workspaceBoxNumbers` | `boolean` | `false` | Show each workspace's number/name alongside open-app icons when `workspaceStyle` is `"boxes"`. |
 
 ### Display, Typography, and Clock
 

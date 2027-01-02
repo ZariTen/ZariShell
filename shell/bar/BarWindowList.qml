@@ -8,11 +8,12 @@ import qs
 // Icons for windows on the bar monitor's active workspace.
 GridLayout {
     id: windowList
+    objectName: "barWindowList"
 
     required property var monitor
 
     Layout.alignment: Qt.AlignCenter
-    visible: windowRepeater.count > 0
+    visible: !Theme.workspaceBoxes && windowRepeater.count > 0
     columns: Theme.barVertical ? 1 : 999
     rowSpacing: Theme.spacingS
     columnSpacing: Theme.spacingS
@@ -31,6 +32,8 @@ GridLayout {
             id: windowRepeater
             model: ScriptModel {
                 values: {
+                    if (Theme.workspaceBoxes)
+                        return [];
                     var activeWorkspace = windowList.monitor ? windowList.monitor.activeWorkspace : null;
                     if (!activeWorkspace)
                         return [];

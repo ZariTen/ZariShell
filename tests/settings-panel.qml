@@ -22,7 +22,7 @@ ShellRoot {
 
                 var expectedKeys = [
                     "accent", "radius", "panelOpacity", "dim",
-                    "barPosition", "barStyle", "barFloating", "barGap", "barHeight", "barOpacity", "workspaceStyle",
+                    "barPosition", "barStyle", "barFloating", "barGap", "barHeight", "barOpacity", "workspaceStyle", "workspaceBoxNumbers",
                     "scale", "spacing", "panelWidth", "iconSize", "font", "fontSize", "reduceMotion", "animationSpeed",
                     "sysmonShowCpu", "sysmonShowMemory", "sysmonShowGpu", "sysmonShowGpuMemory", "sysmonShowDisks", "sysmonShowTemperatures",
                     "clipboardHistory", "clipboardHistoryLimit", "avatarSize"
@@ -89,6 +89,12 @@ ShellRoot {
 
                 // Verify reactive availability and modified/reset flow.
                 var barSec = settingsPanel.sections.find(s => s.id === "bar");
+                var wsStyleRow = settingsPanel.sectionRows(barSec).find(r => r.key === "workspaceStyle");
+                var boxNumbersRow = settingsPanel.sectionRows(barSec).find(r => r.key === "workspaceBoxNumbers");
+                T.check(wsStyleRow && wsStyleRow.choices.some(c => c.value === "boxes"), "workspaceStyle must offer boxes choice");
+                T.check(boxNumbersRow && !settingsPanel.isRowAvailable(boxNumbersRow), "workspaceBoxNumbers must hide unless workspaceStyle is boxes");
+                Settings.set("workspaceStyle", "boxes");
+                T.check(settingsPanel.isRowAvailable(boxNumbersRow), "workspaceBoxNumbers must show when workspaceStyle is boxes");
                 var barGapRow = settingsPanel.sectionRows(barSec).find(r => r.key === "barGap");
                 T.check(!settingsPanel.isRowAvailable(barGapRow), "barGap must hide when barFloating is false");
                 Settings.set("barFloating", true);
@@ -96,6 +102,7 @@ ShellRoot {
                 T.check(settingsPanel.isSectionModified(barSec), "Bar section must report modified");
                 Settings.resetKeys(settingsPanel.sectionKeys(barSec));
                 T.check(!settingsPanel.isSectionModified(barSec), "Resetting Bar section must clear modified state");
+                T.check(!settingsPanel.isRowAvailable(boxNumbersRow), "workspaceBoxNumbers must hide after resetting Bar section");
 
                 // Verify Settings sliders pass wheel events through instead of changing values on scroll.
                 ShellState.settingsSection = "appearance";

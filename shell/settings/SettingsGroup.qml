@@ -32,6 +32,8 @@ ColumnLayout {
         var condition = rowSpec.visibleWhen || "";
         if (condition === "barFloating")
             return Theme.barFloating;
+        if (condition === "workspaceBoxes")
+            return Theme.workspaceBoxes;
         if (condition === "!reduceMotion")
             return !Theme.reduceMotion;
         if (condition === "clipboardHistory")

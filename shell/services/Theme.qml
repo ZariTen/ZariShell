@@ -144,7 +144,9 @@ Singleton {
     readonly property string barPosition: ["top", "bottom", "left", "right"].indexOf(Settings.get("barPosition", "")) >= 0 ? Settings.get("barPosition", "") : "top"
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     readonly property string barStyle: Settings.get("barStyle", "full") === "pills" ? "pills" : "full"
-    readonly property string workspaceStyle: ["dots", "numbers", "pills", "diamonds"].indexOf(Settings.get("workspaceStyle", "")) >= 0 ? Settings.get("workspaceStyle", "") : "dots"
+    readonly property string workspaceStyle: ["dots", "numbers", "pills", "diamonds", "boxes"].indexOf(Settings.get("workspaceStyle", "")) >= 0 ? Settings.get("workspaceStyle", "") : "dots"
+    readonly property bool workspaceBoxes: workspaceStyle === "boxes"
+    readonly property bool workspaceBoxNumbers: Settings.get("workspaceBoxNumbers", false)
     readonly property bool barPills: barStyle === "pills"
     readonly property bool barFloating: Settings.get("barFloating", false)
     readonly property int barMargin: barFloating ? px(clamp(Settings.get("barGap", 8), 0, 32)) : 0
