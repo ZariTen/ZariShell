@@ -81,7 +81,6 @@ WifiPage 1.0 quicksettings/WifiPage.qml
 # Settings dialog
 AboutPage 1.0 settings/AboutPage.qml
 SettingsAccentPicker 1.0 settings/SettingsAccentPicker.qml
-SettingsDisclosure 1.0 settings/SettingsDisclosure.qml
 SettingsFontPicker 1.0 settings/SettingsFontPicker.qml
 SettingsGroup 1.0 settings/SettingsGroup.qml
 SettingsNumber 1.0 settings/SettingsNumber.qml

@@ -131,12 +131,13 @@ ShellRoot {
             T.check(marker.width > marker.height, "horizontal pills workspace marker must be horizontal");
 
         // Verify SettingsPanel bar section labels and ThemePreview sync.
-        var layoutSection = settingsPanel.sections.find(s => s.id === "layout");
-        T.check(layoutSection !== undefined, "Settings layout section must exist");
-        var posRow = layoutSection.rows.find(r => r.key === "barPosition");
-        var heightRow = layoutSection.rows.find(r => r.key === "barHeight");
+        var barSection = settingsPanel.sections.find(s => s.id === "bar");
+        T.check(barSection !== undefined, "Settings bar section must exist");
+        var barRows = settingsPanel.sectionRows(barSection);
+        var posRow = barRows.find(r => r.key === "barPosition");
+        var heightRow = barRows.find(r => r.key === "barHeight");
         T.check(posRow && posRow.choices.length === 4, "barPosition row must offer 4 edges");
-        T.check(heightRow && heightRow.label === (vertical ? "Bar width" : "Bar height"), "barHeight label mismatch for " + pos);
+        T.check(heightRow && (vertical ? heightRow.verticalLabel : heightRow.label) === (vertical ? "Bar width" : "Bar height"), "barHeight label mismatch for " + pos);
         T.check(themePreview.barPosition === pos && themePreview.barVertical === vertical, "ThemePreview must track barPosition");
 
         // Verify DropPanel rest coordinates against each bar edge.

@@ -24,7 +24,7 @@ Open the Settings dialog from the Quick Settings header, or toggle it over IPC:
 bind = SUPER, comma, exec, quickshell -c shell ipc call settings toggle
 ```
 
-Settings are organized into six sections: **Appearance** (including the theme picker), **Bar & workspaces**, **Text & motion**, **System monitor**, **Privacy**, and **About**. Less common controls live under each section's **Advanced** toggle.
+Settings are organized into six sections: **Appearance** (inline theme gallery, color palette, and surface styling), **Bar**, **Display & typography**, **System monitor**, **Desktop & privacy**, and **About**, with live search across all sections in the header.
 
 - **Direct numeric input**: Click any slider's displayed value to type an exact number (percentages use `100` for `100%`). Press **Enter** to apply or **Escape** to cancel.
 - **Storage path**: `${XDG_CONFIG_HOME:-~/.config}/zarishell/settings.json`.
@@ -36,20 +36,17 @@ Settings are organized into six sections: **Appearance** (including the theme pi
 
 All keys in `settings.json` are optional. Pixel sizes are specified before UI scaling (`scale`). A default of **Theme** uses the active theme's value.
 
-### Appearance and Theme
+### Appearance
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `accent` | `string` | Theme | Color palette mode: unset (`""`) uses the theme's fixed palette, `"wallpaper"` tints surfaces and accents from the current wallpaper, and `"#rrggbb"` applies a custom accent seed. |
 | `radius` | `number` | `1` | Corner radius multiplier (`0–2` in UI, clamped `0–3`). `0` makes corners square. |
-| `spacing` | `number` | `1` | Interface spacing multiplier (`0.5–2` in UI, clamped `0.25–3`). |
 | `panelOpacity` | `number` | Theme | Background opacity for panels, dialogs, and toasts (`0–1`). |
-| `panelWidth` | `number` | `1` | Panel and card width multiplier (`0.8–1.5` in UI, clamped `0.5–2`). |
-| `avatarSize` | `number` | `112` | Lock-screen avatar diameter in px (`64–192` in UI, clamped `48–256`). |
 | `dim` | `number` | `0.5` | Opacity factor for disabled or dimmed elements (`0.15–0.9` in UI, clamped `0.05–1`). |
 | `bingWallpaper` | `boolean` | `false` | Use Bing Wallpaper of the Day instead of the selected local wallpaper. |
 
-### Bar and Workspaces
+### Bar
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -58,19 +55,21 @@ All keys in `settings.json` are optional. Pixel sizes are specified before UI sc
 | `barFloating` | `boolean` | `false` | Float the bar away from screen edges (applies to both `"full"` and `"pills"`). |
 | `barGap` | `number` | `8` | Distance from screen edges when floating, in px (`0–24` in UI, clamped `0–32`). |
 | `barHeight` | `number` | `34` | Bar thickness (height on top/bottom, width on left/right) in px (`28–64` in UI, clamped `24–96`). |
-| `workspaceStyle` | `string` | `"dots"` | Workspace indicator style: `"dots"`, `"numbers"`, `"pills"`, or `"diamonds"`. |
 | `barOpacity` | `number` | Theme | Bar background opacity (`0–1`). |
+| `workspaceStyle` | `string` | `"dots"` | Workspace indicator style: `"dots"`, `"numbers"`, `"pills"`, or `"diamonds"`. |
 
-### Text, Clock, and Motion
+### Display, Typography, and Clock
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `scale` | `number` | `1` | Overall UI scale (`0.75–1.5` in UI, clamped `0.5–2`). |
+| `spacing` | `number` | `1` | Interface spacing multiplier (`0.5–2` in UI, clamped `0.25–3`). |
+| `panelWidth` | `number` | `1` | Panel and card width multiplier (`0.8–1.5` in UI, clamped `0.5–2`). |
+| `iconSize` | `number` | `16` | Base icon size in px (`12–24` in UI). |
 | `font` | `string` | `"Noto Sans"` | UI font family shared across all themes. Install Noto Sans or Qt falls back to another system font. |
 | `fontSize` | `number` | `13` | Base body text size in px (`9–20` in UI). |
-| `iconSize` | `number` | `16` | Base icon size in px (`12–24` in UI). |
-| `animationSpeed` | `number` | `1` | Animation speed multiplier (`0.25–3` in UI, clamped `0.1–5`; `2` is twice as fast). |
 | `reduceMotion` | `boolean` | `false` | Disable transitions and animations (loading spinners remain animated). |
+| `animationSpeed` | `number` | `1` | Animation speed multiplier (`0.25–3` in UI, clamped `0.1–5`; `2` is twice as fast). |
 | `clockFormat` | `string` | `""` | Qt time format pattern (e.g. `"HH:mm"`). Empty uses the system locale. Clocks update every minute. |
 | `dateFormat` | `string` | `""` | Qt short date format pattern (bar clock). Empty uses the system locale. |
 | `longDateFormat` | `string` | `""` | Qt long date format pattern (calendar, lock screen, greeter). Empty uses the system locale. |
@@ -89,6 +88,7 @@ All keys in `settings.json` are optional. Pixel sizes are specified before UI sc
 | --- | --- | --- | --- |
 | `clipboardHistory` | `boolean` | `true` | Enable clipboard history collection and UI. Disabling does not delete stored entries. |
 | `clipboardHistoryLimit` | `number` | `80` | Maximum clipboard history entries stored and displayed (`1–999`). |
+| `avatarSize` | `number` | `112` | Lock-screen avatar diameter in px (`64–192` in UI, clamped `48–256`). |
 | `sysmonShowCpu` | `boolean` | `true` | Show the CPU row in the expanded System Monitor panel. |
 | `sysmonShowMemory` | `boolean` | `true` | Show the Memory row in the expanded System Monitor panel. |
 | `sysmonShowGpu` | `boolean` | `true` | Show GPU rows in the expanded System Monitor panel (disabling also skips GPU polling). |

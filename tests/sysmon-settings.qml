@@ -26,7 +26,8 @@ ShellRoot {
                 // SettingsPanel must expose the new System monitor section.
                 var section = settingsPanel.sections.find(s => s.id === "sysmon");
                 T.check(section !== undefined, "SettingsPanel must include sysmon section");
-                var keys = section.rows.map(r => r.key);
+                var sysmonRows = settingsPanel.sectionRows(section);
+                var keys = sysmonRows.map(r => r.key);
                 ["sysmonShowCpu", "sysmonShowMemory", "sysmonShowGpu", "sysmonShowGpuMemory", "sysmonShowDisks", "sysmonShowTemperatures"].forEach(key => {
                     T.check(keys.indexOf(key) >= 0, "Missing Settings row for " + key);
                 });
@@ -91,8 +92,8 @@ ShellRoot {
                 T.check(T.findByName(win, "sysmonGpu") === null, "GPU row must be removed when GPU is disabled");
                 T.check(T.findByName(win, "sysmonGpuMemory") === null, "VRAM row must be removed when GPU is disabled");
                 T.check(!SysStats.pollGpus, "SysStats must skip GPU polling when GPU is disabled");
-                var vramRow = settingsPanel.sections.find(s => s.id === "sysmon").rows.find(r => r.key === "sysmonShowGpuMemory");
-                T.check(vramRow.available === false, "Video memory toggle must hide in Settings when GPU is disabled");
+                var vramRow = sysmonRows.find(r => r.key === "sysmonShowGpuMemory");
+                T.check(!settingsPanel.isRowAvailable(vramRow), "Video memory toggle must hide in Settings when GPU is disabled");
 
                 // Disable CPU & Memory (only Disks remain -> disk divider must hide).
                 Settings.set("sysmonShowCpu", false);
@@ -101,8 +102,8 @@ ShellRoot {
                 T.check(!divider.visible, "Disk divider must hide when no primary sections remain above it");
                 T.check(T.findByName(win, "sysmonDisk") !== null, "Disk row must remain visible");
                 T.check(!empty.visible, "Empty state must stay hidden while Disks are enabled");
-                var tempRow = settingsPanel.sections.find(s => s.id === "sysmon").rows.find(r => r.key === "sysmonShowTemperatures");
-                T.check(tempRow.available === false, "Temperatures toggle must hide when both CPU and GPU are disabled");
+                var tempRow = sysmonRows.find(r => r.key === "sysmonShowTemperatures");
+                T.check(!settingsPanel.isRowAvailable(tempRow), "Temperatures toggle must hide when both CPU and GPU are disabled");
 
                 // Disable Disks too -> empty state must appear and disk polling stops.
                 Settings.set("sysmonShowDisks", false);
